@@ -50,6 +50,7 @@
   .muted { color: var(--dim); font-size: 13px; line-height: 1.7; }
   .ev { max-height: 300px; overflow: auto; font-size: 13px; }
   .ev div { padding: 3px 0; border-bottom: 1px dashed var(--line); }
+  #dPw label { display: block; margin-top: 10px; } #dPw label input { margin-top: 4px; }
   #login { max-width: 380px; margin: 90px auto; padding: 26px; }
   #login h2 { margin-top: 0; color: #0c4a6e; }
   @media print {
@@ -80,6 +81,7 @@
   <button class="btn" id="bCsv">CSV 저장</button>
   <button class="btn" onclick="print()">인쇄(이수 확인 자료)</button>
   <a class="btn" href="./">학습관 미리 보기</a>
+  <button class="btn" id="bPw">🔑 비밀번호 변경</button>
   <button class="btn" id="bOut">로그아웃</button>
 </header>
 <main>
@@ -101,6 +103,18 @@
   <textarea id="tAdd" rows="10" placeholder="20201,김수학,&#10;20202,이대수,ab1234"></textarea>
   <div class="row"><button class="btn primary" id="bSave">등록</button><button class="btn" onclick="dAdd.close()">닫기</button><span id="addMsg" class="muted"></span></div>
   <div id="issued" class="muted"></div>
+</dialog>
+
+<dialog id="dPw" style="width:min(420px,94vw)">
+  <h3 style="margin-top:0;color:#0c4a6e">교사 비밀번호 변경</h3>
+  <form id="pwForm" autocomplete="off">
+    <input type="text" name="username" value="teacher" autocomplete="username" hidden>
+    <label class="muted">현재 비밀번호<input id="pwCur" type="password" autocomplete="current-password" required></label>
+    <label class="muted">새 비밀번호 (8자 이상)<input id="pwNew" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label class="muted">새 비밀번호 확인<input id="pwNew2" type="password" autocomplete="new-password" minlength="8" required></label>
+    <p class="muted" style="margin:8px 0 0">바꾸면 다른 기기에 열려 있는 교사 화면은 로그아웃됩니다. 학생 계정에는 영향이 없습니다.</p>
+    <div class="row"><button class="btn primary" type="submit">변경</button><button class="btn" type="button" onclick="dPw.close()">닫기</button><span id="pwMsg" class="muted"></span></div>
+  </form>
 </dialog>
 
 <dialog id="dStu">
@@ -178,6 +192,17 @@ async function openStu(id) {
   const ev = (await api("/api/t/events?id=" + encodeURIComponent(id))).events;
   $("#sEv").innerHTML = ev.length ? ev.map((e) => `<div>${ts(e.at)} · ${e.room ? "제" + e.room + "강 · " : ""}${KIND[e.kind] || e.kind}${e.detail ? ` <span class="muted">(${e.detail})</span>` : ""}</div>`).join("") : "<div class='muted'>기록 없음</div>";
 }
+$("#bPw").onclick = () => { $("#pwForm").reset(); $("#pwMsg").textContent = ""; $("#dPw").showModal(); };
+$("#pwForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const cur = $("#pwCur").value, nw = $("#pwNew").value, nw2 = $("#pwNew2").value, msg = $("#pwMsg");
+  msg.style.color = "#d6455d";
+  if (nw.length < 8) return (msg.textContent = "새 비밀번호는 8자 이상이어야 합니다.");
+  if (nw !== nw2) return (msg.textContent = "새 비밀번호 두 칸이 다릅니다.");
+  try { await api("/api/t/password", { current: cur, next: nw }); }
+  catch (err) { return (msg.textContent = err.message); }
+  $("#pwForm").reset(); msg.style.color = "#047857"; msg.textContent = "비밀번호를 바꿨습니다. 다음 로그인부터 새 비밀번호를 쓰세요.";
+};
 $("#bAdd").onclick = () => { $("#issued").innerHTML = ""; $("#addMsg").textContent = ""; $("#dAdd").showModal(); };
 $("#bSave").onclick = async () => {
   const rows = $("#tAdd").value.split(/\n/).map((l) => l.trim()).filter(Boolean).map((l) => { const [id, name, pw] = l.split(/[,\t]/).map((s) => (s || "").trim()); return { id, name, pw: pw || String(Math.floor(100000 + Math.random() * 900000)) }; });

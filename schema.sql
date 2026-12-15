@@ -62,3 +62,8 @@ CREATE TABLE IF NOT EXISTS login_fail (
   n INTEGER NOT NULL,
   until INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS settings (
+  k TEXT PRIMARY KEY,                  -- teacher_pw: 현황판에서 바꾼 교사 비밀번호 {hash, salt, at}
+  v TEXT NOT NULL
+);

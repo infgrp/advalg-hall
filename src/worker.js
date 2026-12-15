@@ -70,6 +70,33 @@ async function auth(req, env) {
   return { uid: s.user_id, token };
 }
 
+// 교사 비밀번호: 현황판에서 바꾸면 D1 settings 에 해시로 저장하고, 없으면 비밀 값 TEACHER_PASSWORD 를 쓴다
+async function teacherPwOk(env, pw) {
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT NOT NULL)").run();
+  const row = await env.DB.prepare("SELECT v FROM settings WHERE k = ?").bind("teacher_pw").first();
+  if (row) { const { hash, salt } = JSON.parse(row.v); return safeEq(await hashPw(String(pw), salt), hash); }
+  return !!env.TEACHER_PASSWORD && safeEq(String(pw), env.TEACHER_PASSWORD);
+}
+async function changeTeacherPw(req, env, token) {
+  const { current, next } = await req.json().catch(() => ({}));
+  if (!current || !next) return bad("현재 비밀번호와 새 비밀번호를 입력하세요.");
+  const fail = await env.DB.prepare("SELECT * FROM login_fail WHERE id = ?").bind("teacher").first();
+  if (fail && fail.n >= 10 && fail.until > now()) return bad("비밀번호를 여러 번 틀려 10분 동안 바꿀 수 없습니다.", 429);
+  if (!(await teacherPwOk(env, current))) {
+    const n = fail && fail.until > now() ? fail.n + 1 : 1;
+    await env.DB.prepare("INSERT INTO login_fail (id, n, until) VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET n = excluded.n, until = excluded.until").bind("teacher", n, now() + 600e3).run();
+    return bad("현재 비밀번호가 맞지 않습니다.");   // 401 이면 현황판이 로그아웃으로 처리하므로 400
+  }
+  const pw = String(next);
+  if (pw.length < 8 || pw.length > 100) return bad("새 비밀번호는 8자 이상이어야 합니다.");
+  if (pw === String(current)) return bad("새 비밀번호가 현재 비밀번호와 같습니다.");
+  const salt = randHex(16);
+  await env.DB.prepare("INSERT INTO settings (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind("teacher_pw", JSON.stringify({ hash: await hashPw(pw, salt), salt, at: now() })).run();
+  // 다른 기기에 열려 있는 교사 세션은 닫는다 (지금 쓰는 세션은 유지)
+  await env.DB.prepare("UPDATE sessions SET active = 0 WHERE user_id = ? AND active = 1 AND token != ?").bind("teacher", token).run();
+  return json({ ok: true });
+}
+
 async function login(req, env) {
   const { id, pw } = await req.json().catch(() => ({}));
   const uid = String(id || "").trim();
@@ -77,7 +104,7 @@ async function login(req, env) {
   const fail = await env.DB.prepare("SELECT * FROM login_fail WHERE id = ?").bind(uid).first();
   if (fail && fail.n >= 10 && fail.until > now()) return bad("비밀번호를 여러 번 틀려 10분 동안 로그인할 수 없습니다.", 429);
   let ok = false, name = "선생님";
-  if (uid === "teacher") ok = !!env.TEACHER_PASSWORD && safeEq(String(pw), env.TEACHER_PASSWORD);
+  if (uid === "teacher") ok = await teacherPwOk(env, pw);
   else {
     const u = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(uid).first();
     if (u) { ok = safeEq(await hashPw(String(pw), u.salt), u.pw_hash); name = u.name; }
@@ -302,6 +329,7 @@ export default {
         if (uid !== "teacher") return bad("교사만 볼 수 있습니다.", 403);
         if (p === "/api/t/overview") return await overview(env);
         if (p === "/api/t/students" && req.method === "POST") return await upsertStudents(req, env);
+        if (p === "/api/t/password" && req.method === "POST") return await changeTeacherPw(req, env, token);
         if (p === "/api/t/events") return await events(env, url.searchParams.get("id") || "");
         const m = p.match(/^\/api\/t\/(delete|logout|reset-room)$/);
         if (m && req.method === "POST") return await teacherAction(req, env, m[1]);
