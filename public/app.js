@@ -87,9 +87,15 @@ scene.add(new THREE.HemisphereLight("#fffaf0", "#9a9080", 1.3));
 scene.add(new THREE.AmbientLight("#ffffff", 0.35));
 const KO = (w, px) => `${w} ${px}px "Noto Sans KR", sans-serif`;
 const SERIF = (px) => `700 ${px}px "Gowun Batang", serif`;
+// 캔버스 글씨가 대체 글꼴로 그려지지 않도록 웹 글꼴을 먼저 받아 둔다 (최대 3초)
+await Promise.race([
+  Promise.all(['400 40px "Noto Sans KR"', '500 40px "Noto Sans KR"', '700 40px "Noto Sans KR"', '900 40px "Noto Sans KR"', '700 40px "Gowun Batang"', "italic 40px KaTeX_Math", "40px KaTeX_Main", "bold 40px KaTeX_Main"].map((f) => document.fonts.load(f, "가Aa1"))).catch(() => {}),
+  new Promise((r) => setTimeout(r, 3000)),
+]);
+const MAX_ANISO = renderer.capabilities.getMaxAnisotropy();
 function canvasTex(w, h, draw) {
   const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); draw(g, w, h);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.userData = { c, g, draw }; return t;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAX_ANISO; t.userData = { c, g, draw }; return t;
 }
 function wrapText(g, text, x, y, maxW, lh) {
   const words = [...text]; let line = "", yy = y;
@@ -212,33 +218,271 @@ WINGS.forEach((wg, i) => {
 });
 
 // ── 벽 꾸밈: 창문 + 사물함, 게시판 (문·기둥 자리는 비운다) ──
-const POSTERS = [
-  [["벡터의 덧셈", "u + v", "평행사변형의 대각선"], ["일차독립", "c₁v₁ + c₂v₂ = 0", "⇒ c₁ = c₂ = 0"], ["내적", "u·v = |u||v|cos θ", "수직이면 u·v = 0"], ["정사영", "proj_u v", "그림자 벡터"]],
-  [["가우스 소거법", "(A | b)", "행사다리꼴로!"], ["행렬식", "ad − bc", "넓이의 배율"], ["선형사상", "T(u+v) = Tu + Tv", "T(cv) = cTv"], ["합성", "(S∘T)v = S(Tv)", "행렬곱 BA"]],
-  [["고유벡터", "Av = λv", "방향이 그대로"], ["특성방정식", "det(A − λI) = 0", "고윳값 구하기"], ["대각화", "P⁻¹AP = D", "고유벡터를 열로"], ["거듭제곱", "Aⁿ = PDⁿP⁻¹", "대각화의 활용"]],
-];
+// ── 개념 그림: 강마다 하나 (문 안내문 · 게시판 포스터 공용). 한 번 그려 텍스처로 쓰므로 프레임 비용은 없다 ──
+const GRID = "#e4e9ef", AXC = "#9aa6b2", INKC = "#1d2733";
+const C_U = "#e0457b", C_V = "#13996a", C_W = "#2563eb", C_A = "#f08c00";
+const MF = (px) => `italic ${px}px KaTeX_Math, "Times New Roman", serif`;
+const MR = (px, b) => `${b ? "bold " : ""}${px}px KaTeX_Main, "Times New Roman", serif`;
+// 수식 조각: [글자, 종류] — i 기울임(변수) · r 똑바로 · sub 아래첨자 · sup 위첨자
+function tk(s) {
+  const out = [];
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if ((c === "_" || c === "^") && i + 1 < s.length) {
+      let t = s[++i]; if (t === "{") { t = ""; while (++i < s.length && s[i] !== "}") t += s[i]; }
+      out.push([t, c === "_" ? "sub" : "sup"]); continue;
+    }
+    out.push([c, /[a-zA-Zλθ]/.test(c) ? "i" : "r"]);
+  }
+  return out;
+}
+function mt(g, toks, x, y, px, col, align = "center") {
+  if (typeof toks === "string") toks = tk(toks);
+  const f = (k) => (k === "i" ? MF(px) : k === "sub" || k === "sup" ? MR(px * 0.66) : MR(px, k === "b"));
+  const ws = toks.map(([t, k]) => { g.font = f(k); return g.measureText(t).width + (k === "i" ? px * 0.05 : 0); });
+  const W0 = ws.reduce((a, b) => a + b, 0);
+  let cx = align === "center" ? x - W0 / 2 : align === "right" ? x - W0 : x;
+  g.fillStyle = col; g.textBaseline = "alphabetic"; g.textAlign = "left";
+  toks.forEach(([t, k], i) => { g.font = f(k); g.fillText(t, cx, y + (k === "sub" ? px * 0.24 : k === "sup" ? -px * 0.42 : 0)); cx += ws[i]; });
+  return W0;
+}
+function mtFit(g, toks, x, y, px, col, maxW, align) {
+  if (typeof toks === "string") toks = tk(toks);
+  g.save(); g.globalAlpha = 0; const w0 = mt(g, toks, x, y, px, col, align); g.restore();
+  return mt(g, toks, x, y, w0 > maxW ? px * maxW / w0 : px, col, align);
+}
+// 받침이 흰 글씨(그림 위에서도 읽히도록)
+function mtHalo(g, toks, x, y, px, col, align) { g.save(); g.shadowColor = "rgba(255,255,255,.95)"; g.shadowBlur = px * 0.35; mt(g, toks, x, y, px, col, align); mt(g, toks, x, y, px, col, align); g.restore(); }
+function arrowTo(g, x1, y1, x2, y2, col, lw) {
+  const a = Math.atan2(y2 - y1, x2 - x1), hl = lw * 4.4, hw = lw * 2.0, c = Math.cos(a), s = Math.sin(a);
+  g.strokeStyle = col; g.lineWidth = lw; g.lineCap = "round";
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2 - c * hl * 0.8, y2 - s * hl * 0.8); g.stroke();
+  g.fillStyle = col; g.beginPath(); g.moveTo(x2, y2);
+  g.lineTo(x2 - c * hl + s * hw, y2 - s * hl - c * hw); g.lineTo(x2 - c * hl * 0.74, y2 - s * hl * 0.74); g.lineTo(x2 - c * hl - s * hw, y2 - s * hl + c * hw);
+  g.closePath(); g.fill();
+}
+// 좌표평면: 수학 좌표 (x0..x1, y0..y1) 를 상자 안에 같은 비율로 맞춘다
+function plane(g, bx, by, bw, bh, x0, x1, y0, y1, opt = {}) {
+  const s = Math.min(bw / (x1 - x0), bh / (y1 - y0));
+  const ox = bx + (bw - s * (x1 - x0)) / 2 - x0 * s, oy = by + (bh - s * (y1 - y0)) / 2 + y1 * s;
+  const P = (x, y) => [ox + x * s, oy - y * s];
+  if (opt.grid !== false) {
+    g.strokeStyle = GRID; g.lineWidth = Math.max(1, s * 0.018);
+    for (let x = Math.ceil(x0); x <= x1; x++) { g.beginPath(); g.moveTo(...P(x, y0)); g.lineTo(...P(x, y1)); g.stroke(); }
+    for (let y = Math.ceil(y0); y <= y1; y++) { g.beginPath(); g.moveTo(...P(x0, y)); g.lineTo(...P(x1, y)); g.stroke(); }
+  }
+  if (opt.axes !== false) {
+    g.strokeStyle = AXC; g.lineWidth = Math.max(1.5, s * 0.028);
+    g.beginPath(); g.moveTo(...P(x0, 0)); g.lineTo(...P(x1, 0)); g.moveTo(...P(0, y0)); g.lineTo(...P(0, y1)); g.stroke();
+  }
+  P.s = s; return P;
+}
+const vec = (g, P, a, b, col, lw) => arrowTo(g, ...P(...a), ...P(...b), col, lw);
+function poly(g, P, pts, fill, stroke, lw, dash) {
+  g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(...P(...p)) : g.moveTo(...P(...p)))); g.closePath();
+  if (fill) { g.fillStyle = fill; g.fill(); }
+  if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.setLineDash(dash || []); g.stroke(); g.setLineDash([]); }
+}
+function seg(g, P, a, b, col, lw, dash) { g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash || []); g.beginPath(); g.moveTo(...P(...a)); g.lineTo(...P(...b)); g.stroke(); g.setLineDash([]); }
+function curve(g, P, f, t0, t1, col, lw, n = 80, dash) { g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash || []); g.beginPath(); for (let i = 0; i <= n; i++) { const p = f(t0 + (t1 - t0) * (i / n)); i ? g.lineTo(...P(...p)) : g.moveTo(...P(...p)); } g.stroke(); g.setLineDash([]); }
+function bracketMatrix(g, rows, cx, cy, cw, ch, px, opt = {}) {
+  const R = rows.length, C = rows[0].length, W0 = C * cw, H0 = R * ch, x0 = cx - W0 / 2, y0 = cy - H0 / 2, lw = Math.max(2, px * 0.07), bk = px * 0.28;
+  g.strokeStyle = INKC; g.lineWidth = lw; g.lineJoin = "round";
+  for (const [xa, d] of [[x0 - px * 0.12, 1], [x0 + W0 + px * 0.12, -1]]) { g.beginPath(); g.moveTo(xa + d * bk, y0 - px * 0.1); g.lineTo(xa, y0 - px * 0.1); g.lineTo(xa, y0 + H0 + px * 0.1); g.lineTo(xa + d * bk, y0 + H0 + px * 0.1); g.stroke(); }
+  if (opt.bar != null) { g.lineWidth = lw * 0.7; g.beginPath(); g.moveTo(x0 + opt.bar * cw, y0); g.lineTo(x0 + opt.bar * cw, y0 + H0); g.stroke(); }
+  rows.forEach((row, i) => row.forEach((v, j) => {
+    const x = x0 + (j + 0.5) * cw, y = y0 + (i + 0.5) * ch + px * 0.34, key = `${i},${j}`;
+    if (opt.pivots && opt.pivots.includes(key)) { g.fillStyle = "rgba(240,140,0,.18)"; g.strokeStyle = C_A; g.lineWidth = lw * 0.8; g.beginPath(); g.arc(x, y - px * 0.34, px * 0.56, 0, 7); g.fill(); g.stroke(); }
+    const s = String(v), col = opt.faint && s === "0" ? "#b6bfca" : INKC;
+    mt(g, /^[a-zλ]/.test(s) ? s : [[s, "r"]], x, y, px, col);
+  }));
+  return { x0, y0, W0, H0 };
+}
+function drawArt(g, n, bx, by, bw, bh) {
+  const L = Math.max(2.5, Math.min(bw, bh) / 70), F = Math.min(bw, bh) / 7.2;
+  g.save(); g.beginPath(); g.rect(bx, by, bw, bh); g.clip();
+  g.lineJoin = "round";
+  switch (n) {
+    case 1: { // u + v : 평행사변형
+      const P = plane(g, bx, by, bw, bh, -0.6, 4.8, -0.6, 3.6);
+      poly(g, P, [[0, 0], [3, 1], [4, 3], [1, 2]], "rgba(37,99,235,.08)");
+      seg(g, P, [3, 1], [4, 3], C_V, L * 0.6, [L * 2, L * 1.6]); seg(g, P, [1, 2], [4, 3], C_U, L * 0.6, [L * 2, L * 1.6]);
+      vec(g, P, [0, 0], [4, 3], C_W, L * 1.15); vec(g, P, [0, 0], [3, 1], C_U, L); vec(g, P, [0, 0], [1, 2], C_V, L);
+      mtHalo(g, "u", ...P(1.9, 0.15), F, C_U); mtHalo(g, "v", ...P(0.15, 1.55), F, C_V); mtHalo(g, "u + v", ...P(2.35, 2.25), F, C_W);
+      break;
+    }
+    case 2: { // 일차결합이 만드는 평면
+      const P = plane(g, bx, by, bw, bh, -0.4, 5.4, -0.6, 3.6, { grid: false, axes: false });
+      poly(g, P, [[-0.2, 0.4], [3.6, -0.4], [5.2, 2.2], [1.4, 3.1]], "rgba(19,153,106,.09)", "rgba(19,153,106,.45)", L * 0.5);
+      const O = [1.0, 0.9], v1 = [2.6, 0.55], v2 = [1.8, 2.05], c = [O[0] + 1.25 * (v1[0] - O[0]) + 0.85 * (v2[0] - O[0]), O[1] + 1.25 * (v1[1] - O[1]) + 0.85 * (v2[1] - O[1])];
+      const a1 = [O[0] + 1.25 * (v1[0] - O[0]), O[1] + 1.25 * (v1[1] - O[1])];
+      seg(g, P, O, a1, C_U, L * 0.55, [L * 2, L * 1.5]); seg(g, P, a1, c, C_V, L * 0.55, [L * 2, L * 1.5]);
+      vec(g, P, O, c, C_W, L * 1.1); vec(g, P, O, v1, C_U, L); vec(g, P, O, v2, C_V, L);
+      g.fillStyle = INKC; g.beginPath(); g.arc(...P(...O), L * 1.2, 0, 7); g.fill();
+      mtHalo(g, "v_1", ...P(2.2, 0.35), F, C_U); mtHalo(g, "v_2", ...P(1.05, 1.75), F, C_V); mtHalo(g, "c_1v_1 + c_2v_2", ...P(3.55, 2.75), F * 0.9, C_W);
+      break;
+    }
+    case 3: { // 내적과 사잇각
+      const P = plane(g, bx, by, bw, bh, -0.6, 4.8, -0.9, 3.4);
+      const u = [4, 0.9], v = [1.5, 2.7], au = Math.atan2(u[1], u[0]), av = Math.atan2(v[1], v[0]);
+      g.fillStyle = "rgba(240,140,0,.16)"; g.beginPath(); g.moveTo(...P(0, 0)); for (let i = 0; i <= 30; i++) { const t = au + (av - au) * (i / 30); g.lineTo(...P(0.95 * Math.cos(t), 0.95 * Math.sin(t))); } g.closePath(); g.fill();
+      curve(g, P, (t) => [0.95 * Math.cos(t), 0.95 * Math.sin(t)], au, av, C_A, L * 0.7);
+      vec(g, P, [0, 0], u, C_U, L); vec(g, P, [0, 0], v, C_V, L);
+      mtHalo(g, "θ", ...P(1.15 * Math.cos((au + av) / 2) + 0.12, 1.15 * Math.sin((au + av) / 2)), F, C_A);
+      mtHalo(g, "u", ...P(3.2, 0.3), F, C_U); mtHalo(g, "v", ...P(1.0, 2.25), F, C_V);
+      mtHalo(g, [["u", "i"], [" · ", "r"], ["v", "i"], [" = |", "r"], ["u", "i"], ["||", "r"], ["v", "i"], ["| cos ", "r"], ["θ", "i"]], ...P(2.1, -0.65), F * 0.78, INKC);
+      break;
+    }
+    case 4: { // 정사영
+      const P = plane(g, bx, by, bw, bh, -0.6, 5.0, -0.6, 3.6);
+      const u = [4, 1], v = [2, 3], k = (v[0] * u[0] + v[1] * u[1]) / (u[0] * u[0] + u[1] * u[1]), p = [k * u[0], k * u[1]];
+      seg(g, P, [-0.4, -0.1], [4.8, 1.2], "rgba(29,39,51,.25)", L * 0.5);
+      seg(g, P, v, p, AXC, L * 0.6, [L * 1.8, L * 1.4]);
+      const e = [u[0] / Math.hypot(...u), u[1] / Math.hypot(...u)], nn = [-e[1], e[0]], r = 0.28;
+      poly(g, P, [p, [p[0] - e[0] * r, p[1] - e[1] * r], [p[0] - e[0] * r + nn[0] * r, p[1] - e[1] * r + nn[1] * r], [p[0] + nn[0] * r, p[1] + nn[1] * r]], null, INKC, L * 0.45);
+      vec(g, P, [0, 0], u, "rgba(224,69,123,.55)", L * 0.8); vec(g, P, [0, 0], v, C_V, L); vec(g, P, [0, 0], p, C_W, L * 1.25);
+      mtHalo(g, "u", ...P(4.15, 0.55), F, C_U); mtHalo(g, "v", ...P(0.75, 2.0), F, C_V);
+      mtHalo(g, [["proj", "r"], ["u", "sub"], [" v", "i"]], ...P(1.45, -0.42), F * 0.85, C_W);
+      break;
+    }
+    case 5: { // 가우스 소거: 행사다리꼴
+      const px = Math.min(bw / 7.2, bh / 4.4), cw = px * 1.35, ch = px * 1.12, cx = bx + bw / 2, cy = by + bh / 2;
+      const m = bracketMatrix(g, [["1", "2", "−1", "3"], ["0", "1", "2", "1"], ["0", "0", "3", "6"]], cx, cy, cw, ch, px, { bar: 3, pivots: ["0,0", "1,1", "2,2"], faint: true });
+      g.strokeStyle = C_A; g.lineWidth = L * 0.7; g.setLineDash([L * 1.6, L * 1.2]); g.beginPath();
+      g.moveTo(m.x0, m.y0 + ch); g.lineTo(m.x0 + cw, m.y0 + ch); g.lineTo(m.x0 + cw, m.y0 + 2 * ch); g.lineTo(m.x0 + 2 * cw, m.y0 + 2 * ch); g.lineTo(m.x0 + 2 * cw, m.y0 + 3 * ch); g.stroke(); g.setLineDash([]);
+      break;
+    }
+    case 6: { // 행렬식 = 넓이의 배율
+      const P = plane(g, bx, by, bw, bh, -0.6, 4.6, -0.9, 3.4);
+      poly(g, P, [[0, 0], [1, 0], [1, 1], [0, 1]], "rgba(29,39,51,.08)", AXC, L * 0.5);
+      poly(g, P, [[0, 0], [3, 1], [4, 3], [1, 2]], "rgba(240,140,0,.2)", C_A, L * 0.6);
+      vec(g, P, [0, 0], [3, 1], C_U, L); vec(g, P, [0, 0], [1, 2], C_V, L);
+      mtHalo(g, [["(", "r"], ["a", "i"], [", ", "r"], ["c", "i"], [")", "r"]], ...P(3.55, 0.55), F * 0.8, C_U);
+      mtHalo(g, [["(", "r"], ["b", "i"], [", ", "r"], ["d", "i"], [")", "r"]], ...P(0.55, 2.35), F * 0.8, C_V);
+      mtHalo(g, [["det ", "r"], ["A", "i"], [" = ", "r"], ["ad", "i"], [" − ", "r"], ["bc", "i"]], ...P(2.0, -0.62), F * 0.85, INKC);
+      break;
+    }
+    case 7: { // 선형변환: 격자가 함께 움직인다
+      const P = plane(g, bx, by, bw, bh, -0.5, 4.2, -0.5, 3.4, { grid: true });
+      const A = [[1, 0.55], [0.25, 1]], T = (x, y) => [A[0][0] * x + A[0][1] * y, A[1][0] * x + A[1][1] * y];
+      g.strokeStyle = "rgba(37,99,235,.35)"; g.lineWidth = L * 0.45;
+      for (let i = 0; i <= 3; i++) { g.beginPath(); g.moveTo(...P(...T(i, 0))); g.lineTo(...P(...T(i, 2.6))); g.stroke(); g.beginPath(); g.moveTo(...P(...T(0, i))); g.lineTo(...P(...T(2.6, i))); g.stroke(); }
+      vec(g, P, [0, 0], [1, 0], "rgba(224,69,123,.4)", L * 0.7); vec(g, P, [0, 0], [0, 1], "rgba(19,153,106,.4)", L * 0.7);
+      vec(g, P, [0, 0], T(1, 0), C_U, L); vec(g, P, [0, 0], T(0, 1), C_V, L);
+      mtHalo(g, [["A", "i"], ["e", "i"], ["1", "sub"]], ...P(1.25, 0.0), F * 0.85, C_U); mtHalo(g, [["A", "i"], ["e", "i"], ["2", "sub"]], ...P(0.15, 1.45), F * 0.85, C_V);
+      break;
+    }
+    case 8: { // 합성: 회전 뒤 대칭
+      const P = plane(g, bx, by, bw, bh, -2.8, 2.8, -2.4, 2.4, { grid: false });
+      const Fp = [[0.3, 0.3], [0.3, 1.9], [1.5, 1.9], [1.5, 1.55], [0.7, 1.55], [0.7, 1.25], [1.3, 1.25], [1.3, 0.9], [0.7, 0.9], [0.7, 0.3]];
+      const R = (p) => [-p[1], p[0]], S = (p) => [p[0], -p[1]];
+      poly(g, P, Fp, "rgba(29,39,51,.14)", AXC, L * 0.5);
+      poly(g, P, Fp.map(R), "rgba(224,69,123,.16)", C_U, L * 0.6);
+      poly(g, P, Fp.map((p) => S(R(p))), "rgba(37,99,235,.16)", C_W, L * 0.6);
+      curve(g, P, (t) => [2.05 * Math.cos(t), 2.05 * Math.sin(t)], 0.55, 1.95, C_U, L * 0.6);
+      const e1 = [2.05 * Math.cos(1.95), 2.05 * Math.sin(1.95)]; arrowTo(g, ...P(2.05 * Math.cos(1.85), 2.05 * Math.sin(1.85)), ...P(...e1), C_U, L * 0.6);
+      mtHalo(g, "T", ...P(1.65, 1.75), F, C_U); mtHalo(g, [["S", "i"], ["∘", "r"], ["T", "i"]], ...P(-1.6, -2.15), F, C_W);
+      break;
+    }
+    case 9: { // 고유벡터: 방향이 그대로
+      const P = plane(g, bx, by, bw, bh, -2.6, 2.6, -2.3, 2.3, { grid: false });
+      const A = (x, y) => [2 * x + y, x + 2 * y];
+      seg(g, P, [-2.3, -2.3], [2.3, 2.3], "rgba(19,153,106,.35)", L * 0.5, [L * 2, L * 1.4]);
+      seg(g, P, [-1.6, 1.6], [1.6, -1.6], "rgba(19,153,106,.35)", L * 0.5, [L * 2, L * 1.4]);
+      curve(g, P, (t) => [0.75 * Math.cos(t), 0.75 * Math.sin(t)], 0, Math.PI * 2, "rgba(29,39,51,.3)", L * 0.45);
+      curve(g, P, (t) => A(0.75 * Math.cos(t), 0.75 * Math.sin(t)), 0, Math.PI * 2, C_W, L * 0.6);
+      const r = 0.75 / Math.SQRT2;
+      vec(g, P, [0, 0], A(r, r), "rgba(37,99,235,.85)", L * 1.2); vec(g, P, [0, 0], [r, r], C_V, L);
+      vec(g, P, [0, 0], [0.75, 0], "rgba(224,69,123,.55)", L * 0.7); vec(g, P, [0, 0], A(0.75, 0), C_U, L * 0.7);
+      mtHalo(g, "v", ...P(0.25, 0.72), F, C_V); mtHalo(g, [["A", "i"], ["v", "i"], [" = ", "r"], ["λ", "i"], ["v", "i"]], ...P(1.25, 2.0), F * 0.9, C_W);
+      break;
+    }
+    case 10: { // 케일리-해밀턴
+      const px = Math.min(bw / 8, bh / 5.6), cx = bx + bw / 2;
+      const yM = by + bh * 0.27; mt(g, [["A", "i"], [" = ", "r"]], cx - px * 1.4, yM + px * 0.34, px, INKC, "right");
+      bracketMatrix(g, [["a", "b"], ["c", "d"]], cx + px * 0.1, yM, px * 1.25, px * 1.0, px);
+      g.fillStyle = "rgba(37,99,235,.1)"; rrect(g, bx + bw * 0.04, by + bh * 0.52, bw * 0.92, bh * 0.44, px * 0.3); g.fill();
+      mtFit(g, [["A", "i"], ["2", "sup"], [" − (", "r"], ["a", "i"], [" + ", "r"], ["d", "i"], [")", "r"], ["A", "i"]], cx, by + bh * 0.68, px * 0.85, C_W, bw * 0.84);
+      mtFit(g, [["+ (", "r"], ["ad", "i"], [" − ", "r"], ["bc", "i"], [")", "r"], ["I", "i"], [" = ", "r"], ["O", "i"]], cx, by + bh * 0.88, px * 0.85, C_W, bw * 0.84);
+      break;
+    }
+    case 11: { // 대각화: 고유벡터 방향으로 늘이기
+      const P = plane(g, bx, by, bw * 0.56, bh, -2.2, 2.2, -2.2, 2.2, { grid: false });
+      const a = Math.PI / 6, E = (s, t) => [s * Math.cos(a) - t * Math.sin(a), s * Math.sin(a) + t * Math.cos(a)];
+      curve(g, P, (t) => [Math.cos(t), Math.sin(t)], 0, Math.PI * 2, "rgba(29,39,51,.3)", L * 0.45, 80, [L * 1.5, L * 1.2]);
+      g.fillStyle = "rgba(37,99,235,.08)"; g.beginPath(); for (let i = 0; i <= 80; i++) { const t = (i / 80) * Math.PI * 2; const p = E(1.9 * Math.cos(t), 0.9 * Math.sin(t)); i ? g.lineTo(...P(...p)) : g.moveTo(...P(...p)); } g.fill();
+      curve(g, P, (t) => E(1.9 * Math.cos(t), 0.9 * Math.sin(t)), 0, Math.PI * 2, C_W, L * 0.6);
+      vec(g, P, [0, 0], E(1.9, 0), C_U, L); vec(g, P, [0, 0], E(0, 0.9), C_V, L);
+      const px = Math.min(bw * 0.4 / 4.4, bh / 5), cx = bx + bw * 0.78;
+      mtFit(g, [["P", "i"], ["−1", "sup"], ["A", "i"], ["P", "i"], [" =", "r"]], cx, by + bh * 0.24, px, INKC, bw * 0.4);
+      bracketMatrix(g, [["λ_1", "0"], ["0", "λ_2"]], cx, by + bh * 0.62, px * 1.3, px * 1.15, px, { faint: true });
+      break;
+    }
+    case 12: { // 피보나치 정사각형과 나선
+      const fib = [1, 1, 2, 3, 5, 8], sq = [[0, 0, 1, 3]]; let x0 = 0, y0 = 0, x1 = 1, y1 = 1;
+      for (let i = 1; i < fib.length; i++) { const s = fib[i], d = (i - 1) % 4;
+        if (d === 0) { sq.push([x1, y0, s, 0]); x1 += s; } else if (d === 1) { sq.push([x0, y1, s, 1]); y1 += s; }
+        else if (d === 2) { sq.push([x0 - s, y0, s, 2]); x0 -= s; } else { sq.push([x0, y0 - s, s, 3]); y0 -= s; } }
+      const P = plane(g, bx, by, bw, bh * 0.8, x0 - 0.3, x1 + 0.3, y0 - 0.3, y1 + 0.3, { grid: false, axes: false });
+      const fills = ["rgba(56,189,248,.16)", "rgba(45,212,191,.16)", "rgba(129,140,248,.16)", "rgba(240,140,0,.14)"];
+      sq.forEach(([x, y, s], i) => { poly(g, P, [[x, y], [x + s, y], [x + s, y + s], [x, y + s]], fills[i % 4], "rgba(29,39,51,.45)", L * 0.45); if (s > 1) mt(g, [[String(s), "r"]], ...P(x + s / 2, y + s / 2 - 0.18), F * 0.55 * Math.min(1.6, s / 3 + 0.6), "#7a8794"); });
+      g.strokeStyle = C_W; g.lineWidth = L * 0.8; g.beginPath(); let first = true;
+      for (const [x, y, s, d] of sq) { const [cx, cy, a0] = d === 0 ? [x, y + s, -Math.PI / 2] : d === 1 ? [x, y, 0] : d === 2 ? [x + s, y, Math.PI / 2] : [x + s, y + s, Math.PI];
+        for (let k = 0; k <= 16; k++) { const t = a0 + (Math.PI / 2) * (k / 16), p = P(cx + s * Math.cos(t), cy + s * Math.sin(t)); first ? (g.moveTo(...p), (first = false)) : g.lineTo(...p); } }
+      g.stroke();
+      mt(g, [["A", "i"], ["n", "sup"], [" = ", "r"], ["P", "i"], ["D", "i"], ["n", "sup"], ["P", "i"], ["−1", "sup"]], bx + bw / 2, by + bh * 0.96, F * 0.85, INKC);
+      break;
+    }
+  }
+  g.restore();
+}
+
+// ── 게시판: 코르크판 + 개념 포스터 두 장 + 쪽지 ──
+const ART_TITLE = { 1: "벡터의 덧셈", 2: "일차결합", 3: "내적과 사잇각", 4: "정사영", 5: "가우스 소거법", 6: "행렬식은 넓이", 7: "선형변환", 8: "변환의 합성", 9: "고유벡터", 10: "케일리-해밀턴", 11: "대각화", 12: "피보나치와 행렬" };
+const ART_CAP = { 1: "평행사변형의 대각선", 2: "두 벡터가 만드는 평면", 3: "수직이면 내적은 0", 4: "그림자 벡터", 5: "행사다리꼴로 정리", 6: "넓이가 몇 배가 될까", 7: "격자가 함께 움직인다", 8: "순서가 바뀌면 결과도", 9: "방향이 그대로인 벡터", 10: "행렬도 방정식을 만족", 11: "고유벡터 방향으로 늘이기", 12: "황금비가 숨은 거듭제곱" };
 const NOTES = [["복도에서는", "천천히 걸어요"], ["궁금한 건", "언제든 질문!"], ["출구 문항", "꼭 제출해요"], ["12강 중", "8강 이상 이수"], ["영상은", "끝까지 시청"]];
-function pinAt(g, x, y, col) { g.fillStyle = "rgba(0,0,0,.3)"; g.beginPath(); g.arc(x + 2, y + 3, 9, 0, 7); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); }
+let corkCanvas = null;
+function cork(w, h) {
+  if (corkCanvas && corkCanvas.width === w) return corkCanvas;
+  const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d");
+  const im = g.createImageData(w, h), d = im.data;
+  for (let i = 0; i < w * h; i++) { const r = Math.random(), k = r < 0.08 ? -42 : r > 0.94 ? 30 : (Math.random() - 0.5) * 26; d[i * 4] = 196 + k; d[i * 4 + 1] = 152 + k * 0.85; d[i * 4 + 2] = 104 + k * 0.6; d[i * 4 + 3] = 255; }
+  g.putImageData(im, 0, 0);
+  const v = g.createRadialGradient(w / 2, h / 2, h * 0.2, w / 2, h / 2, w * 0.7); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(60,30,10,.22)"); g.fillStyle = v; g.fillRect(0, 0, w, h);
+  return (corkCanvas = c);
+}
+function pinAt(g, x, y, col, r = 11) {
+  g.fillStyle = "rgba(0,0,0,.28)"; g.beginPath(); g.ellipse(x + r * 0.35, y + r * 0.5, r, r * 0.8, 0, 0, 7); g.fill();
+  const gr = g.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r); gr.addColorStop(0, "#fff"); gr.addColorStop(0.25, col); gr.addColorStop(1, deep(col, 0.35));
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+}
+function posterCard(g, n, x, y, pw, ph, tilt) {
+  const col = deep(wingOf(n).color, 0.35);
+  g.save(); g.translate(x + pw / 2, y + ph / 2); g.rotate(tilt); g.translate(-pw / 2, -ph / 2);
+  g.shadowColor = "rgba(40,20,5,.35)"; g.shadowBlur = 18; g.shadowOffsetX = 5; g.shadowOffsetY = 8;
+  g.fillStyle = "#fdfcf8"; g.fillRect(0, 0, pw, ph); g.shadowColor = "transparent";
+  const hd = g.createLinearGradient(0, 0, pw, 0); hd.addColorStop(0, col); hd.addColorStop(1, wingOf(n).color);
+  g.fillStyle = hd; g.fillRect(0, 0, pw, 84);
+  g.fillStyle = "rgba(255,255,255,.85)"; g.font = KO(700, 24); g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(`제${n}강`, 22, 42);
+  g.fillStyle = "#fff"; g.font = KO(900, 40); g.textAlign = "right"; g.fillText(ART_TITLE[n], pw - 22, 44);
+  drawArt(g, n, 18, 100, pw - 36, ph - 190);
+  g.strokeStyle = "rgba(29,39,51,.1)"; g.lineWidth = 2; g.beginPath(); g.moveTo(26, ph - 78); g.lineTo(pw - 26, ph - 78); g.stroke();
+  g.fillStyle = "#4b5563"; g.font = KO(700, 30); g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(ART_CAP[n], pw / 2, ph - 40);
+  pinAt(g, pw / 2, 18, "#e0453c");
+  g.restore();
+}
 function boardTex(wi, v) {
-  return canvasTex(1024, 500, (g, w, h) => {
-    g.fillStyle = "#c49a6c"; g.fillRect(0, 0, w, h);
-    speck(g, w, h, 9000, ["rgba(120,80,40,.35)", "rgba(230,200,160,.35)", "rgba(90,60,30,.25)"]);
-    const col = deep(WINGS[wi].color), pair = [[0, 1], [2, 3], [1, 2], [3, 0]][v % 4];
-    pair.forEach((pi, j) => {
-      const [t, f, c] = POSTERS[wi][pi], x = 36 + j * 396, y = 34, pw = 360, ph = 420;
-      g.save(); g.translate(x + pw / 2, y + ph / 2); g.rotate(((j ? 1 : -1) * (0.012 + 0.01 * v))); g.translate(-pw / 2, -ph / 2);
-      g.fillStyle = "rgba(0,0,0,.22)"; g.fillRect(6, 8, pw, ph);
-      g.fillStyle = "#fbf9f3"; g.fillRect(0, 0, pw, ph); g.fillStyle = col; g.fillRect(0, 0, pw, 10);
-      g.textAlign = "center"; g.fillStyle = col; g.font = KO(900, 46); g.fillText(t, pw / 2, 96);
-      g.fillStyle = "#1f2430"; let fs = 52; g.font = SERIF(fs); while (g.measureText(f).width > pw - 30 && fs > 26) { fs -= 2; g.font = SERIF(fs); } g.fillText(f, pw / 2, 230);
-      g.fillStyle = "#5d6270"; g.font = KO(500, 32); g.fillText(c, pw / 2, 330);
-      pinAt(g, pw / 2, 22, "#d0463c"); g.restore();
-    });
+  return canvasTex(1280, 624, (g, w, h) => {
+    g.drawImage(cork(w, h), 0, 0);
+    const ns = WINGS[wi].rooms, pair = v % 2 ? [ns[2], ns[3]] : [ns[0], ns[1]];
+    posterCard(g, pair[0], 34, 30, 470, 560, -0.018);
+    posterCard(g, pair[1], 540, 34, 470, 556, 0.014);
     const note = NOTES[(v * 2 + wi) % NOTES.length];
-    g.save(); g.translate(900, 240); g.rotate(v % 2 ? 0.06 : -0.05);
-    g.fillStyle = "rgba(0,0,0,.2)"; g.fillRect(-82, -94, 172, 180); g.fillStyle = "#f7e27a"; g.fillRect(-86, -98, 172, 180);
-    g.textAlign = "center"; g.fillStyle = "#4a4126"; g.font = KO(500, 27); note.forEach((ln, i) => g.fillText(ln, 0, -22 + i * 40));
-    pinAt(g, 0, -80, "#3c7bd0"); g.restore();
+    g.save(); g.translate(1148, 300); g.rotate(v % 2 ? 0.05 : -0.045);
+    g.shadowColor = "rgba(40,20,5,.3)"; g.shadowBlur = 12; g.shadowOffsetY = 6; g.fillStyle = "#fbe57a"; g.fillRect(-96, -104, 192, 200); g.shadowColor = "transparent";
+    g.fillStyle = "rgba(0,0,0,.05)"; g.fillRect(-96, 76, 192, 20);
+    g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#4a4126"; g.font = KO(700, 30); note.forEach((ln, i) => g.fillText(ln, 0, -22 + i * 46));
+    pinAt(g, 0, -84, "#3c7bd0", 10); g.restore();
   });
 }
 const skyTex = canvasTex(512, 384, (g, w, h) => {
@@ -272,7 +516,7 @@ function addWindow(side, z) {
 }
 const boardCache = {};
 function addBoard(side, z, wi, v) {
-  const xi = side * W / 2, key = wi * 4 + (v % 4), tex = boardCache[key] ||= boardTex(wi, v);
+  const xi = side * W / 2, key = wi * 2 + (v % 2), tex = boardCache[key] ||= boardTex(wi, v);
   box(xi - side * 0.02, 1.8, z, 0.04, 1.2, 2.38, railMat);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.12), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }));
   m.position.set(xi - side * 0.042, 1.8, z); m.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2; scene.add(m);
@@ -330,84 +574,122 @@ function hangWire(x, y, z) { const l = H - y; const m = new THREE.Mesh(new THREE
   scene.add(g); deco.push((t) => { g.rotation.z = t * 0.25; g.rotation.y = Math.sin(t * 0.3) * 0.6; });
 }
 
-// ── 교실 문 12개: 나무 미닫이문 + 유리창 + 강 안내문 + 상태 스티커 ──
+// ── 교실 문 12개: 3D 문틀 · 나무 문짝 · 유리창 · 손잡이 + 개념 그림이 든 안내문 ──
 const doors = [];
-const ST_COL = { locked: "#6b6f7d", done: "#2f8f57", doing: "#b67a00", open: "#2f6fd0" };
-function drawDoor(g, w, h, n, st) {
-  const wg = wingOf(n), m = META[n] || { title: `제${n}강` }, col = deep(wg.color);
-  const locked = !st || !st.unlocked;
+const ST_COL = { locked: "#6b7280", done: "#0f9f6e", doing: "#c27c0e", open: "#0284c7" };
+// 문짝 나무 결 (12개 문이 함께 쓰는 텍스처 한 장)
+const doorWoodTex = canvasTex(512, 1024, (g, w, h) => {
+  const base = g.createLinearGradient(0, 0, w, 0); base.addColorStop(0, "#a8784a"); base.addColorStop(0.5, "#b98a5a"); base.addColorStop(1, "#a6764a");
+  g.fillStyle = base; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 140; i++) {
+    const x0 = Math.random() * w, a = 0.04 + Math.random() * 0.1, dark = Math.random() < 0.6;
+    g.strokeStyle = dark ? `rgba(90,55,25,${a})` : `rgba(235,200,150,${a})`; g.lineWidth = 0.8 + Math.random() * 2.2;
+    g.beginPath(); for (let y = 0; y <= h; y += 16) g.lineTo(x0 + Math.sin(y * 0.006 + i) * 5 + Math.sin(y * 0.03 + i * 2) * 1.2, y); g.stroke();
+  }
+  // 아래쪽 돋을 판(테두리의 빛·그림자)
+  const px = 46, py = 560, pw = w - 92, ph = h - 620;
+  g.strokeStyle = "rgba(255,230,190,.35)"; g.lineWidth = 6; g.beginPath(); g.moveTo(px, py + ph); g.lineTo(px, py); g.lineTo(px + pw, py); g.stroke();
+  g.strokeStyle = "rgba(60,35,15,.45)"; g.beginPath(); g.moveTo(px + pw, py); g.lineTo(px + pw, py + ph); g.lineTo(px, py + ph); g.stroke();
+  g.strokeStyle = "rgba(60,35,15,.18)"; g.lineWidth = 3; g.strokeRect(px + 16, py + 16, pw - 32, ph - 32);
+});
+// 문 유리: 교실 안이 어렴풋이 비치는 모습 (공용)
+const doorGlassTex = canvasTex(512, 256, (g, w, h) => {
+  const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, "#c9dbe6"); bg.addColorStop(1, "#97b3c3"); g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  for (const [x, ww] of [[40, 120], [210, 120], [380, 100]]) { const lg = g.createLinearGradient(0, 30, 0, 120); lg.addColorStop(0, "rgba(255,255,255,.75)"); lg.addColorStop(1, "rgba(255,255,255,.15)"); g.fillStyle = lg; g.fillRect(x, 26, ww, 96); }
+  g.fillStyle = "rgba(60,80,95,.28)"; for (let i = 0; i < 6; i++) g.fillRect(20 + i * 82, 170, 60, 12);
+  g.fillStyle = "rgba(60,80,95,.18)"; for (let i = 0; i < 6; i++) g.fillRect(34 + i * 82, 182, 6, 60);
+  const rf = g.createLinearGradient(0, 0, w, h); rf.addColorStop(0.25, "rgba(255,255,255,0)"); rf.addColorStop(0.32, "rgba(255,255,255,.45)"); rf.addColorStop(0.4, "rgba(255,255,255,0)"); rf.addColorStop(0.55, "rgba(255,255,255,0)"); rf.addColorStop(0.6, "rgba(255,255,255,.25)"); rf.addColorStop(0.66, "rgba(255,255,255,0)");
+  g.fillStyle = rf; g.fillRect(0, 0, w, h);
+});
+// 안내문 카드 (강마다 · 상태가 바뀔 때만 다시 그림)
+function drawNotice(g, w, h, n, st) {
+  const wg = wingOf(n), m = META[n] || {}, col = deep(wg.color, 0.35), locked = !st || !st.unlocked;
   g.clearRect(0, 0, w, h);
-  const wd = g.createLinearGradient(0, 0, w, 0); wd.addColorStop(0, "#a87a4a"); wd.addColorStop(0.5, "#bb8c5a"); wd.addColorStop(1, "#a2744a");
-  g.fillStyle = wd; g.fillRect(0, 0, w, h);
-  g.strokeStyle = "rgba(80,50,25,.16)"; g.lineWidth = 2;
-  for (let i = 0; i < 26; i++) { const x0 = 20 + i * 27 + ((i * 37) % 11); g.beginPath(); g.moveTo(x0, 0); for (let y = 0; y <= h; y += 40) g.lineTo(x0 + Math.sin(y * 0.01 + i) * 4, y); g.stroke(); }
-  g.strokeStyle = "rgba(60,35,15,.4)"; g.lineWidth = 6; g.strokeRect(34, 34, w - 68, h - 68);
-  // 유리창
-  const gx = 90, gy = 70, gw = w - 180, gh = 250;
-  const sk = g.createLinearGradient(0, gy, 0, gy + gh); sk.addColorStop(0, "#d6e6ee"); sk.addColorStop(1, "#a9c3d0");
-  g.fillStyle = sk; g.fillRect(gx, gy, gw, gh);
-  g.fillStyle = "rgba(255,255,255,.35)"; g.beginPath(); g.moveTo(gx + 40, gy); g.lineTo(gx + 120, gy); g.lineTo(gx + 20, gy + gh); g.lineTo(gx, gy + gh); g.closePath(); g.fill();
-  g.strokeStyle = "#5a3b1e"; g.lineWidth = 12; g.strokeRect(gx, gy, gw, gh);
-  if (locked) { g.font = `110px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji"`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("🔒", w / 2, gy + gh / 2 + 6); g.textBaseline = "alphabetic"; }
-  // 강 안내문(종이)
-  const px = 70, py = 370, pw = w - 160, ph = 430;
-  g.fillStyle = "rgba(0,0,0,.22)"; g.fillRect(px + 6, py + 8, pw, ph);
-  g.fillStyle = "#fbf8f1"; g.fillRect(px, py, pw, ph); g.fillStyle = locked ? "#9a9ca5" : col; g.fillRect(px, py, pw, 14);
-  g.textAlign = "center"; g.fillStyle = locked ? "#8a8d97" : col; g.font = KO(900, 92); g.fillText(`제${n}강`, px + pw / 2, py + 120);
-  g.fillStyle = locked ? "#7a7d87" : "#20242e"; g.font = KO(700, 50); const yEnd = wrapText(g, m.title || "", px + pw / 2, py + 210, pw - 50, 62);
-  g.fillStyle = "#6b7080"; g.font = KO(500, 30); g.fillText(m.standards || "", px + pw / 2, Math.min(py + ph - 30, yEnd + 62));
-  g.fillStyle = "#d0463c"; for (const qx of [px + 26, px + pw - 26]) { g.beginPath(); g.arc(qx, py + 34, 9, 0, 7); g.fill(); }
-  // 손잡이 홈
-  g.fillStyle = "#5a3b1e"; rrect(g, w - 58, 560, 22, 130, 8); g.fill();
-  // 상태 스티커
-  let label = "잠김 — 앞 강 출구 문항 제출", c = ST_COL.locked, pct = 0;
+  g.save(); g.shadowColor = "rgba(30,15,5,.35)"; g.shadowBlur = 16; g.shadowOffsetY = 6;
+  g.fillStyle = "#fffdf8"; rrect(g, 14, 14, w - 28, h - 28, 14); g.fill(); g.restore();
+  g.save(); rrect(g, 14, 14, w - 28, h - 28, 14); g.clip();
+  const hd = g.createLinearGradient(0, 0, w, 0); hd.addColorStop(0, col); hd.addColorStop(1, wg.color); g.fillStyle = hd; g.fillRect(0, 0, w, 128);
+  g.fillStyle = "rgba(255,255,255,.12)"; g.beginPath(); g.arc(w - 70, 10, 120, 0, 7); g.fill();
+  g.textBaseline = "middle"; g.textAlign = "left"; g.fillStyle = "#fff"; g.font = KO(900, 66); g.fillText(`제${n}강`, 44, 74);
+  g.textAlign = "right"; g.font = KO(700, 24); g.fillStyle = "rgba(255,255,255,.9)"; g.fillText(`${["Ⅰ", "Ⅱ", "Ⅲ"][Math.floor((n - 1) / 4)]} ${wg.name}`, w - 40, 76);
+  // 제목 (두 줄까지)
+  g.textAlign = "center"; g.textBaseline = "alphabetic"; g.fillStyle = "#1d2733"; let fs = 46; g.font = KO(900, fs);
+  const title = m.title || ART_TITLE[n]; while (g.measureText(title).width > (w - 90) * 1.9 && fs > 30) { fs -= 2; g.font = KO(900, fs); }
+  const yT = wrapText(g, title, w / 2, 192, w - 90, fs * 1.2);
+  // 개념 그림
+  const ay = Math.max(yT + 26, 246), ah = 560 - ay + 40;
+  g.fillStyle = "#f6f9fc"; rrect(g, 40, ay, w - 80, ah, 16); g.fill(); g.strokeStyle = "rgba(29,39,51,.08)"; g.lineWidth = 2; g.stroke();
+  drawArt(g, n, 52, ay + 10, w - 104, ah - 20);
+  g.fillStyle = "#6b7280"; g.font = KO(500, 25); g.fillText(m.standards ? `성취기준 ${m.standards}` : "", w / 2, ay + ah + 40);
+  // 상태
+  let label = "잠김 · 앞 강의 출구 문항을 제출하면 열려요", c = ST_COL.locked, pct = 0, icon = "🔒";
   if (!locked) {
     pct = st.watched || 0;
-    if (st.videoDone && st.quizDone) { label = "✓ 이수"; c = ST_COL.done; }
-    else if (st.videoDone) { label = "출구 문항 남음"; c = ST_COL.doing; }
-    else if (pct > 0) { label = `시청 중 ${Math.round(pct * 100)}%`; c = ST_COL.doing; }
-    else { label = "입장 가능"; c = ST_COL.open; }
+    if (st.videoDone && st.quizDone) { label = "이수 완료"; c = ST_COL.done; icon = "✓"; }
+    else if (st.videoDone) { label = "출구 문항이 남았어요"; c = ST_COL.doing; icon = "✎"; }
+    else if (pct > 0) { label = `시청 중 ${Math.round(pct * 100)}%`; c = ST_COL.doing; icon = "▶"; }
+    else { label = "입장 가능 — 문을 눌러 들어가요"; c = ST_COL.open; icon = "▶"; }
   }
-  const sx = 70, sy = h - 240, sw = w - 160, sh = 150;
-  g.fillStyle = "rgba(0,0,0,.2)"; rrect(g, sx + 4, sy + 6, sw, sh, 18); g.fill();
-  g.fillStyle = "#ffffff"; rrect(g, sx, sy, sw, sh, 18); g.fill(); g.strokeStyle = c; g.lineWidth = 6; g.stroke();
-  g.fillStyle = c; let fs = 56; g.font = KO(900, fs); while (g.measureText(label).width > sw - 40 && fs > 30) { fs -= 2; g.font = KO(900, fs); } g.fillText(label, w / 2, sy + 72);
-  g.fillStyle = "rgba(0,0,0,.1)"; g.fillRect(sx + 30, sy + 104, sw - 60, 16);
-  g.fillStyle = c; g.fillRect(sx + 30, sy + 104, (sw - 60) * Math.min(1, pct), 16);
+  const sy = h - 128, sx = 40, sw = w - 80;
+  g.fillStyle = c + "1a"; rrect(g, sx, sy, sw, 84, 42); g.fill(); g.strokeStyle = c + "66"; g.lineWidth = 2.5; g.stroke();
+  g.fillStyle = c; g.beginPath(); g.arc(sx + 42, sy + 42, 26, 0, 7); g.fill();
+  g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `700 26px "Noto Sans KR", "Segoe UI Emoji", sans-serif`; g.fillText(icon, sx + 42, sy + 43);
+  g.fillStyle = c; g.textAlign = "left"; fs = 30; g.font = KO(800, fs); while (g.measureText(label).width > sw - 110 && fs > 20) { fs -= 1; g.font = KO(800, fs); }
+  g.fillText(label, sx + 84, sy + (locked ? 43 : 34));
+  if (!locked) { g.fillStyle = "rgba(29,39,51,.1)"; rrect(g, sx + 84, sy + 56, sw - 120, 10, 5); g.fill(); g.fillStyle = c; rrect(g, sx + 84, sy + 56, Math.max(10, (sw - 120) * Math.min(1, pct)), 10, 5); g.fill(); }
+  if (locked) { g.fillStyle = "rgba(235,238,242,.45)"; g.fillRect(0, 128, w, sy - 140); }
+  g.restore();
+  // 투명 테이프
+  for (const [tx, rot] of [[w * 0.22, -0.08], [w * 0.78, 0.07]]) { g.save(); g.translate(tx, 18); g.rotate(rot); g.fillStyle = "rgba(255,255,240,.55)"; g.fillRect(-56, -16, 112, 34); g.strokeStyle = "rgba(200,190,160,.5)"; g.lineWidth = 1.5; g.strokeRect(-56, -16, 112, 34); g.restore(); }
 }
 function plateTex(n) {
   const wg = wingOf(n);
-  return canvasTex(512, 180, (g, w, h) => {
-    g.fillStyle = "#fbf8f1"; g.fillRect(0, 0, w, h);
-    g.fillStyle = deep(wg.color); g.fillRect(0, 0, 150, h);
-    g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#ffffff"; g.font = SERIF(64); g.fillText(["Ⅰ", "Ⅱ", "Ⅲ"][Math.floor((n - 1) / 4)], 75, h / 2 + 4);
-    g.strokeStyle = "rgba(60,50,40,.35)"; g.lineWidth = 6; g.strokeRect(3, 3, w - 6, h - 6);
-    g.fillStyle = "#262a33"; g.font = KO(900, 84); g.fillText(`제${n}강`, 150 + (w - 150) / 2, h / 2 + 6);
+  return canvasTex(768, 270, (g, w, h) => {
+    const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, "#ffffff"); bg.addColorStop(1, "#eef2f6"); g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    const hd = g.createLinearGradient(0, 0, 0, h); hd.addColorStop(0, wg.color); hd.addColorStop(1, deep(wg.color, 0.35)); g.fillStyle = hd; g.fillRect(0, 0, 220, h);
+    g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#ffffff"; g.font = SERIF(96); g.fillText(["Ⅰ", "Ⅱ", "Ⅲ"][Math.floor((n - 1) / 4)], 110, h / 2 + 6);
+    g.strokeStyle = "rgba(29,39,51,.25)"; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8);
+    g.fillStyle = "#1d2733"; g.font = KO(900, 124); g.fillText(`제${n}강`, 220 + (w - 220) / 2, h / 2 + 8);
   });
 }
-const doorFrameMat = new THREE.MeshStandardMaterial({ color: 0x6e4a2a, roughness: 0.6 });
+const doorFrameMat = new THREE.MeshStandardMaterial({ color: 0x6a4626, roughness: 0.55 });
+const doorLeafMats = (() => { const side = new THREE.MeshStandardMaterial({ color: 0x8a5e36, roughness: 0.6 }), face = new THREE.MeshStandardMaterial({ map: doorWoodTex, roughness: 0.55 }); return [side, side, side, side, face, face]; })();
+const doorGlassMat = new THREE.MeshBasicMaterial({ map: doorGlassTex, color: 0xe6edf2, toneMapped: false });
+const metalMat = new THREE.MeshStandardMaterial({ color: 0xb9bec4, roughness: 0.28, metalness: 0.85 });
 for (let n = 1; n <= 12; n++) {
   const side = doorSide(n), z = doorZ(n), wg = wingOf(n);
   const grp = new THREE.Group(); grp.position.set(side * (W / 2 - 0.02), 0, z); grp.rotation.y = -side * Math.PI / 2;
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(2.3, 3.4, 0.12), doorFrameMat); frame.position.y = 1.7; grp.add(frame);
-  const tex = canvasTex(720, 1080, (g, w, h) => drawDoor(g, w, h, n, null));
-  const panel = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 3.0), new THREE.MeshStandardMaterial({ map: tex, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: 0.12, roughness: 0.6 }));
-  panel.position.set(0, 1.6, 0.07); grp.add(panel);
-  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 12), new THREE.MeshBasicMaterial({ color: "#8a8d97" }));
-  lamp.position.set(0, 3.25, 0.12); grp.add(lamp);
+  // 문틀 (양옆 · 위) — 벽에서 조금 튀어나온다
+  box(-1.02, 1.66, 0.07, 0.14, 3.32, 0.18, doorFrameMat, grp); box(1.02, 1.66, 0.07, 0.14, 3.32, 0.18, doorFrameMat, grp); box(0, 3.39, 0.07, 2.18, 0.14, 0.18, doorFrameMat, grp);
+  box(0, 0.012, 0.07, 2.18, 0.024, 0.22, metalMat, grp);   // 문지방
+  // 문짝
+  const leaf = new THREE.Mesh(new THREE.BoxGeometry(1.9, 3.28, 0.06), doorLeafMats); leaf.position.set(0, 1.66, 0.02); grp.add(leaf);
+  // 유리창 + 창살
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(1.36, 0.6), doorGlassMat); glass.position.set(0, 2.86, 0.052); grp.add(glass);
+  for (const [x, y, w, h] of [[0, 3.18, 1.46, 0.05], [0, 2.54, 1.46, 0.05], [-0.705, 2.86, 0.05, 0.69], [0.705, 2.86, 0.05, 0.69]]) box(x, y, 0.06, w, h, 0.03, doorFrameMat, grp);
+  // 손잡이 · 발판
+  box(0.8, 1.32, 0.075, 0.045, 0.36, 0.04, metalMat, grp); box(0.8, 1.15, 0.06, 0.09, 0.03, 0.03, metalMat, grp); box(0.8, 1.49, 0.06, 0.09, 0.03, 0.03, metalMat, grp);
+  box(0, 0.16, 0.052, 1.86, 0.24, 0.006, metalMat, grp);
+  // 안내문 카드
+  const tex = canvasTex(640, 820, (g, w, h) => drawNotice(g, w, h, n, null));
+  const card = new THREE.Mesh(new THREE.PlaneGeometry(1.22, 1.5625), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.85, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: 0.18 }));
+  card.position.set(0, 1.5, 0.056); grp.add(card);
+  // 상태 등
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.07, 20, 14), new THREE.MeshBasicMaterial({ color: "#8a8d97" }));
+  lamp.position.set(0, 3.58, 0.08); grp.add(lamp); box(0, 3.58, 0.03, 0.16, 0.16, 0.04, metalMat, grp);
   const light = new THREE.PointLight(wg.color, 0, 4, 2); light.position.set(0, 2.6, 0.9); grp.add(light);
   scene.add(grp);
   // 복도로 튀어나온 교실 명패(양면)
   const pt = plateTex(n);
-  for (const ry of [0, Math.PI]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.334), new THREE.MeshBasicMaterial({ map: pt, toneMapped: false })); p.position.set(side * (W / 2 - 0.52), 3.85, z + (ry ? -0.006 : 0.006)); p.rotation.y = ry; scene.add(p); }
-  box(side * (W / 2 - 0.03), 3.85, z, 0.06, 0.06, 0.06, alMat);
-  panel.userData.room = n;
-  doors.push({ n, grp, panel, tex, lamp, light });
+  for (const ry of [0, Math.PI]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.334), new THREE.MeshBasicMaterial({ map: pt, toneMapped: false })); p.position.set(side * (W / 2 - 0.52), 3.9, z + (ry ? -0.006 : 0.006)); p.rotation.y = ry; scene.add(p); }
+  box(side * (W / 2 - 0.03), 3.9, z, 0.06, 0.06, 0.06, alMat);
+  leaf.userData.room = n;
+  doors.push({ n, grp, panel: leaf, tex, lamp, light });
 }
 function paintDoors() {
   for (const d of doors) {
     const st = ME && ME.rooms[d.n - 1];
-    const { g, c } = d.tex.userData; drawDoor(g, c.width, c.height, d.n, st); d.tex.needsUpdate = true;
+    const { g, c } = d.tex.userData; drawNotice(g, c.width, c.height, d.n, st); d.tex.needsUpdate = true;
     const locked = !st || !st.unlocked, done = st && st.videoDone && st.quizDone;
     d.lamp.material.color.set(locked ? "#8a8d97" : done ? ST_COL.done : deep(wingOf(d.n).color, 0.2));
     d.light.intensity = locked ? 0 : 1.6;
