@@ -44,7 +44,7 @@ function subtract(segs, from, to) {
   }
   return out;
 }
-// 학생·방·시도마다 같은 난수열 (서버가 같은 문제를 다시 만들어 채점)
+// 학생·강·시도마다 같은 난수열 (서버가 같은 문제를 다시 만들어 채점)
 function seeded(str) {
   let h = 1779033703 ^ str.length;
   for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
@@ -123,9 +123,9 @@ async function roomStates(env, uid) {
 async function heartbeat(req, env, uid) {
   const { room, segs = [], pos = 0 } = await req.json().catch(() => ({}));
   const r = Number(room), dur = DURATIONS[r];
-  if (!dur) return bad("방 번호가 올바르지 않습니다.");
+  if (!dur) return bad("강 번호가 올바르지 않습니다.");
   const states = await roomStates(env, uid);
-  if (!states[r - 1].unlocked) return bad("아직 열리지 않은 방입니다.", 403);
+  if (!states[r - 1].unlocked) return bad("아직 열리지 않은 강입니다.", 403);
   const t = now();
   let p = await env.DB.prepare("SELECT * FROM progress WHERE user_id = ? AND room = ?").bind(uid, r).first();
   if (!p) {
@@ -167,7 +167,7 @@ async function heartbeat(req, env, uid) {
 async function roomEvent(req, env, uid) {
   const { room, kind, from, to, detail } = await req.json().catch(() => ({}));
   const r = Number(room);
-  if (!DURATIONS[r]) return bad("방 번호가 올바르지 않습니다.");
+  if (!DURATIONS[r]) return bad("강 번호가 올바르지 않습니다.");
   const t = now();
   await env.DB.prepare("INSERT OR IGNORE INTO progress (user_id, room, duration, first_at, updated_at) VALUES (?,?,?,?,?)").bind(uid, r, DURATIONS[r], t, t).run();
   if (kind === "blur") {
@@ -321,7 +321,7 @@ export default {
       const qm = p.match(/^\/api\/quiz\/(\d+)$/);
       if (qm) {
         const r = Number(qm[1]);
-        if (!QUIZ[r]) return bad("방 번호가 올바르지 않습니다.");
+        if (!QUIZ[r]) return bad("강 번호가 올바르지 않습니다.");
         if (uid === "teacher") { const qs = makeQuiz("teacher-preview", r, 1); return json({ attempt: 0, preview: true, questions: qs }); }
         return req.method === "POST" ? await quizPost(req, env, uid, r) : await quizGet(env, uid, r);
       }

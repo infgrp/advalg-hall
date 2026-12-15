@@ -1,4 +1,4 @@
-// 빌드: 방 안내(rooms.json) 합치기 + 영상(mp4·srt) → HLS·WebVTT + 길이(durations.json)
+// 빌드: 강 안내(rooms.json) 합치기 + 영상(mp4·srt) → HLS·WebVTT + 길이(durations.json)
 // 사용: node build.mjs [영상 폴더]   (기본: D:/python_projects/manimgx_lessons/advanced_algebra/out)
 import fs from "node:fs";
 import path from "node:path";
@@ -11,14 +11,16 @@ const GLYPH = { 1: "u + v", 2: "c₁v₁ + c₂v₂ = 0", 3: "u · v", 4: "proj_
 const meta = {};
 for (let n = 1; n <= 12; n++) {
   const f = path.join(ROOT, "src/rooms", `r${String(n).padStart(2, "0")}.json`);
-  meta[n] = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : { no: n, title: `제${n}방` };
+  meta[n] = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : { no: n, title: `제${n}강` };
   meta[n].glyph = GLYPH[n];
 }
 fs.writeFileSync(path.join(ROOT, "public/rooms.json"), JSON.stringify(meta, null, 1));
 
+const ONLY = (process.env.ONLY || "").split(",").filter(Boolean).map(Number);   // 예: ONLY=7,8,9 node build.mjs
 const durFile = path.join(ROOT, "src/durations.json");
 const dur = fs.existsSync(durFile) ? JSON.parse(fs.readFileSync(durFile, "utf8")) : {};
 for (let n = 1; n <= 12; n++) {
+  if (ONLY.length && !ONLY.includes(n)) continue;
   const id = `r${String(n).padStart(2, "0")}`;
   const mp4 = path.join(SRC, `${id}.mp4`);
   if (!fs.existsSync(mp4)) { console.log(`${id}: 영상 없음 (건너뜀)`); continue; }

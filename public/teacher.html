@@ -6,52 +6,58 @@
 <title>교사 현황판 · 고급 대수 온라인 학습관</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-  :root { --ink:#e9edff; --dim:#9aa3c7; --bg:#0a0d1c; --card:#121834; --line:rgba(150,170,255,.2); --gold:#ffd479; --mint:#7de3a8; --red:#ff7a7a; --sky:#7cc8ff; }
+  :root { --ink:#0b2a42; --dim:#4a6a86; --edge:rgba(255,255,255,.7); --line:rgba(3,105,161,.14); --sky:#0284c7; --sky4:#38bdf8; --sky6:#0284c7; --ok:#047857; --warn:#a16207; --bad:#d6455d;
+    --glass:linear-gradient(135deg,rgba(255,255,255,.66),rgba(255,255,255,.32)); --blur:blur(18px) saturate(170%); --shadow:0 10px 36px rgba(3,105,161,.16), inset 0 1px 0 rgba(255,255,255,.85); }
   * { box-sizing: border-box; }
   .hidden { display: none; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px "Noto Sans KR", sans-serif; }
-  header { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--line); flex-wrap: wrap; position: sticky; top: 0; background: var(--bg); z-index: 2; }
-  header h1 { font-size: 19px; margin: 0; }
+  body { margin: 0; min-height: 100vh; color: var(--ink); font: 14px "Noto Sans KR", sans-serif; -webkit-font-smoothing: antialiased;
+    background: radial-gradient(900px 600px at 8% -10%, #7dd3fc 0%, transparent 60%), radial-gradient(800px 600px at 100% 110%, #a5b4fc 0%, transparent 60%), linear-gradient(160deg, #e0f2fe, #f0f9ff 60%, #e0f2fe); background-attachment: fixed; }
+  header { display: flex; align-items: center; gap: 10px; padding: 12px 18px; flex-wrap: wrap; position: sticky; top: 10px; z-index: 2; margin: 10px 14px 0; border-radius: 22px;
+    background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border: 1px solid var(--edge); box-shadow: var(--shadow); }
+  header h1 { font-size: 18px; margin: 0; color: #0c4a6e; letter-spacing: -.4px; }
   header .sp { flex: 1; }
-  .btn { font: 500 13.5px "Noto Sans KR"; color: var(--ink); background: #1c2450; border: 1px solid var(--line); border-radius: 9px; padding: 7px 13px; cursor: pointer; text-decoration: none; }
-  .btn:hover { background: #27306a; }
-  .btn.primary { background: #2f50e0; border-color: #6f8bff; font-weight: 700; }
-  .btn.danger { color: #ffb3b3; }
+  .btn { font: 600 13.5px "Noto Sans KR"; color: #0c4a6e; background: rgba(255,255,255,.55); border: 1px solid var(--edge); border-radius: 999px; padding: 7px 14px; cursor: pointer; text-decoration: none; box-shadow: 0 4px 14px rgba(3,105,161,.12), inset 0 1px 0 #fff; transition: background .2s, transform .15s; }
+  .btn:hover { background: rgba(255,255,255,.85); transform: translateY(-1px); }
+  .btn.primary { color: #fff; background: linear-gradient(135deg, var(--sky4), var(--sky6)); border-color: rgba(255,255,255,.55); font-weight: 700; box-shadow: 0 8px 22px rgba(2,132,199,.35); }
+  .btn.danger { color: var(--bad); }
   main { padding: 18px 20px 40px; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; }
+  .card { background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border: 1px solid var(--edge); box-shadow: var(--shadow); border-radius: 20px; padding: 14px 18px; }
   .card .k { color: var(--dim); font-size: 12.5px; }
-  .card .v { font: 900 26px "Noto Sans KR"; margin-top: 2px; }
+  .card .v { font: 900 28px "Noto Sans KR"; margin-top: 2px; background: linear-gradient(135deg, #0ea5e9, #0c4a6e); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .legend { color: var(--dim); font-size: 12.5px; margin: 6px 0 10px; line-height: 1.7; }
-  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin: 0 4px 0 10px; }
-  .wrap { overflow: auto; border: 1px solid var(--line); border-radius: 14px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: -2px; margin: 0 4px 0 10px; }
+  .wrap { overflow: auto; border-radius: 20px; background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border: 1px solid var(--edge); box-shadow: var(--shadow); }
   table { border-collapse: collapse; width: 100%; min-width: 1150px; }
-  th, td { border-bottom: 1px solid var(--line); padding: 6px 6px; text-align: center; white-space: nowrap; }
-  th { background: #151c3c; font-weight: 700; font-size: 12.5px; position: sticky; top: 0; }
-  td.name { text-align: left; cursor: pointer; }
+  th, td { border-bottom: 1px solid var(--line); padding: 7px 6px; text-align: center; white-space: nowrap; }
+  th { background: rgba(224,242,254,.92); color: #0c4a6e; font-weight: 700; font-size: 12.5px; position: sticky; top: 0; }
+  tr:hover td { background: rgba(255,255,255,.35); }
+  td.name { text-align: left; cursor: pointer; font-weight: 500; }
   td.name:hover { color: var(--sky); }
-  .cell { display: inline-block; min-width: 66px; padding: 4px 4px; border-radius: 8px; font-size: 12px; line-height: 1.35; }
-  .c0 { color: #555c80; }
-  .c1 { background: rgba(255,212,121,.14); color: var(--gold); }
-  .c2 { background: rgba(124,200,255,.15); color: var(--sky); }
-  .c3 { background: rgba(125,227,168,.16); color: var(--mint); }
-  .flag { outline: 2px solid var(--red); }
-  .tag { padding: 2px 8px; border-radius: 10px; font-size: 12px; }
-  .tag.ok { background: rgba(125,227,168,.18); color: var(--mint); }
-  .tag.no { background: rgba(255,122,122,.14); color: #ffb3b3; }
-  dialog { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 16px; width: min(900px, 94vw); padding: 20px; }
-  dialog::backdrop { background: rgba(0,0,0,.6); }
-  textarea, input { width: 100%; background: #0b1024; color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 14px "Noto Sans KR", monospace; }
+  .cell { display: inline-block; min-width: 66px; padding: 4px 4px; border-radius: 10px; font-size: 12px; line-height: 1.35; }
+  .c0 { color: #94a3b8; }
+  .c1 { background: rgba(245,158,11,.15); color: var(--warn); }
+  .c2 { background: rgba(14,165,233,.15); color: #0369a1; }
+  .c3 { background: rgba(16,185,129,.17); color: var(--ok); }
+  .flag { outline: 2px solid var(--bad); }
+  .tag { padding: 2px 9px; border-radius: 999px; font-size: 12px; }
+  .tag.ok { background: rgba(16,185,129,.17); color: var(--ok); }
+  .tag.no { background: rgba(214,69,93,.12); color: var(--bad); }
+  dialog { background: linear-gradient(135deg, rgba(255,255,255,.82), rgba(240,249,255,.7)); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); color: var(--ink); border: 1px solid var(--edge); box-shadow: 0 30px 80px rgba(3,105,161,.3); border-radius: 24px; width: min(900px, 94vw); padding: 22px; }
+  dialog::backdrop { background: rgba(186,230,253,.4); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  textarea, input { width: 100%; background: rgba(255,255,255,.65); color: var(--ink); border: 1px solid var(--edge); border-radius: 14px; padding: 10px 12px; font: 14px "Noto Sans KR", monospace; box-shadow: inset 0 2px 6px rgba(3,105,161,.08); }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
   .muted { color: var(--dim); font-size: 13px; line-height: 1.7; }
   .ev { max-height: 300px; overflow: auto; font-size: 13px; }
   .ev div { padding: 3px 0; border-bottom: 1px dashed var(--line); }
-  #login { max-width: 360px; margin: 80px auto; }
+  #login { max-width: 380px; margin: 90px auto; padding: 26px; }
+  #login h2 { margin-top: 0; color: #0c4a6e; }
   @media print {
     header .btn, .noprint { display: none !important; }
     body { background: #fff; color: #000; }
+    header, .card, .wrap { background: #fff; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-color: #bbb; }
     th { background: #eee; color: #000; } th, td { border-color: #bbb; }
-    .card { background: #fff; border-color: #bbb; } .wrap { overflow: visible; border: 0; }
+    .card .v { color: #000; background: none; } .wrap { overflow: visible; border: 0; }
     .c1, .c2, .c3 { background: none; color: #000; }
     table { min-width: 0; font-size: 10px; }
   }
@@ -62,7 +68,7 @@
   <h2>교사 로그인</h2>
   <p class="muted">교사 아이디는 <b>teacher</b> 입니다.</p>
   <input id="tpw" type="password" placeholder="교사 비밀번호" autocomplete="current-password">
-  <div class="row"><button class="btn primary" id="tlogin">로그인</button><span id="tmsg" style="color:#ff9aa8"></span></div>
+  <div class="row"><button class="btn primary" id="tlogin">로그인</button><span id="tmsg" style="color:#d6455d"></span></div>
 </section>
 
 <div id="app" style="display:none">
@@ -80,9 +86,9 @@
   <div class="cards" id="cards"></div>
   <div class="legend noprint">
     칸 = 시청률 / 출구 문항 점수.
-    <i style="background:rgba(255,212,121,.5)"></i>시청 중 <i style="background:rgba(124,200,255,.5)"></i>95% 시청(문항 미제출)
-    <i style="background:rgba(125,227,168,.5)"></i>차시 인정 <i style="outline:2px solid #ff7a7a"></i>대면 확인 필요(확인 문항 미응답 2회 이상 또는 화면 이탈 5회 이상)
-    · 이수 인정: 12차시 중 8차시 이상. 학생 이름을 누르면 방별 기록과 접속 기록이 보입니다. 주 2회 이상 점검하세요.
+    <i style="background:rgba(245,158,11,.45)"></i>시청 중 <i style="background:rgba(14,165,233,.45)"></i>95% 시청(문항 미제출)
+    <i style="background:rgba(16,185,129,.45)"></i>차시 인정 <i style="outline:2px solid #d6455d"></i>대면 확인 필요(확인 문항 미응답 2회 이상 또는 화면 이탈 5회 이상)
+    · 이수 인정: 12차시 중 8차시 이상. 학생 이름을 누르면 강별 기록과 접속 기록이 보입니다. 주 2회 이상 점검하세요.
   </div>
   <div class="wrap"><table id="tbl"></table></div>
 </main>
@@ -142,7 +148,7 @@ async function load() {
   const avg = n ? rows.reduce((s, r) => s + r.completed, 0) / n : 0;
   $("#cards").innerHTML = [["등록 학생", n + "명"], ["이수 기준 도달(8차시+)", pass + "명"], ["평균 인정 차시", avg.toFixed(1) + " / 12"], ["24시간 내 접속", today + "명"], ["대면 확인 필요 차시", flags + "건"]]
     .map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
-  let h = `<tr><th>아이디</th><th>이름</th>${Array.from({ length: 12 }, (_, i) => `<th title="${TITLES[i + 1] || ""}">${i + 1}방</th>`).join("")}<th>인정</th><th>이수</th><th>최근 접속</th><th>타기기</th></tr>`;
+  let h = `<tr><th>아이디</th><th>이름</th>${Array.from({ length: 12 }, (_, i) => `<th title="${TITLES[i + 1] || ""}">${i + 1}강</th>`).join("")}<th>인정</th><th>이수</th><th>최근 접속</th><th>타기기</th></tr>`;
   for (const r of rows) {
     h += `<tr><td>${r.id}</td><td class="name" data-id="${r.id}">${r.name}</td>`;
     for (const x of r.rooms) {
@@ -159,10 +165,10 @@ async function load() {
 async function openStu(id) {
   const r = DATA.rows.find((x) => x.id === id);
   $("#sTitle").textContent = `${r.name} (${r.id}) — 인정 ${r.completed}/12 · ${r.pass ? "이수 기준 도달" : "미도달"}`;
-  $("#sTbl").innerHTML = `<tr><th>방</th><th>시청률</th><th>인정</th><th>참여 확인 응답률</th><th>화면 이탈</th><th>불인정(초)</th><th>출구 문항</th><th>첫 접속</th><th>최근</th><th class="noprint"></th></tr>` +
-    r.rooms.map((x) => `<tr${x.flag ? ' style="background:rgba(255,122,122,.1)"' : ""}><td>${x.r}방 ${TITLES[x.r] || ""}</td><td>${pct(x.watch)}</td><td>${x.done ? "✓" : ""}</td><td>${x.respRate === null ? "-" : `${pct(x.respRate)} (${x.checkOk}/${x.checkOk + x.checkMiss})`}</td><td>${x.blur}</td><td>${x.rejected || ""}</td><td>${x.quiz === null ? "-" : `${x.quiz}/3 (${x.quizN}회)`}</td><td>${ts(x.first)}</td><td>${ts(x.last)}</td><td class="noprint">${x.watch || x.quiz !== null ? `<button class="btn" data-room="${x.r}">다시 학습</button>` : ""}</td></tr>`).join("");
+  $("#sTbl").innerHTML = `<tr><th>강</th><th>시청률</th><th>인정</th><th>참여 확인 응답률</th><th>화면 이탈</th><th>불인정(초)</th><th>출구 문항</th><th>첫 접속</th><th>최근</th><th class="noprint"></th></tr>` +
+    r.rooms.map((x) => `<tr${x.flag ? ' style="background:rgba(255,122,122,.1)"' : ""}><td>제${x.r}강 ${TITLES[x.r] || ""}</td><td>${pct(x.watch)}</td><td>${x.done ? "✓" : ""}</td><td>${x.respRate === null ? "-" : `${pct(x.respRate)} (${x.checkOk}/${x.checkOk + x.checkMiss})`}</td><td>${x.blur}</td><td>${x.rejected || ""}</td><td>${x.quiz === null ? "-" : `${x.quiz}/3 (${x.quizN}회)`}</td><td>${ts(x.first)}</td><td>${ts(x.last)}</td><td class="noprint">${x.watch || x.quiz !== null ? `<button class="btn" data-room="${x.r}">다시 학습</button>` : ""}</td></tr>`).join("");
   $("#sTbl").querySelectorAll("button[data-room]").forEach((b) => (b.onclick = async () => {
-    if (!confirm(`${r.name} 학생의 ${b.dataset.room}방 시청 기록과 문항 기록을 지우고 다시 학습하게 할까요?`)) return;
+    if (!confirm(`${r.name} 학생의 제${b.dataset.room}강 시청 기록과 문항 기록을 지우고 다시 학습하게 할까요?`)) return;
     await api("/api/t/reset-room", { id, room: +b.dataset.room }); await load(); openStu(id);
   }));
   $("#sEv").innerHTML = "불러오는 중…";
@@ -170,7 +176,7 @@ async function openStu(id) {
   $("#sDel").onclick = async () => { if (!confirm(`${r.name}(${id}) 계정과 모든 기록을 삭제할까요? 되돌릴 수 없습니다.`)) return; await api("/api/t/delete", { id }); $("#dStu").close(); load(); };
   $("#dStu").showModal();
   const ev = (await api("/api/t/events?id=" + encodeURIComponent(id))).events;
-  $("#sEv").innerHTML = ev.length ? ev.map((e) => `<div>${ts(e.at)} · ${e.room ? e.room + "방 · " : ""}${KIND[e.kind] || e.kind}${e.detail ? ` <span class="muted">(${e.detail})</span>` : ""}</div>`).join("") : "<div class='muted'>기록 없음</div>";
+  $("#sEv").innerHTML = ev.length ? ev.map((e) => `<div>${ts(e.at)} · ${e.room ? "제" + e.room + "강 · " : ""}${KIND[e.kind] || e.kind}${e.detail ? ` <span class="muted">(${e.detail})</span>` : ""}</div>`).join("") : "<div class='muted'>기록 없음</div>";
 }
 $("#bAdd").onclick = () => { $("#issued").innerHTML = ""; $("#addMsg").textContent = ""; $("#dAdd").showModal(); };
 $("#bSave").onclick = async () => {
@@ -184,7 +190,7 @@ $("#bSave").onclick = async () => {
   } catch (e) { $("#addMsg").textContent = e.message; }
 };
 $("#bCsv").onclick = () => {
-  const head = ["아이디", "이름", ...Array.from({ length: 12 }, (_, i) => `${i + 1}방 시청률`), ...Array.from({ length: 12 }, (_, i) => `${i + 1}방 문항`), ...Array.from({ length: 12 }, (_, i) => `${i + 1}방 이탈`), ...Array.from({ length: 12 }, (_, i) => `${i + 1}방 확인응답률`), "인정 차시", "이수", "최근 접속"];
+  const head = ["아이디", "이름", ...Array.from({ length: 12 }, (_, i) => `${i + 1}강 시청률`), ...Array.from({ length: 12 }, (_, i) => `${i + 1}강 문항`), ...Array.from({ length: 12 }, (_, i) => `${i + 1}강 이탈`), ...Array.from({ length: 12 }, (_, i) => `${i + 1}강 확인응답률`), "인정 차시", "이수", "최근 접속"];
   const lines = [head, ...DATA.rows.map((r) => [r.id, r.name, ...r.rooms.map((x) => pct(x.watch)), ...r.rooms.map((x) => (x.quiz === null ? "" : x.quiz)), ...r.rooms.map((x) => x.blur), ...r.rooms.map((x) => (x.respRate === null ? "" : pct(x.respRate))), r.completed, r.pass ? "도달" : "미도달", ts(r.lastSeen)])];
   const csv = "﻿" + lines.map((l) => l.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = `고급대수_추가학습_현황_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
