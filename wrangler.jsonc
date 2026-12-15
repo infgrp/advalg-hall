@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "advalg-hall",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "advalg-hall", "database_id": "67124242-76f4-4dec-8239-a1490dcd42ab" }
+  ],
+  "observability": { "enabled": true }
+}

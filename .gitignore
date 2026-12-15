@@ -1,0 +1,7 @@
+node_modules/
+.wrangler/
+public/video/
+TEACHER_LOGIN.txt
+*.mp4
+.dev.vars
+.tp
