@@ -1,0 +1,361 @@
+\documentclass[11pt]{article}
+\usepackage{advnotes}
+\begin{document}
+
+\lecturehead{1}{n차원 벡터와 벡터공간}{[12고대01-01, 02]}
+{화살표로 그리던 벡터를 숫자 묶음으로 바꾸면, 숫자를 몇 개까지 묶을 수 있을까?}
+{\item 평면벡터와 공간벡터를 성분이 $n$개인 $n$차원 벡터로 확장할 수 있다.
+ \item $n$차원 벡터의 덧셈과 실수배를 성분끼리 계산할 수 있다.
+ \item 교환·결합법칙, 영벡터, 역벡터, 분배법칙 등 벡터공간의 성질을 설명할 수 있다.}
+
+\section{벡터를 숫자로 나타내기}
+
+\subsection{왜 벡터가 필요할까}
+게임 속 캐릭터가 지도 위에서 \textbf{동쪽으로 3칸, 북쪽으로 2칸} 움직였다고 하자.
+이 움직임은 출발점에서 도착점까지 한 번에 가는 \textbf{화살표}로 그릴 수도 있고, 숫자 두 개 $(3,\ 2)$로 적어 둘 수도 있다.
+이처럼 \emph{얼마만큼}, \emph{어느 쪽으로} 움직였는지를 함께 나타내는 양이 \textbf{벡터}이다.
+
+숫자를 더 많이 묶어야 할 때도 있다.
+\begin{itemize}[itemsep=0pt]
+\item 바람: 동쪽으로 초속 3, 북쪽으로 초속 2 \quad $\Rightarrow$ 숫자 2개 $(3,\ 2)$
+\item 드론의 이동: 동쪽 3, 북쪽 2, 위로 5 \quad $\Rightarrow$ 숫자 3개 $(3,\ 2,\ 5)$
+\item 네 과목 성적표(국어, 수학, 영어, 과학) \quad $\Rightarrow$ 숫자 4개
+\item 물건이 10종류인 가게의 재고 \quad $\Rightarrow$ 숫자 10개
+\end{itemize}
+여러 숫자를 \textbf{한 묶음으로 다루는 도구}가 벡터이다. 이번 강에서는 이 숫자 묶음을 계산하는 방법을 배운다.
+
+\subsection{화살표와 성분}
+\begin{minipage}{0.56\textwidth}
+벡터는 크기와 방향을 함께 가진 양이어서 화살표로 그린다.
+오른쪽 그림의 화살표 $\vec u$는 시작점에서 \textbf{오른쪽으로 3칸, 위로 2칸} 움직인다. 그래서
+\[\vec u=\begin{pmatrix}3\\2\end{pmatrix}\]
+라고 세로로 쓴다. 이때 3, 2 를 각각 벡터의 \textbf{성분}이라 한다.
+위에는 가로 성분, 아래에는 세로 성분을 쓴다.
+
+화살표를 다른 곳으로 \textbf{평행이동}해도 ``오른쪽 3칸, 위로 2칸''은 그대로이므로 모두 \textbf{같은 벡터}이다.
+그래서 앞으로는 원점에서 출발하게 그리고, 끝점의 좌표를 성분으로 읽는다.
+\end{minipage}\hfill
+\begin{minipage}{0.4\textwidth}\centering
+\begin{tikzpicture}[scale=0.62]
+\draw[step=1,gray!25] (-1,-1) grid (6,4);
+\draw[-{Stealth},gray] (-1,0)--(6.3,0) node[right]{$x$};
+\draw[-{Stealth},gray] (0,-1)--(0,4.3) node[above]{$y$};
+\draw[-{Stealth[length=3mm]},very thick,sky] (0,0)--(3,2) node[above left]{$\vec u$};
+\draw[-{Stealth[length=3mm]},thick,sky!60] (2,-1)--(5,1);
+\draw[-{Stealth[length=3mm]},thick,sky!60] (1,1.5)--(4,3.5);
+\draw[dashed,gold] (0,0)--(3,0) node[midway,below]{\small 3};
+\draw[dashed,gold] (3,0)--(3,2) node[midway,right]{\small 2};
+\end{tikzpicture}
+\par\small 세 화살표는 모두 같은 벡터
+\end{minipage}
+
+성분의 부호는 방향을 알려 준다. 왼쪽으로 가면 가로 성분이 음수, 아래로 가면 세로 성분이 음수이다.
+예를 들어 끝점이 $(-3,\ 1)$이면 $\begin{pmatrix}-3\\1\end{pmatrix}$, 끝점이 $(4,\ -1)$이면 $\begin{pmatrix}4\\-1\end{pmatrix}$이다.
+
+\subsection{시작점이 원점이 아닐 때}
+\begin{thmbox}[성분 구하기]
+시작점이 $A(a_1,\ a_2)$, 끝점이 $B(b_1,\ b_2)$인 벡터의 성분은
+\[\overrightarrow{AB}=\begin{pmatrix}b_1-a_1\\ b_2-a_2\end{pmatrix}\qquad(\text{성분}=\text{끝점}-\text{시작점})\]
+\end{thmbox}
+예를 들어 $A(1,\ -2)$, $B(4,\ 0)$이면 $\overrightarrow{AB}=\begin{pmatrix}4-1\\0-(-2)\end{pmatrix}=\begin{pmatrix}3\\2\end{pmatrix}$이다.
+그림에서 칸을 세어 보아도 오른쪽으로 3칸, 위로 2칸이다.
+
+\begin{warnbox}
+끝점의 좌표 $(4,\ 0)$을 그대로 성분으로 쓰면 틀린다. 반드시 \textbf{시작점의 좌표를 빼야} 한다.
+\end{warnbox}
+
+\begin{exbox}[1]
+두 점 $A(-1,\ 2)$, $B(3,\ 1)$에 대하여 $\overrightarrow{AB}$, $\overrightarrow{BA}$의 성분을 구하시오.
+\end{exbox}
+\begin{solbox}
+$\overrightarrow{AB}$는 $A$에서 출발해 $B$에 도착하는 화살표이므로 끝점 $B$에서 시작점 $A$를 뺀다.
+\[\overrightarrow{AB}=\begin{pmatrix}3-(-1)\\1-2\end{pmatrix}=\begin{pmatrix}4\\-1\end{pmatrix}\]
+그림에서도 오른쪽으로 4칸, 아래로 1칸이다. $\overrightarrow{BA}$는 거꾸로 $B$에서 $A$로 가므로
+\[\overrightarrow{BA}=\begin{pmatrix}-1-3\\2-1\end{pmatrix}=\begin{pmatrix}-4\\1\end{pmatrix}\]
+두 벡터는 길이가 같고 방향이 반대이다. 즉 $\overrightarrow{BA}=-\overrightarrow{AB}$.
+\end{solbox}
+
+\section{$n$차원 벡터와 $\R^n$}
+공간에는 $x,\ y,\ z$ 세 방향이 있으므로, $x$로 2, $y$로 3, $z$로 4만큼 가는 화살표는 성분이 세 개인 \textbf{공간벡터} $\begin{pmatrix}2\\3\\4\end{pmatrix}$이다.
+
+\begin{minipage}{0.58\textwidth}
+성분이 네 개, 다섯 개라면 화살표로 그릴 수는 없지만 \textbf{숫자 묶음으로는 얼마든지 쓸 수 있다.}
+예를 들어 국어 80, 수학 75, 영어 90, 과학 85 점을 세로로 묶으면 4차원 벡터
+$\begin{pmatrix}80\\75\\90\\85\end{pmatrix}$가 된다.
+\end{minipage}\hfill
+\begin{minipage}{0.38\textwidth}\centering
+\begin{tikzpicture}[scale=0.75,x={(-0.5cm,-0.4cm)},y={(1cm,0cm)},z={(0cm,1cm)}]
+\draw[-{Stealth},gray] (0,0,0)--(3,0,0) node[below left]{$x$};
+\draw[-{Stealth},gray] (0,0,0)--(0,3.6,0) node[right]{$y$};
+\draw[-{Stealth},gray] (0,0,0)--(0,0,4.6) node[above]{$z$};
+\draw[dashed,gray] (2,0,0)--(2,3,0)--(0,3,0) (2,3,0)--(2,3,4);
+\draw[-{Stealth[length=3mm]},very thick,leaf] (0,0,0)--(2,3,4) node[right]{$(2,3,4)$};
+\end{tikzpicture}
+\end{minipage}
+
+\begin{defbox}[$n$차원 벡터]
+실수 $n$개를 순서대로 세로로 묶은 것 $\vec v=\begin{pmatrix}v_1\\ v_2\\ \vdots\\ v_n\end{pmatrix}$을 \textbf{$n$차원 벡터}라 하고,
+$v_i$를 $i$번째 \textbf{성분}이라 한다. $n$차원 벡터 전체의 집합을 $\R^n$으로 나타낸다.
+\[\R^2:\ \text{평면벡터 전체},\qquad \R^3:\ \text{공간벡터 전체},\qquad \R^4,\ \R^5,\ \cdots\]
+\end{defbox}
+
+\begin{defbox}[두 벡터가 같다]
+두 $n$차원 벡터가 같다 $\iff$ \textbf{같은 자리의 성분이 모두 같다.}
+\end{defbox}
+주의할 점이 두 가지 있다.
+\begin{enumerate}[label=\arabic*),itemsep=0pt]
+\item \textbf{순서가 중요하다.} $\begin{pmatrix}1\\2\end{pmatrix}\neq\begin{pmatrix}2\\1\end{pmatrix}$ (오른쪽 1칸·위로 2칸과 오른쪽 2칸·위로 1칸은 다르다.)
+\item \textbf{성분의 개수가 다르면 다른 벡터이다.} $\begin{pmatrix}1\\2\end{pmatrix}\neq\begin{pmatrix}1\\2\\0\end{pmatrix}$
+\end{enumerate}
+
+\begin{exbox}[2]
+$\begin{pmatrix}a+1\\2b\\3\end{pmatrix}=\begin{pmatrix}4\\6\\c-1\end{pmatrix}$일 때, $a,\ b,\ c$의 값을 구하시오.
+\end{exbox}
+\begin{solbox}
+같은 자리 성분끼리 같아야 하므로 식이 세 개 생긴다.
+\[\text{첫째: } a+1=4\ \Rightarrow\ a=3,\qquad \text{둘째: } 2b=6\ \Rightarrow\ b=3,\qquad \text{셋째: } 3=c-1\ \Rightarrow\ c=4\]
+벡터 방정식 하나가 보통 방정식 세 개가 되었다. \quad 답: $a=3,\ b=3,\ c=4$
+\end{solbox}
+
+\section{벡터의 덧셈·뺄셈과 실수배}
+
+\subsection{덧셈 — 이어 붙이기}
+\begin{minipage}{0.56\textwidth}
+$\vec u=\begin{pmatrix}2\\1\end{pmatrix}$, $\vec v=\begin{pmatrix}1\\2\end{pmatrix}$를 더할 때는
+\textbf{$\vec u$의 끝점에 $\vec v$의 시작점을 이어 붙인다.}
+처음 시작점에서 마지막 끝점까지 가는 새 화살표가 $\vec u+\vec v$이다.
+
+$\vec v$ 끝에 $\vec u$를 붙여도 같은 점에 도착하므로,
+$\vec u+\vec v$는 두 벡터가 만드는 \textbf{평행사변형의 대각선}이다.
+숫자로는
+\[\begin{pmatrix}2\\1\end{pmatrix}+\begin{pmatrix}1\\2\end{pmatrix}=\begin{pmatrix}2+1\\1+2\end{pmatrix}=\begin{pmatrix}3\\3\end{pmatrix}\]
+\end{minipage}\hfill
+\begin{minipage}{0.4\textwidth}\centering
+\begin{tikzpicture}[scale=0.85]
+\draw[step=1,gray!25] (-0.5,-0.5) grid (3.8,3.8);
+\draw[-{Stealth},gray] (-0.5,0)--(4,0); \draw[-{Stealth},gray] (0,-0.5)--(0,4);
+\fill[sky!10] (0,0)--(2,1)--(3,3)--(1,2)--cycle;
+\draw[-{Stealth[length=3mm]},very thick,sky] (0,0)--(2,1) node[midway,below right]{$\vec u$};
+\draw[-{Stealth[length=3mm]},very thick,rose] (0,0)--(1,2) node[midway,above left]{$\vec v$};
+\draw[-{Stealth[length=3mm]},thick,dashed,rose] (2,1)--(3,3);
+\draw[-{Stealth[length=3mm]},thick,dashed,sky] (1,2)--(3,3);
+\draw[-{Stealth[length=3mm]},very thick,gold] (0,0)--(3,3) node[above right]{$\vec u+\vec v$};
+\end{tikzpicture}
+\end{minipage}
+
+\begin{thmbox}[성분으로 계산하기]
+$\vec u=\begin{pmatrix}u_1\\ \vdots\\ u_n\end{pmatrix}$, $\vec v=\begin{pmatrix}v_1\\ \vdots\\ v_n\end{pmatrix}$, 실수 $k$에 대하여
+\[\vec u+\vec v=\begin{pmatrix}u_1+v_1\\ \vdots\\ u_n+v_n\end{pmatrix},\qquad
+\vec u-\vec v=\begin{pmatrix}u_1-v_1\\ \vdots\\ u_n-v_n\end{pmatrix},\qquad
+k\vec u=\begin{pmatrix}ku_1\\ \vdots\\ ku_n\end{pmatrix}\]
+성분이 몇 개이든 \textbf{같은 자리 성분끼리} 계산한다. 성분 개수가 다른 두 벡터의 덧셈은 정의하지 않는다.
+\end{thmbox}
+
+\subsection{뺄셈 — 반대 방향을 더하기}
+\begin{minipage}{0.56\textwidth}
+$\vec u-\vec v=\vec u+(-\vec v)$이다. 즉 $\vec u$의 끝에 \textbf{방향을 뒤집은 $\vec v$}를 이어 붙인다.
+$\vec u=\begin{pmatrix}3\\1\end{pmatrix}$, $\vec v=\begin{pmatrix}1\\2\end{pmatrix}$이면
+\[\vec u-\vec v=\begin{pmatrix}3-1\\1-2\end{pmatrix}=\begin{pmatrix}2\\-1\end{pmatrix}\]
+또 \textbf{$\vec v$의 끝점에서 $\vec u$의 끝점으로} 가는 화살표도 오른쪽 2칸, 아래 1칸이므로 $\vec u-\vec v$와 같은 벡터이다.
+\end{minipage}\hfill
+\begin{minipage}{0.4\textwidth}\centering
+\begin{tikzpicture}[scale=0.85]
+\draw[step=1,gray!25] (-0.5,-1.5) grid (3.8,2.6);
+\draw[-{Stealth},gray] (-0.5,0)--(4,0); \draw[-{Stealth},gray] (0,-1.5)--(0,2.8);
+\draw[-{Stealth[length=3mm]},very thick,sky] (0,0)--(3,1) node[above right]{$\vec u$};
+\draw[-{Stealth[length=3mm]},very thick,rose] (0,0)--(1,2) node[above left]{$\vec v$};
+\draw[-{Stealth[length=3mm]},thick,dashed,teal] (3,1)--(2,-1) node[right]{$-\vec v$};
+\draw[-{Stealth[length=3mm]},very thick,gold] (0,0)--(2,-1) node[below]{$\vec u-\vec v$};
+\draw[-{Stealth[length=3mm]},thick,gold!70] (1,2)--(3,1);
+\end{tikzpicture}
+\end{minipage}
+
+\begin{warnbox}
+\begin{itemize}[itemsep=0pt,leftmargin=1.2em]
+\item 빼는 순서를 바꾸면 방향이 정반대가 된다: $\vec v-\vec u=\begin{pmatrix}-2\\1\end{pmatrix}=-(\vec u-\vec v)$.
+\item 음수를 뺄 때는 괄호를 친다: $-2-(-4)=-2+4=2$.
+\end{itemize}
+\end{warnbox}
+
+\subsection{실수배 — 늘이고 줄이고 뒤집기}
+\begin{minipage}{0.56\textwidth}
+$\vec u=\begin{pmatrix}2\\1\end{pmatrix}$에 실수 $k$를 곱하면
+\begin{itemize}[itemsep=0pt]
+\item $2\vec u$: 같은 방향, 길이 2배
+\item $\tfrac12\vec u$: 같은 방향, 길이 절반
+\item $-\vec u$: 길이는 같고 방향이 반대 (\textbf{역벡터})
+\item $0\vec u=\vec 0$: 길이가 0인 \textbf{영벡터}
+\end{itemize}
+$k\vec u$는 $k$가 무엇이든 \textbf{원점과 $\vec u$를 지나는 같은 직선 위}에 있다.
+숫자로는 모든 성분에 $k$를 곱한다:
+$3\begin{pmatrix}2\\1\end{pmatrix}=\begin{pmatrix}6\\3\end{pmatrix}$, \
+$-1\begin{pmatrix}2\\1\end{pmatrix}=\begin{pmatrix}-2\\-1\end{pmatrix}$.
+\end{minipage}\hfill
+\begin{minipage}{0.4\textwidth}\centering
+\begin{tikzpicture}[scale=0.8]
+\draw[gray!40,thin] (-3,-1.5)--(5,2.5);
+\draw[-{Stealth},gray] (-3,0)--(5,0); \draw[-{Stealth},gray] (0,-1.6)--(0,2.6);
+\draw[-{Stealth[length=3mm]},very thick,gold] (0,0.12)--(4,2.12) node[above]{$2\vec u$};
+\draw[-{Stealth[length=3mm]},very thick,sky] (0,-0.12)--(2,0.88) node[below right]{$\vec u$};
+\draw[-{Stealth[length=3mm]},very thick,leaf] (0,-0.3)--(1,0.2) node[below right]{$\tfrac12\vec u$};
+\draw[-{Stealth[length=3mm]},very thick,rose] (0,0)--(-2,-1) node[left]{$-\vec u$};
+\end{tikzpicture}
+\end{minipage}
+
+\begin{warnbox}
+실수배는 \textbf{모든 성분에} 곱해야 한다. $3\begin{pmatrix}2\\1\end{pmatrix}=\begin{pmatrix}6\\1\end{pmatrix}$처럼 첫째 성분에만 곱하면 틀린다.
+\end{warnbox}
+
+\begin{exbox}[3]
+$\vec u=\begin{pmatrix}2\\-1\\3\end{pmatrix}$, $\vec v=\begin{pmatrix}1\\0\\-2\end{pmatrix}$일 때, $2\vec u+3\vec v$를 구하시오.
+\end{exbox}
+\begin{solbox}
+실수배를 먼저 한다.
+$2\vec u=\begin{pmatrix}4\\-2\\6\end{pmatrix}$, \ $3\vec v=\begin{pmatrix}3\\0\\-6\end{pmatrix}$.
+이제 같은 자리 성분끼리 더하면
+\[2\vec u+3\vec v=\begin{pmatrix}4+3\\-2+0\\6+(-6)\end{pmatrix}=\begin{pmatrix}7\\-2\\0\end{pmatrix}\]
+\end{solbox}
+
+\begin{exbox}[4]
+두 학생의 국어, 수학, 영어, 과학 점수를 나타낸 벡터
+$\vec a=\begin{pmatrix}80\\70\\90\\60\end{pmatrix}$, $\vec b=\begin{pmatrix}60\\90\\70\\80\end{pmatrix}$에 대하여
+$\tfrac12(\vec a+\vec b)$를 구하고 그 뜻을 말하시오.
+\end{exbox}
+\begin{solbox}
+괄호 안의 덧셈부터 한다. 과목끼리, 즉 같은 자리 성분끼리 더하면
+$\vec a+\vec b=\begin{pmatrix}140\\160\\160\\140\end{pmatrix}$.
+여기에 $\tfrac12$을 곱하면 모든 성분을 2로 나누는 것과 같으므로
+\[\tfrac12(\vec a+\vec b)=\begin{pmatrix}70\\80\\80\\70\end{pmatrix}\]
+국어는 80과 60의 평균 70, 수학은 70과 90의 평균 80이다. 즉 이 벡터는 \textbf{과목별로 두 학생 점수의 평균}이다.
+4차원 벡터는 그림으로 그릴 수 없지만, 계산은 2차원과 똑같다.
+\end{solbox}
+
+\section{벡터공간의 성질}
+$\R^n$의 덧셈과 실수배는 다음 여덟 가지 규칙을 모두 지킨다. 이런 규칙을 지키는 집합을 \textbf{벡터공간}이라 한다.
+
+\begin{thmbox}[$\R^n$은 벡터공간이다]
+$\vec u,\ \vec v,\ \vec w\in\R^n$이고 $k,\ l$이 실수일 때
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}rll@{}}
+\toprule
+1 & $\vec u+\vec v=\vec v+\vec u$ & 교환법칙\\
+2 & $(\vec u+\vec v)+\vec w=\vec u+(\vec v+\vec w)$ & 결합법칙\\
+3 & $\vec u+\vec 0=\vec u$ & 영벡터\\
+4 & $\vec u+(-\vec u)=\vec 0$ & 역벡터\\
+5 & $k(\vec u+\vec v)=k\vec u+k\vec v$ & 분배법칙 (벡터의 합)\\
+6 & $(k+l)\vec u=k\vec u+l\vec u$ & 분배법칙 (실수의 합)\\
+7 & $k(l\vec u)=(kl)\vec u$ & 실수배의 결합법칙\\
+8 & $1\vec u=\vec u$ & 1을 곱하면 그대로\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{thmbox}
+
+\textbf{왜 항상 성립할까?} 덧셈과 실수배를 성분 하나하나에서 하기 때문이다.
+성분은 실수이고, \textbf{실수에서는 교환·결합·분배법칙이 성립}하므로 벡터에서도 그대로 성립한다.
+
+\begin{tipbox}
+\begin{itemize}[itemsep=1pt,leftmargin=1.2em]
+\item \textbf{교환법칙:} $\vec u$ 다음 $\vec v$로 가도, $\vec v$ 다음 $\vec u$로 가도 같은 점에 도착한다 (평행사변형의 두 길).
+\item \textbf{역벡터:} 반대 방향 화살표로 갔다가 되돌아오면 제자리, 즉 영벡터이다.
+\item \textbf{분배법칙 5:} $\vec u,\ \vec v$로 만든 평행사변형을 $k$배로 키우면 두 변과 대각선이 함께 $k$배가 된다.
+ 즉 ``대각선을 늘린 것''과 ``늘린 두 변으로 만든 대각선''이 같다.
+\end{itemize}
+\end{tipbox}
+
+\textbf{숫자로 확인해 보기.} $\vec u=\begin{pmatrix}1\\2\end{pmatrix}$, $\vec v=\begin{pmatrix}3\\-1\end{pmatrix}$, $k=2$일 때
+\[2(\vec u+\vec v)=2\begin{pmatrix}4\\1\end{pmatrix}=\begin{pmatrix}8\\2\end{pmatrix},\qquad
+2\vec u+2\vec v=\begin{pmatrix}2\\4\end{pmatrix}+\begin{pmatrix}6\\-2\end{pmatrix}=\begin{pmatrix}8\\2\end{pmatrix}\]
+양쪽이 똑같다.
+
+\subsection{벡터 방정식 풀기}
+벡터공간의 성질 덕분에 벡터에 대한 식도 \textbf{일차방정식처럼} 풀 수 있다.
+
+\begin{exbox}[5]
+$\vec u=\begin{pmatrix}1\\2\\-1\end{pmatrix}$, $\vec v=\begin{pmatrix}5\\0\\3\end{pmatrix}$일 때, $2\vec x+\vec u=\vec v$를 만족하는 $\vec x$를 구하시오.
+\end{exbox}
+\begin{solbox}
+양변에 역벡터 $-\vec u$를 더하면 $\vec u+(-\vec u)=\vec 0$이므로 $2\vec x=\vec v-\vec u$.
+양변에 $\tfrac12$을 곱하면 $\vec x=\tfrac12(\vec v-\vec u)$. 이제 숫자를 넣으면
+\[\vec x=\tfrac12\begin{pmatrix}5-1\\0-2\\3-(-1)\end{pmatrix}=\tfrac12\begin{pmatrix}4\\-2\\4\end{pmatrix}=\begin{pmatrix}2\\-1\\2\end{pmatrix}\]
+확인: $2\vec x+\vec u=\begin{pmatrix}4\\-2\\4\end{pmatrix}+\begin{pmatrix}1\\2\\-1\end{pmatrix}=\begin{pmatrix}5\\0\\3\end{pmatrix}=\vec v$.
+\end{solbox}
+
+\begin{exbox}[6]
+$\vec u=\begin{pmatrix}1\\-1\\2\\0\end{pmatrix}$, $\vec v=\begin{pmatrix}3\\1\\0\\4\end{pmatrix}$일 때, $3\vec x-\vec u=\vec x+\vec v$를 만족하는 $\vec x$를 구하시오.
+\end{exbox}
+\begin{solbox}
+$\vec x$가 있는 항은 왼쪽으로, 나머지는 오른쪽으로 옮긴다(이항): $3\vec x-\vec x=\vec u+\vec v$.
+분배법칙에 의해 $(3-1)\vec x=2\vec x$이므로 $2\vec x=\vec u+\vec v$, 즉 $\vec x=\tfrac12(\vec u+\vec v)$.
+\[\vec u+\vec v=\begin{pmatrix}4\\0\\2\\4\end{pmatrix}\quad\Rightarrow\quad \vec x=\begin{pmatrix}2\\0\\1\\2\end{pmatrix}\]
+확인: $3\vec x-\vec u=\begin{pmatrix}6\\0\\3\\6\end{pmatrix}-\begin{pmatrix}1\\-1\\2\\0\end{pmatrix}=\begin{pmatrix}5\\1\\1\\6\end{pmatrix}$,\quad
+$\vec x+\vec v=\begin{pmatrix}5\\1\\1\\6\end{pmatrix}$. 양변이 같다.
+\end{solbox}
+
+\section{영상 속 확인 문제 풀이}
+
+\begin{chkbox}{1}
+$\vec u=\begin{pmatrix}3\\-1\end{pmatrix}$, $\vec v=\begin{pmatrix}-2\\4\end{pmatrix}$일 때,
+(1) $\vec u+\vec v$ \quad (2) $\vec u-\vec v$ \quad (3) $2\vec u+\tfrac12\vec v$ 를 구하시오.
+\end{chkbox}
+\begin{solbox}
+(1) $\begin{pmatrix}3+(-2)\\-1+4\end{pmatrix}=\begin{pmatrix}1\\3\end{pmatrix}$\qquad
+(2) $\begin{pmatrix}3-(-2)\\-1-4\end{pmatrix}=\begin{pmatrix}5\\-5\end{pmatrix}$\qquad
+(3) $2\vec u=\begin{pmatrix}6\\-2\end{pmatrix}$, $\tfrac12\vec v=\begin{pmatrix}-1\\2\end{pmatrix}$이므로 $\begin{pmatrix}5\\0\end{pmatrix}$
+\end{solbox}
+
+\begin{chkbox}{2}
+$\vec u=\begin{pmatrix}1\\-2\\0\\3\end{pmatrix}$, $\vec v=\begin{pmatrix}2\\1\\-1\\0\end{pmatrix}$일 때,
+(1) $\vec u+\vec v$ \quad (2) $3\vec u-2\vec v$ 를 구하시오.
+\end{chkbox}
+\begin{solbox}
+(1) $\begin{pmatrix}3\\-1\\-1\\3\end{pmatrix}$\qquad
+(2) $3\vec u=\begin{pmatrix}3\\-6\\0\\9\end{pmatrix}$, $2\vec v=\begin{pmatrix}4\\2\\-2\\0\end{pmatrix}$이므로
+$3\vec u-2\vec v=\begin{pmatrix}-1\\-8\\2\\9\end{pmatrix}$ \ (셋째 성분: $0-(-2)=2$, 부호 주의)
+\end{solbox}
+
+\begin{chkbox}{3}
+(1) $\begin{pmatrix}a-1\\4\\2c\end{pmatrix}=\begin{pmatrix}3\\b+1\\-6\end{pmatrix}$일 때, $a+b+c$의 값을 구하시오.\\
+(2) $\vec u=(2,\ 0,\ -1)$, $\vec v=(4,\ 6,\ 1)$일 때, $2\vec x+\vec u=\vec v$인 $\vec x$를 구하시오.
+\end{chkbox}
+\begin{solbox}
+(1) 같은 자리 성분끼리 같으므로 $a-1=3$, $4=b+1$, $2c=-6$. 따라서 $a=4,\ b=3,\ c=-3$이고 $a+b+c=4$.\\
+(2) $2\vec x=\vec v-\vec u=(2,\ 6,\ 2)$이므로 $\vec x=(1,\ 3,\ 1)$.
+\end{solbox}
+
+\section{스스로 풀어 보기}
+\begin{enumerate}[itemsep=6pt]
+\item 두 점 $A(2,\ -3)$, $B(-1,\ 1)$에 대하여 $\overrightarrow{AB}$의 성분을 구하시오.
+\item $\begin{pmatrix}2a\\b-3\\5\end{pmatrix}=\begin{pmatrix}-4\\1\\c+2\end{pmatrix}$일 때, $a,\ b,\ c$의 값을 구하시오.
+\item $\vec u=\begin{pmatrix}1\\0\\-2\end{pmatrix}$, $\vec v=\begin{pmatrix}-3\\2\\1\end{pmatrix}$일 때, $\vec u-2\vec v$를 구하시오.
+\item $\vec a=\begin{pmatrix}1\\2\\3\\4\end{pmatrix}$, $\vec b=\begin{pmatrix}0\\-1\\1\\2\end{pmatrix}$일 때, $2\vec a-3\vec b$를 구하시오.
+\item $\vec u=\begin{pmatrix}2\\-1\end{pmatrix}$, $\vec v=\begin{pmatrix}0\\5\end{pmatrix}$일 때, $3\vec x-\vec v=\vec x+\vec u$를 만족하는 $\vec x$를 구하시오.
+\item 다음 중 옳은 것에 ○, 옳지 않은 것에 ×를 하시오.\\
+(가) $\begin{pmatrix}1\\2\end{pmatrix}+\begin{pmatrix}1\\2\\3\end{pmatrix}=\begin{pmatrix}2\\4\\3\end{pmatrix}$ \blank \qquad
+(나) $\vec u-\vec v=\vec v-\vec u$ \blank \qquad
+(다) $(2+3)\vec u=2\vec u+3\vec u$ \blank
+\end{enumerate}
+
+\begin{tcolorbox}[colback=white,colframe=gray!50,title={\sffamily 답},coltitle=black,colbacktitle=gray!15,arc=2mm,fontupper=\small]
+1. $\begin{pmatrix}-3\\4\end{pmatrix}$ \quad
+2. $a=-2,\ b=4,\ c=3$ \quad
+3. $\begin{pmatrix}7\\-4\\-4\end{pmatrix}$ \quad
+4. $\begin{pmatrix}2\\7\\3\\2\end{pmatrix}$ \quad
+5. $2\vec x=\vec u+\vec v=\begin{pmatrix}2\\4\end{pmatrix}$이므로 $\vec x=\begin{pmatrix}1\\2\end{pmatrix}$ \quad
+6. (가) × (성분 개수가 달라 더할 수 없다) \ (나) × ($\vec v-\vec u=-(\vec u-\vec v)$) \ (다) ○
+\end{tcolorbox}
+
+\section{정리}
+\begin{sumbox}
+\begin{enumerate}[itemsep=2pt,leftmargin=1.4em]
+\item 실수 $n$개를 순서대로 세로로 묶은 것이 $n$차원 벡터이고, 그 전체의 집합이 $\R^n$이다. 성분은 \textbf{끝점 $-$ 시작점}.
+\item 덧셈·뺄셈은 같은 자리 성분끼리 하고, 실수배는 모든 성분에 같은 수를 곱한다.
+\item 덧셈과 실수배가 교환·결합·분배법칙, 영벡터, 역벡터 등 여덟 가지 성질을 만족하므로 $\R^n$은 \textbf{벡터공간}이다.
+\end{enumerate}
+\end{sumbox}
+\textbf{핵심 질문의 답:} 숫자는 \textbf{몇 개라도} 묶을 수 있다. 실수 $n$개를 묶으면 $n$차원 벡터가 되고, 4차원부터는 그림 대신 숫자로 계산한다.
+
+\textbf{다음 강 예고:} 원점을 지나는 직선과 평면 같은 \textbf{부분공간}, 그리고 \textbf{일차독립}을 배운다. 오늘 배운 덧셈과 실수배를 계속 쓴다.
+
+\end{document}

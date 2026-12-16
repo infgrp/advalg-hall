@@ -16,6 +16,7 @@
 
 - 교사가 안내한 아이디와 비밀번호로 로그인합니다. 다른 기기에서 로그인하면 먼저 접속한 기기의 재생이 멈춥니다.
 - 각 강은 ① 입구 안내(성취기준·핵심 질문) → ② 영상 시청 → ③ 출구 문항 3개 순서입니다. 출구 문항을 제출하면 다음 강이 열리고, 마친 강은 언제든 다시 볼 수 있습니다.
+- 입구 안내의 **📄 강의노트 PDF** 단추로 그 강의 강의노트(개념 정리·그림·영상 예제 풀이·확인 문제 풀이·연습 문제와 답)를 내려받습니다.
 
 ## 학습 이행 모니터링 (운영계획서 '라' 항목)
 
@@ -46,6 +47,7 @@ src/worker.js      API (/api/*) — 로그인·하트비트·이벤트·출구 �
 src/quiz/rNN.js    강별 출구 문항 생성기 (rng → 3문항)
 src/rooms/rNN.json 입구 안내(제목·성취기준·핵심 질문·학습 목표)
 schema.sql         D1 스키마
+notes/rNN.tex      강의노트 원본 (공용 스타일 advnotes.sty) → bash notes/build_notes.sh → public/notes/rNN.pdf
 build.mjs          rooms.json 합치기 + 영상 mp4/srt → HLS(6초 조각)/WebVTT + durations.json
 ```
 

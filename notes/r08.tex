@@ -1,0 +1,471 @@
+\documentclass[11pt]{article}
+\usepackage{advnotes}
+% 깃발 그림 한 칸: #1 대칭축 등 덧그림, #2 옮긴 깃발의 세 꼭짓점 경로, #3 아래 글
+\newcommand{\flagpanel}[3]{%
+\begin{tikzpicture}[scale=0.36]
+\draw[step=1,gray!25] (-3.5,-3.5) grid (3.5,3.5);
+\draw[-{Stealth},gray] (-3.6,0)--(3.9,0) node[right]{\scriptsize $x$};
+\draw[-{Stealth},gray] (0,-3.6)--(0,3.9) node[above]{\scriptsize $y$};
+#1
+\filldraw[fill=leaf!45,draw=leaf,thick] (1,1)--(3,1)--(1,2)--cycle;
+\filldraw[fill=violet!40,draw=violet,thick] #2--cycle;
+\end{tikzpicture}\par\small #3}
+\begin{document}
+
+\lecturehead{8}{여러 가지 선형변환과 합성}{[12고대02-05, 06]}
+{돌린 다음 뒤집기와 뒤집은 다음 돌리기는 같을까?}
+{\item 대칭($x$축, $y$축, $y=x$, 원점), 닮음($k$배), 회전($\theta$) 변환을 나타내는 행렬을 구할 수 있다.
+ \item 합성변환의 행렬을 행렬의 곱으로 구하고($g\circ f \leftrightarrow BA$), 역변환의 행렬이 역행렬임을 이해한다.}
+
+\section{지난 강 되짚기}
+
+\subsection{행렬은 $\vv e_1$, $\vv e_2$가 가는 곳으로 만든다}
+제7강에서 배운 내용을 세 줄로 정리하면 다음과 같다.
+\begin{itemize}[itemsep=0pt]
+\item \textbf{선형변환}은 합과 실수배를 보존한다: $T(\vv u+\vv v)=T(\vv u)+T(\vv v)$, \ $T(k\vv v)=kT(\vv v)$.
+\item 행렬의 \textbf{첫째 열}은 $T(\vv e_1)$, \textbf{둘째 열}은 $T(\vv e_2)$이다. \ ($\vv e_1=\begin{pmatrix}1\\0\end{pmatrix}$, $\vv e_2=\begin{pmatrix}0\\1\end{pmatrix}$)
+\item 벡터의 상은 \textbf{행렬 $\times$ 벡터}로 구한다.
+\end{itemize}
+
+\begin{minipage}{0.58\textwidth}
+\textbf{몸풀기 퀴즈.} $T(\vv e_1)=\begin{pmatrix}0\\1\end{pmatrix}$, $T(\vv e_2)=\begin{pmatrix}-1\\0\end{pmatrix}$인 선형변환의 행렬은?
+
+두 상을 차례로 열에 세우면
+\[A=\begin{pmatrix}0&-1\\1&0\end{pmatrix}\]
+이 행렬로 초록 깃발을 옮기면 오른쪽 그림처럼 \textbf{원점을 중심으로 시계 반대 방향으로 $90^\circ$} 돌아간다.
+오늘은 이처럼 \textbf{이름이 있는 여러 가지 변환}의 행렬과, 변환을 \textbf{이어서 하는 방법}을 배운다.
+\end{minipage}\hfill
+\begin{minipage}{0.38\textwidth}\centering
+\flagpanel{\draw[-{Stealth[length=2mm]},very thick,rose] (0,0)--(0,1);
+\draw[-{Stealth[length=2mm]},very thick,sky] (0,0)--(-1,0);}
+{(-1,1)--(-1,3)--(-2,1)}{초록 $\to$ 보라: $90^\circ$ 회전}
+\end{minipage}
+
+\subsection{생활 속의 선형변환}
+\begin{itemize}[itemsep=0pt]
+\item 거울에 비친 모습 $\Rightarrow$ \textbf{대칭변환}
+\item 복사기로 2배 확대 복사 $\Rightarrow$ \textbf{닮음변환} (모양은 같고 크기만 바뀐다)
+\item 시곗바늘, 바퀴가 도는 것 $\Rightarrow$ \textbf{회전변환}
+\item 게임 캐릭터가 $90^\circ$ 돈 다음 뒤집히는 것처럼 여러 번 이어서 하기 $\Rightarrow$ \textbf{합성변환}
+\end{itemize}
+이 변환들은 모두 선형변환이라서 \textbf{행렬 하나로} 나타낼 수 있다. 이것이 오늘의 핵심이다.
+
+\section{대칭변환의 행렬}
+초록 깃발(꼭짓점 $(1,1)$, $(3,1)$, $(1,2)$)을 네 가지로 뒤집어 보자.
+그림에서 $\vv e_1$, $\vv e_2$가 어디로 가는지 읽고 \textbf{열로 세우면} 행렬이 된다.
+
+\begin{center}
+\begin{minipage}[t]{0.24\textwidth}\centering
+\flagpanel{\draw[dashed,rose,thick] (-3.5,0)--(3.5,0);}{(1,-1)--(3,-1)--(1,-2)}{$x$축 대칭}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.24\textwidth}\centering
+\flagpanel{\draw[dashed,rose,thick] (0,-3.5)--(0,3.5);}{(-1,1)--(-3,1)--(-1,2)}{$y$축 대칭}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.24\textwidth}\centering
+\flagpanel{\draw[dashed,rose,thick] (-3.5,-3.5)--(3.5,3.5);}{(1,1)--(1,3)--(2,1)}{직선 $y=x$ 대칭}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.24\textwidth}\centering
+\flagpanel{\fill[rose] (0,0) circle (4pt);}{(-1,-1)--(-3,-1)--(-1,-2)}{원점 대칭}
+\end{minipage}
+\end{center}
+
+\begin{thmbox}[대칭변환의 행렬]
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}llll@{}}
+대칭 & $\vv e_1\to$ & $\vv e_2\to$ & 행렬\\ \midrule
+$x$축 & $(1,\ 0)$ 그대로 & $(0,\ -1)$ 아래로 & $\begin{pmatrix}1&0\\0&-1\end{pmatrix}$\\
+$y$축 & $(-1,\ 0)$ 왼쪽으로 & $(0,\ 1)$ 그대로 & $\begin{pmatrix}-1&0\\0&1\end{pmatrix}$\\
+직선 $y=x$ & $(0,\ 1)$ & $(1,\ 0)$ (맞바꿈) & $\begin{pmatrix}0&1\\1&0\end{pmatrix}$\\
+원점 & $(-1,\ 0)$ & $(0,\ -1)$ (반대로) & $\begin{pmatrix}-1&0\\0&-1\end{pmatrix}$
+\end{tabular}
+\end{thmbox}
+
+\begin{exbox}[1]
+점 $\mathrm P(3,\ 1)$을 $x$축, $y$축, 직선 $y=x$, 원점에 대하여 대칭이동한 점을 각각 행렬을 이용하여 구하시오.
+\end{exbox}
+\begin{solbox}
+\begin{minipage}{0.6\textwidth}
+각 대칭의 행렬에 $\begin{pmatrix}3\\1\end{pmatrix}$을 곱한다.
+\begin{align*}
+x\text{축}&: \begin{pmatrix}1&0\\0&-1\end{pmatrix}\begin{pmatrix}3\\1\end{pmatrix}=\begin{pmatrix}3\\-1\end{pmatrix}\ (y\text{ 부호만})\\
+y\text{축}&: \begin{pmatrix}-1&0\\0&1\end{pmatrix}\begin{pmatrix}3\\1\end{pmatrix}=\begin{pmatrix}-3\\1\end{pmatrix}\ (x\text{ 부호만})\\
+y=x&: \begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}3\\1\end{pmatrix}=\begin{pmatrix}1\\3\end{pmatrix}\ (\text{자리 바꿈})\\
+\text{원점}&: \begin{pmatrix}-1&0\\0&-1\end{pmatrix}\begin{pmatrix}3\\1\end{pmatrix}=\begin{pmatrix}-3\\-1\end{pmatrix}\ (\text{둘 다 부호})
+\end{align*}
+\end{minipage}\hfill
+\begin{minipage}{0.36\textwidth}\centering
+\begin{tikzpicture}[scale=0.45]
+\draw[step=1,gray!25] (-4,-3) grid (4,4);
+\draw[-{Stealth},gray] (-4,0)--(4.4,0) node[right]{\scriptsize $x$};
+\draw[-{Stealth},gray] (0,-3)--(0,4.4) node[above]{\scriptsize $y$};
+\draw[dashed,leaf] (-3,-3)--(4,4);
+\fill (3,1) circle (4pt) node[above right]{\scriptsize P};
+\fill[rose] (3,-1) circle (4pt) node[below]{\scriptsize $(3,-1)$};
+\fill[sky] (-3,1) circle (4pt) node[above]{\scriptsize $(-3,1)$};
+\fill[leaf] (1,3) circle (4pt) node[left]{\scriptsize $(1,3)$};
+\fill[violet] (-3,-1) circle (4pt) node[below]{\scriptsize $(-3,-1)$};
+\end{tikzpicture}
+\end{minipage}
+\end{solbox}
+
+\begin{warnbox}
+직선 $y=x$에 대한 대칭은 \textbf{부호를 바꾸는 것이 아니라} $x,\ y$의 \textbf{자리를 맞바꾸는 것}이다: $(3,\ 1)\to(1,\ 3)$.
+그림에서 초록 점과 P는 대각선 점선에 대하여 마주 보고 있다.
+\end{warnbox}
+
+\section{닮음변환과 회전변환}
+
+\subsection{닮음변환 — 늘이고 줄이기}
+\begin{minipage}{0.56\textwidth}
+\textbf{$k$배 닮음변환}은 원점을 중심으로 모든 벡터를 $k$배 한다.
+$\vv e_1\to(k,\ 0)$, $\vv e_2\to(0,\ k)$이므로
+\[\begin{pmatrix}k&0\\0&k\end{pmatrix}\]
+\begin{itemize}[itemsep=0pt]
+\item $k=2$: 두 배 확대 (깃발이 원점에서 두 배 멀어지고 크기도 두 배)
+\item $k=\tfrac12$: 절반으로 축소
+\item $k=-1$: $\begin{pmatrix}-1&0\\0&-1\end{pmatrix}$ = 원점 대칭 = $180^\circ$ 회전
+\end{itemize}
+\end{minipage}\hfill
+\begin{minipage}{0.4\textwidth}\centering
+\begin{tikzpicture}[scale=0.42]
+\draw[step=1,gray!25] (-4,-3) grid (6,5);
+\draw[-{Stealth},gray] (-4,0)--(6.4,0) node[right]{\scriptsize $x$};
+\draw[-{Stealth},gray] (0,-3)--(0,5.4) node[above]{\scriptsize $y$};
+\filldraw[fill=gold!40,draw=gold,thick] (2,2)--(6,2)--(2,4)--cycle;
+\filldraw[fill=leaf!45,draw=leaf,thick] (1,1)--(3,1)--(1,2)--cycle;
+\filldraw[fill=sky!40,draw=sky,thick] (0.5,0.5)--(1.5,0.5)--(0.5,1)--cycle;
+\filldraw[fill=violet!40,draw=violet,thick] (-1,-1)--(-3,-1)--(-1,-2)--cycle;
+\node[gold] at (4.6,4.3) {\scriptsize $k=2$};
+\node[violet] at (-2.3,-2.5) {\scriptsize $k=-1$};
+\end{tikzpicture}
+\par\small 초록 깃발을 $k=2,\ \tfrac12,\ -1$ 배
+\end{minipage}
+
+\begin{warnbox}
+$k$배 닮음의 행렬을 $\begin{pmatrix}k&k\\k&k\end{pmatrix}$처럼 네 칸 모두 $k$로 채우면 틀린다.
+$\vv e_1\to(k,\ 0)$, $\vv e_2\to(0,\ k)$이므로 \textbf{대각선이 아닌 자리는 0}이다: $\begin{pmatrix}k&0\\0&k\end{pmatrix}$.
+\end{warnbox}
+
+\subsection{회전변환 — 돌리기}
+\begin{minipage}{0.56\textwidth}
+원점을 중심으로 각 $\theta$만큼(시계 반대 방향) 돌리는 변환을 생각하자.
+길이가 1인 $\vv e_1$을 $\theta$만큼 돌리면 끝점이 $(\cos\theta,\ \sin\theta)$,
+$\vv e_2$를 돌리면 $(-\sin\theta,\ \cos\theta)$이다.
+두 상을 열로 세우면 회전변환의 행렬이 된다.
+\end{minipage}\hfill
+\begin{minipage}{0.4\textwidth}\centering
+\begin{tikzpicture}[scale=1.5]
+\draw[-{Stealth},gray] (-1.3,0)--(1.4,0) node[right]{\scriptsize $x$};
+\draw[-{Stealth},gray] (0,-0.2)--(0,1.4) node[above]{\scriptsize $y$};
+\draw[gray!50] (1,0) arc (0:180:1);
+\draw[-{Stealth},thick,rose!40] (0,0)--(1,0);
+\draw[-{Stealth},thick,sky!40] (0,0)--(0,1);
+\draw[-{Stealth[length=2.5mm]},very thick,rose] (0,0)--(40:1) node[right]{\scriptsize $(\cos\theta,\ \sin\theta)$};
+\draw[-{Stealth[length=2.5mm]},very thick,sky] (0,0)--(130:1) node[left]{\scriptsize $(-\sin\theta,\ \cos\theta)$};
+\draw[gold] (0.3,0) arc (0:40:0.3); \node[gold] at (20:0.45) {\scriptsize $\theta$};
+\draw[gold] (0,0.3) arc (90:130:0.3); \node[gold] at (110:0.45) {\scriptsize $\theta$};
+\end{tikzpicture}
+\end{minipage}
+
+\begin{thmbox}[회전변환의 행렬]
+원점을 중심으로 $\theta$만큼 회전하는 변환의 행렬은
+\[\begin{pmatrix}\cos\theta&-\sin\theta\\ \sin\theta&\cos\theta\end{pmatrix}\]
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}ccccc@{}}
+$45^\circ$ & $90^\circ$ & $180^\circ$ & $270^\circ\ (=-90^\circ)$ & $360^\circ$\\
+$\dfrac{1}{\sqrt2}\begin{pmatrix}1&-1\\1&1\end{pmatrix}$ & $\begin{pmatrix}0&-1\\1&0\end{pmatrix}$ & $\begin{pmatrix}-1&0\\0&-1\end{pmatrix}$ & $\begin{pmatrix}0&1\\-1&0\end{pmatrix}$ & $\begin{pmatrix}1&0\\0&1\end{pmatrix}$
+\end{tabular}
+\end{thmbox}
+$180^\circ$ 회전은 원점 대칭과 같고, 한 바퀴($360^\circ$)를 돌면 제자리이므로 단위행렬이다.
+
+\begin{warnbox}
+마이너스 부호의 자리를 헷갈리기 쉽다. $\theta$가 양수일 때 마이너스는 \textbf{첫째 행 둘째 열(오른쪽 위)}에 있다.
+$\vv e_2$가 왼쪽으로 넘어가므로 둘째 열의 위 칸이 $-\sin\theta$이다.
+\end{warnbox}
+
+\textbf{보기.}
+\begin{itemize}[itemsep=2pt]
+\item 점 $(2,\ 1)$을 $90^\circ$ 회전: $\begin{pmatrix}0&-1\\1&0\end{pmatrix}\begin{pmatrix}2\\1\end{pmatrix}=\begin{pmatrix}-1\\2\end{pmatrix}$
+\item $180^\circ$ 회전 $=\begin{pmatrix}\cos180^\circ&-\sin180^\circ\\ \sin180^\circ&\cos180^\circ\end{pmatrix}=\begin{pmatrix}-1&0\\0&-1\end{pmatrix}$ = 원점 대칭
+\item 점 $(1,\ -2)$를 3배 닮음변환: $\begin{pmatrix}3&0\\0&3\end{pmatrix}\begin{pmatrix}1\\-2\end{pmatrix}=\begin{pmatrix}3\\-6\end{pmatrix}$
+\end{itemize}
+
+\begin{exbox}[2]
+원점을 중심으로 다음과 같이 회전이동한 점을 구하시오.\\
+(1) $(2,\ 0)$을 $60^\circ$ \qquad (2) $(3,\ 2)$를 $-90^\circ$
+\end{exbox}
+\begin{solbox}
+\begin{minipage}{0.64\textwidth}
+(1) $\cos60^\circ=\tfrac12$, $\sin60^\circ=\tfrac{\sqrt3}{2}$이므로
+\[\begin{pmatrix}\frac12&-\frac{\sqrt3}{2}\\[2pt] \frac{\sqrt3}{2}&\frac12\end{pmatrix}\begin{pmatrix}2\\0\end{pmatrix}=\begin{pmatrix}1\\ \sqrt3\end{pmatrix}\]
+$(2,\ 0)$을 곱하면 첫째 열의 2배이다. 길이 2는 그대로이고 방향만 $60^\circ$ 돌았다.
+
+(2) $-90^\circ$는 시계 방향으로 $90^\circ$. $\cos(-90^\circ)=0$, $\sin(-90^\circ)=-1$이므로
+\[\begin{pmatrix}0&1\\-1&0\end{pmatrix}\begin{pmatrix}3\\2\end{pmatrix}=\begin{pmatrix}2\\-3\end{pmatrix}\]
+확인: 두 벡터의 내적 $3\cdot2+2\cdot(-3)=0$이므로 수직이다. 정말 $90^\circ$ 돌았다.
+\end{minipage}\hfill
+\begin{minipage}{0.32\textwidth}\centering
+\begin{tikzpicture}[scale=0.5]
+\draw[step=1,gray!25] (-1,-3.5) grid (3.5,3.5);
+\draw[-{Stealth},gray] (-1,0)--(3.9,0) node[right]{\scriptsize $x$};
+\draw[-{Stealth},gray] (0,-3.5)--(0,3.9) node[above]{\scriptsize $y$};
+\draw[-{Stealth[length=2.5mm]},very thick,gray] (0,0)--(3,2) node[above]{\scriptsize $(3,2)$};
+\draw[-{Stealth[length=2.5mm]},very thick,gold] (0,0)--(2,-3) node[right]{\scriptsize $(2,-3)$};
+\draw[->,rose] (33.7:1) arc (33.7:-56.3:1);
+\end{tikzpicture}
+\par\small 시계 방향 $90^\circ$
+\end{minipage}
+\end{solbox}
+
+\begin{tipbox}[외우기보다 그림에서 읽기]
+대칭·닮음·회전의 행렬을 무작정 외우기보다, \textbf{$\vv e_1$과 $\vv e_2$가 어디로 가는지 그림을 그려 읽고 열로 세우는} 습관을 들이자.
+그러면 언제든 다시 만들 수 있다.
+\end{tipbox}
+
+\section{합성변환 — 변환을 이어서 하기}
+
+\subsection{뒤집고 돌리기 vs 돌리고 뒤집기}
+$f$: $x$축 대칭 $A=\begin{pmatrix}1&0\\0&-1\end{pmatrix}$, \ $g$: $90^\circ$ 회전 $B=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$이라 하자.
+
+\begin{center}
+\begin{minipage}[t]{0.47\textwidth}\centering
+\begin{tikzpicture}[scale=0.42]
+\draw[step=1,gray!25] (-3.5,-3.5) grid (3.5,3.5);
+\draw[-{Stealth},gray] (-3.6,0)--(3.9,0); \draw[-{Stealth},gray] (0,-3.6)--(0,3.9);
+\draw[dashed,gray] (-3.5,-3.5)--(3.5,3.5);
+\filldraw[fill=leaf!45,draw=leaf,thick] (1,1)--(3,1)--(1,2)--cycle;
+\filldraw[fill=sky!25,draw=sky,thick,dashed] (1,-1)--(3,-1)--(1,-2)--cycle;
+\filldraw[fill=violet!40,draw=violet,thick] (1,1)--(1,3)--(2,1)--cycle;
+\node[sky] at (2.4,-2.6) {\scriptsize ① $f$};
+\node[violet] at (-0.6,3) {\scriptsize ② $g$};
+\end{tikzpicture}
+\par\small $f$ 먼저, $g$ 나중 ($g\circ f$)\\ 결과: 직선 $y=x$ 대칭
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\textwidth}\centering
+\begin{tikzpicture}[scale=0.42]
+\draw[step=1,gray!25] (-3.5,-3.5) grid (3.5,3.5);
+\draw[-{Stealth},gray] (-3.6,0)--(3.9,0); \draw[-{Stealth},gray] (0,-3.6)--(0,3.9);
+\draw[dashed,gray] (-3.5,3.5)--(3.5,-3.5);
+\filldraw[fill=leaf!45,draw=leaf,thick] (1,1)--(3,1)--(1,2)--cycle;
+\filldraw[fill=sky!25,draw=sky,thick,dashed] (-1,1)--(-1,3)--(-2,1)--cycle;
+\filldraw[fill=gold!45,draw=gold,thick] (-1,-1)--(-1,-3)--(-2,-1)--cycle;
+\node[sky] at (-2.4,2.6) {\scriptsize ① $g$};
+\node[gold] at (-2.6,-2.6) {\scriptsize ② $f$};
+\end{tikzpicture}
+\par\small $g$ 먼저, $f$ 나중 ($f\circ g$)\\ 결과: 직선 $y=-x$ 대칭
+\end{minipage}
+\end{center}
+같은 두 변환인데 \textbf{순서를 바꾸니 결과가 다르다.}
+
+\begin{defbox}[합성변환]
+변환 $f$를 먼저 하고 그 결과에 $g$를 하는 변환을 \textbf{합성변환} $g\circ f$라 한다. \ $(g\circ f)(\vv v)=g(f(\vv v))$
+\end{defbox}
+
+\begin{thmbox}[합성변환의 행렬]
+$f$의 행렬이 $A$, $g$의 행렬이 $B$이면
+\[(g\circ f)(\vv v)=g(f(\vv v))=B(A\vv v)=(BA)\vv v\qquad\Longrightarrow\qquad g\circ f\ \leftrightarrow\ BA\]
+\textbf{먼저 하는 변환의 행렬이 오른쪽}에 온다. 일반적으로 $AB\neq BA$이다.
+\end{thmbox}
+
+위의 그림을 행렬로 확인하면
+\[BA=\begin{pmatrix}0&-1\\1&0\end{pmatrix}\begin{pmatrix}1&0\\0&-1\end{pmatrix}=\begin{pmatrix}0&1\\1&0\end{pmatrix}\ (y=x\text{ 대칭}),\qquad
+AB=\begin{pmatrix}0&-1\\-1&0\end{pmatrix}\ (y=-x\text{ 대칭})\]
+\textbf{핵심 질문의 답}은 ``\textbf{다를 수 있다}''이다.
+
+\subsection{왜 $BA$일까? 벡터 하나로 따라가 보기}
+$\vv v=\begin{pmatrix}1\\2\end{pmatrix}$를 직접 따라가 보자.
+\begin{align*}
+\text{1단계 } f:&\quad A\vv v=\begin{pmatrix}1&0\\0&-1\end{pmatrix}\begin{pmatrix}1\\2\end{pmatrix}=\begin{pmatrix}1\\-2\end{pmatrix}\\
+\text{2단계 } g:&\quad B(A\vv v)=\begin{pmatrix}0&-1\\1&0\end{pmatrix}\begin{pmatrix}1\\-2\end{pmatrix}=\begin{pmatrix}2\\1\end{pmatrix}\\
+\text{한 번에}:&\quad (BA)\vv v=\begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}1\\2\end{pmatrix}=\begin{pmatrix}2\\1\end{pmatrix}\quad\text{같다!}\\
+\text{순서를 바꾸면}:&\quad (AB)\vv v=\begin{pmatrix}0&-1\\-1&0\end{pmatrix}\begin{pmatrix}1\\2\end{pmatrix}=\begin{pmatrix}-2\\-1\end{pmatrix}\quad\text{다르다}
+\end{align*}
+
+\begin{warnbox}
+$g\circ f$를 보고 ``$f$가 먼저이니 $A$를 먼저 쓴다''며 $AB$로 쓰는 실수가 아주 많다.
+\textbf{기억법:} $BA\vv v$에서 벡터 $\vv v$ 바로 옆에 있는 $A$가 $\vv v$에 \textbf{먼저 닿는다}.
+그래서 먼저 하는 변환의 행렬이 \textbf{오른쪽}이다. \quad $g\circ f\ \leftrightarrow\ BA$
+\end{warnbox}
+
+\clearpage
+\section{역변환 — 거꾸로 되돌리기}
+
+\begin{minipage}{0.56\textwidth}
+변환을 거꾸로 되돌리는 변환을 \textbf{역변환}이라 한다.
+$90^\circ$ 돌린 다음 반대 방향으로 $90^\circ$, 즉 $-90^\circ$ 돌리면 제자리로 돌아온다.
+\[R_{-90^\circ}R_{90^\circ}=\begin{pmatrix}0&1\\-1&0\end{pmatrix}\begin{pmatrix}0&-1\\1&0\end{pmatrix}=\begin{pmatrix}1&0\\0&1\end{pmatrix}=I\]
+두 행렬을 곱하면 단위행렬이므로 \textbf{서로 역행렬}이다.
+\end{minipage}\hfill
+\begin{minipage}{0.4\textwidth}\centering
+\begin{tikzpicture}[scale=0.42]
+\draw[step=1,gray!25] (-3.5,-0.5) grid (3.5,3.5);
+\draw[-{Stealth},gray] (-3.6,0)--(3.9,0); \draw[-{Stealth},gray] (0,-0.6)--(0,3.9);
+\filldraw[fill=leaf!45,draw=leaf,thick] (1,1)--(3,1)--(1,2)--cycle;
+\filldraw[fill=violet!40,draw=violet,thick] (-1,1)--(-1,3)--(-2,1)--cycle;
+\draw[-{Stealth},rose,thick] (2.6,1.6) to[bend right=35] node[above]{\scriptsize $90^\circ$} (-0.4,2.9);
+\draw[-{Stealth},sky,thick] (-2.2,0.6) to[bend right=35] node[below]{\scriptsize $-90^\circ$} (1.6,0.5);
+\end{tikzpicture}
+\end{minipage}
+
+\begin{thmbox}[역변환의 행렬]
+$f$의 행렬이 $A$이면 역변환 $f^{-1}$의 행렬은 \textbf{역행렬 $A^{-1}$}이다.
+\[A=\begin{pmatrix}a&b\\c&d\end{pmatrix},\ ad-bc\neq0\ \Longrightarrow\ A^{-1}=\frac{1}{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}\]
+\end{thmbox}
+
+\begin{minipage}{0.6\textwidth}
+\textbf{행렬식이 0이면?} \ $A=\begin{pmatrix}1&1\\1&1\end{pmatrix}$은 $ad-bc=1-1=0$이다.
+이 행렬로 평면을 옮기면 노란 정사각형이 \textbf{직선 $y=x$ 위의 선분으로 납작하게 눌린다.}
+예를 들어 $(1,\ 0)$과 $(0,\ 1)$이 모두 $(1,\ 1)$로 간다.
+여러 점이 한 점으로 겹쳤으니 어느 점에서 왔는지 알 수 없어 \textbf{되돌릴 수 없다.}
+즉 $ad-bc=0$이면 역변환이 없다.
+\end{minipage}\hfill
+\begin{minipage}{0.36\textwidth}\centering
+\begin{tikzpicture}[scale=0.8]
+\draw[step=1,gray!25] (-0.5,-0.5) grid (2.5,2.5);
+\draw[-{Stealth},gray] (-0.5,0)--(2.8,0); \draw[-{Stealth},gray] (0,-0.5)--(0,2.8);
+\filldraw[fill=gold!35,draw=gold,thick] (0,0) rectangle (1,1);
+\draw[dashed,gray] (-0.5,-0.5)--(2.5,2.5);
+\draw[line width=2.5pt,rose] (0,0)--(2,2);
+\node[rose,right] at (2,1.8) {\scriptsize 눌린 모습};
+\end{tikzpicture}
+\end{minipage}
+
+\subsection{이름이 있는 변환의 역변환}
+\begin{thmbox}[여러 가지 역변환]
+\begin{itemize}[itemsep=2pt,leftmargin=1.2em]
+\item \textbf{대칭의 역변환 = 자기 자신.} 한 번 더 뒤집으면 제자리: $\begin{pmatrix}1&0\\0&-1\end{pmatrix}\begin{pmatrix}1&0\\0&-1\end{pmatrix}=I$
+\item \textbf{$\theta$ 회전의 역변환 = $-\theta$ 회전.} \
+$\begin{pmatrix}\cos\theta&-\sin\theta\\ \sin\theta&\cos\theta\end{pmatrix}^{-1}=\begin{pmatrix}\cos\theta&\sin\theta\\ -\sin\theta&\cos\theta\end{pmatrix}$
+\item \textbf{$k$배 닮음의 역변환 = $\tfrac1k$배 닮음} ($k\neq0$). \
+공식으로도 $\begin{pmatrix}2&0\\0&2\end{pmatrix}^{-1}=\tfrac14\begin{pmatrix}2&0\\0&2\end{pmatrix}=\begin{pmatrix}\frac12&0\\0&\frac12\end{pmatrix}$
+\end{itemize}
+\end{thmbox}
+
+\begin{tipbox}[양말과 신발]
+양말을 신고 신발을 신었다면, 벗을 때는 \textbf{신발부터} 벗는다.
+합성변환을 되돌릴 때도 \textbf{나중에 한 변환부터 먼저} 되돌린다: \ $(g\circ f)^{-1}=f^{-1}\circ g^{-1}$.
+\end{tipbox}
+
+\section{예제로 연습하기}
+
+\begin{exbox}[3]
+$f$의 행렬이 $A=\begin{pmatrix}1&2\\0&1\end{pmatrix}$이고 $g$가 $x$축 대칭일 때, 합성변환 $g\circ f$의 행렬과 점 $(1,\ 1)$의 상을 구하시오.
+\end{exbox}
+\begin{solbox}
+$x$축 대칭의 행렬은 $B=\begin{pmatrix}1&0\\0&-1\end{pmatrix}$. $f$를 먼저 하므로 $A$가 오른쪽, $B$가 왼쪽이다.
+\[BA=\begin{pmatrix}1&0\\0&-1\end{pmatrix}\begin{pmatrix}1&2\\0&1\end{pmatrix}=\begin{pmatrix}1&2\\0&-1\end{pmatrix},\qquad
+\begin{pmatrix}1&2\\0&-1\end{pmatrix}\begin{pmatrix}1\\1\end{pmatrix}=\begin{pmatrix}3\\-1\end{pmatrix}\]
+확인: $(1,\ 1)\xrightarrow{f}(3,\ 1)\xrightarrow{g}(3,\ -1)$. 한 단계씩 해도 같다.
+\end{solbox}
+
+\begin{exbox}[4]
+행렬 $A=\begin{pmatrix}3&1\\2&1\end{pmatrix}$로 나타내어지는 선형변환 $f$에 의하여 점 P가 점 $(4,\ 3)$으로 옮겨질 때, 점 P를 구하시오.
+\end{exbox}
+\begin{solbox}
+옮겨진 점을 거꾸로 되돌리면 원래 점이므로 $\mathrm P=A^{-1}\begin{pmatrix}4\\3\end{pmatrix}$.
+행렬식은 $3\cdot1-1\cdot2=1$이므로
+\[A^{-1}=\frac11\begin{pmatrix}1&-1\\-2&3\end{pmatrix},\qquad
+\mathrm P=\begin{pmatrix}1&-1\\-2&3\end{pmatrix}\begin{pmatrix}4\\3\end{pmatrix}=\begin{pmatrix}4-3\\-8+9\end{pmatrix}=\begin{pmatrix}1\\1\end{pmatrix}\]
+확인: $\begin{pmatrix}3&1\\2&1\end{pmatrix}\begin{pmatrix}1\\1\end{pmatrix}=\begin{pmatrix}4\\3\end{pmatrix}$. \quad 답: $\mathrm P(1,\ 1)$
+\end{solbox}
+
+\begin{exbox}[5]
+$f$: $x$축 대칭, $g$: 직선 $y=x$ 대칭일 때, $g\circ f$와 $f\circ g$의 행렬을 각각 구하고, 어떤 변환인지 말하시오.
+\end{exbox}
+\begin{solbox}
+$A=\begin{pmatrix}1&0\\0&-1\end{pmatrix}$, $B=\begin{pmatrix}0&1\\1&0\end{pmatrix}$이다.
+\begin{align*}
+g\circ f:\ BA&=\begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}1&0\\0&-1\end{pmatrix}=\begin{pmatrix}0&-1\\1&0\end{pmatrix}\quad\Rightarrow\ 90^\circ\text{ 회전}\\
+f\circ g:\ AB&=\begin{pmatrix}1&0\\0&-1\end{pmatrix}\begin{pmatrix}0&1\\1&0\end{pmatrix}=\begin{pmatrix}0&1\\-1&0\end{pmatrix}\quad\Rightarrow\ -90^\circ\text{ 회전 (시계 방향)}
+\end{align*}
+\textbf{대칭을 두 번 하면 회전}이 되고, 순서를 바꾸면 \textbf{반대 방향}으로 돈다.
+깃발로 확인하면 $(1,1),(3,1),(1,2)$ $\xrightarrow{f}$ $(1,-1),(3,-1),(1,-2)$ $\xrightarrow{g}$ $(-1,1),(-1,3),(-2,1)$로 처음 깃발을 $90^\circ$ 돌린 모습이다.
+\end{solbox}
+
+\begin{exbox}[6]
+점 P를 원점을 중심으로 $90^\circ$ 회전이동한 다음 2배 닮음변환하였더니 점 $(-4,\ 6)$이 되었다. 점 P를 구하시오.
+\end{exbox}
+\begin{solbox}
+먼저 하는 회전을 $f$(행렬 $A$), 나중에 하는 2배 닮음을 $g$(행렬 $B$)라 하면
+\[BA=\begin{pmatrix}2&0\\0&2\end{pmatrix}\begin{pmatrix}0&-1\\1&0\end{pmatrix}=\begin{pmatrix}0&-2\\2&0\end{pmatrix}\]
+행렬식은 $0\cdot0-(-2)\cdot2=4$이므로
+\[(BA)^{-1}=\frac14\begin{pmatrix}0&2\\-2&0\end{pmatrix}=\begin{pmatrix}0&\frac12\\-\frac12&0\end{pmatrix},\qquad
+\mathrm P=\begin{pmatrix}0&\frac12\\-\frac12&0\end{pmatrix}\begin{pmatrix}-4\\6\end{pmatrix}=\begin{pmatrix}3\\2\end{pmatrix}\]
+\textbf{다른 방법}(나중에 한 것부터 거꾸로): $(-4,\ 6)\xrightarrow{\frac12\text{배}}(-2,\ 3)\xrightarrow{-90^\circ}(3,\ 2)$.\\
+확인: $(3,\ 2)\xrightarrow{90^\circ}(-2,\ 3)\xrightarrow{2\text{배}}(-4,\ 6)$. \quad 답: $\mathrm P(3,\ 2)$
+\end{solbox}
+
+\section{영상 속 확인 문제 풀이}
+
+\begin{chkbox}{1}
+$f$: $y$축 대칭, $g$: 원점을 중심으로 $90^\circ$ 회전일 때,
+(1) 합성변환 $g\circ f$를 나타내는 행렬을 구하시오. \
+(2) $g\circ f$에 의한 점 $(1,\ 2)$의 상을 구하시오.
+\end{chkbox}
+\begin{solbox}
+$A=\begin{pmatrix}-1&0\\0&1\end{pmatrix}$ ($y$축 대칭), $B=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$ ($90^\circ$ 회전).\\
+(1) $f$가 먼저이므로 $BA=\begin{pmatrix}0&-1\\1&0\end{pmatrix}\begin{pmatrix}-1&0\\0&1\end{pmatrix}=\begin{pmatrix}0&-1\\-1&0\end{pmatrix}$\\
+(2) $\begin{pmatrix}0&-1\\-1&0\end{pmatrix}\begin{pmatrix}1\\2\end{pmatrix}=\begin{pmatrix}-2\\-1\end{pmatrix}$. \
+확인: $(1,\ 2)\xrightarrow{f}(-1,\ 2)\xrightarrow{g}(-2,\ -1)$.
+\end{solbox}
+
+\begin{chkbox}{2}
+행렬 $A=\begin{pmatrix}2&1\\1&1\end{pmatrix}$로 나타내어지는 선형변환 $f$에 대하여
+(1) $f$의 역변환 $f^{-1}$의 행렬을 구하시오. \
+(2) $f$에 의하여 점 $(3,\ 2)$로 옮겨지는 점을 구하시오.
+\end{chkbox}
+\begin{solbox}
+$\det A=2\cdot1-1\cdot1=1\neq0$이므로 역변환이 있다.\\
+(1) 대각선 2와 1의 자리를 바꾸고 나머지 두 수의 부호를 바꾸면
+\[A^{-1}=\dfrac11\begin{pmatrix}1&-1\\-1&2\end{pmatrix}=\begin{pmatrix}1&-1\\-1&2\end{pmatrix}\]
+(2) $A^{-1}\begin{pmatrix}3\\2\end{pmatrix}=\begin{pmatrix}3-2\\-3+4\end{pmatrix}=\begin{pmatrix}1\\1\end{pmatrix}$. \
+확인: $\begin{pmatrix}2&1\\1&1\end{pmatrix}\begin{pmatrix}1\\1\end{pmatrix}=\begin{pmatrix}3\\2\end{pmatrix}$.
+\end{solbox}
+
+\begin{chkbox}{3}
+$f$: 3배 닮음변환, $g$: 원점을 중심으로 $90^\circ$ 회전일 때,
+(1) $g\circ f$의 행렬 \ (2) $g\circ f$에 의한 점 $(1,\ -1)$의 상 \ (3) $g\circ f$의 역변환의 행렬을 구하시오.
+\end{chkbox}
+\begin{solbox}
+(1) $BA=\begin{pmatrix}0&-1\\1&0\end{pmatrix}\begin{pmatrix}3&0\\0&3\end{pmatrix}=\begin{pmatrix}0&-3\\3&0\end{pmatrix}$\\
+(2) $\begin{pmatrix}0&-3\\3&0\end{pmatrix}\begin{pmatrix}1\\-1\end{pmatrix}=\begin{pmatrix}0+3\\3+0\end{pmatrix}=\begin{pmatrix}3\\3\end{pmatrix}$\\
+(3) 행렬식은 $0\cdot0-(-3)\cdot3=9$이므로 $(BA)^{-1}=\dfrac19\begin{pmatrix}0&3\\-3&0\end{pmatrix}=\begin{pmatrix}0&\frac13\\-\frac13&0\end{pmatrix}$.\\
+뜻: $-90^\circ$ 돌리고 $\tfrac13$배로 줄이는 변환. 나중에 한 회전부터 거꾸로 되돌린 것이다.
+\end{solbox}
+
+\section{스스로 풀어 보기}
+\begin{enumerate}[itemsep=6pt]
+\item 점 $(2,\ -5)$를 (1) 직선 $y=x$, (2) 원점에 대하여 대칭이동한 점을 행렬을 이용하여 구하시오.
+\item 점 $(4,\ 2)$를 원점을 중심으로 $90^\circ$ 회전이동한 점을 구하시오.
+\item $f$: $y$축 대칭, $g$: 2배 닮음변환일 때, $g\circ f$의 행렬과 점 $(1,\ 3)$의 상을 구하시오.
+\item $f$: $y$축 대칭, $g$: 직선 $y=x$ 대칭일 때, $g\circ f$와 $f\circ g$의 행렬을 각각 구하고 어떤 회전인지 말하시오.
+\item 행렬 $A=\begin{pmatrix}5&2\\2&1\end{pmatrix}$로 나타내어지는 선형변환에 의하여 점 $(7,\ 3)$으로 옮겨지는 점을 구하시오.
+\item 옳은 것에 ○, 옳지 않은 것에 ×를 하시오.\\
+(가) 두 행렬 $A,\ B$에 대하여 항상 $AB=BA$이다. \blank \\
+(나) $x$축 대칭의 역변환은 $x$축 대칭이다. \blank \\
+(다) $\begin{pmatrix}2&4\\1&2\end{pmatrix}$로 나타내어지는 변환은 역변환이 있다. \blank
+\end{enumerate}
+
+\begin{tcolorbox}[colback=white,colframe=gray!50,title={\sffamily 답},coltitle=black,colbacktitle=gray!15,arc=2mm,fontupper=\small]
+1. (1) $\begin{pmatrix}0&1\\1&0\end{pmatrix}\begin{pmatrix}2\\-5\end{pmatrix}=\begin{pmatrix}-5\\2\end{pmatrix}$ \ (2) $\begin{pmatrix}-2\\5\end{pmatrix}$ \quad
+2. $\begin{pmatrix}0&-1\\1&0\end{pmatrix}\begin{pmatrix}4\\2\end{pmatrix}=\begin{pmatrix}-2\\4\end{pmatrix}$ \quad
+\\[2pt] 3. $BA=\begin{pmatrix}-2&0\\0&2\end{pmatrix}$, 상 $\begin{pmatrix}-2\\6\end{pmatrix}$ \quad
+\\[2pt] 4. $g\circ f:\ BA=\begin{pmatrix}0&1\\-1&0\end{pmatrix}$ ($-90^\circ$ 회전), \ $f\circ g:\ AB=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$ ($90^\circ$ 회전)\\[2pt]
+5. $\det A=1$, $A^{-1}=\begin{pmatrix}1&-2\\-2&5\end{pmatrix}$이므로 $\begin{pmatrix}1\\1\end{pmatrix}$ \quad
+6. (가) × \ (나) ○ \ (다) × ($ad-bc=4-4=0$)
+\end{tcolorbox}
+
+\section{정리}
+\begin{sumbox}
+\begin{enumerate}[itemsep=2pt,leftmargin=1.4em]
+\item 대칭·닮음·회전의 행렬은 $\vv e_1$, $\vv e_2$의 상을 열로 세워 얻는다. \
+$\theta$ 회전: $\begin{pmatrix}\cos\theta&-\sin\theta\\ \sin\theta&\cos\theta\end{pmatrix}$
+\item 합성변환 $g\circ f$의 행렬은 $BA$ — 먼저 하는 $f$의 행렬 $A$가 오른쪽 ($AB$와 다를 수 있다)
+\item 역변환 $f^{-1}$의 행렬은 $A^{-1}$, \ $ad-bc=0$이면 평면이 직선으로 눌려 역변환이 없다
+\end{enumerate}
+\end{sumbox}
+\textbf{핵심 질문의 답:} \textbf{같지 않을 수 있다.} $x$축 대칭 후 $90^\circ$ 회전은 직선 $y=x$ 대칭($BA$), $90^\circ$ 회전 후 $x$축 대칭은 직선 $y=-x$ 대칭($AB$)이다. 합성에서는 순서가 중요하다.
+
+\textbf{다음 강 예고:} 변환을 해도 \textbf{방향이 바뀌지 않는 특별한 벡터}, 고유벡터와 고윳값을 찾아본다.
+
+\end{document}

@@ -1,0 +1,506 @@
+\documentclass[11pt]{article}
+\usepackage{advnotes}
+\usepackage{needspace}
+\begin{document}
+
+\lecturehead{4}{정사영과 정규직교기저}{[12고대01-07, 08]}
+{벡터에 빛을 비추면, 다른 벡터 위에 생기는 그림자는 얼마나 길까?}
+{\item 정사영 $\proj_{\vec u}\vec v=\dfrac{\vec v\cdot\vec u}{\vec u\cdot\vec u}\,\vec u$를 그림(그림자)으로 이해하고 계산할 수 있다.
+ \item 직교기저와 정규직교기저를 구별하고, 벡터를 크기로 나누어 크기 1로 만들 수 있다.
+ \item 그람-슈미트 직교화로 2차원·3차원의 간단한 기저를 직교화할 수 있다.}
+
+\section{지난 강 되짚기와 왜 배울까}
+
+\subsection{제3강 되짚기: 내적}
+\begin{minipage}{0.58\textwidth}
+$\vec a=(a_1,\ a_2)$, $\vec b=(b_1,\ b_2)$일 때
+\begin{itemize}[itemsep=0pt]
+\item 내적: $\vec a\cdot\vec b=a_1b_1+a_2b_2$ \ (결과는 벡터가 아니라 \textbf{수})
+\item 크기: $|\vec a|=\sqrt{\vec a\cdot\vec a}=\sqrt{a_1^2+a_2^2}$, \ 즉 $\vec a\cdot\vec a=|\vec a|^2$
+\item 사잇각: $\cos\theta=\dfrac{\vec a\cdot\vec b}{|\vec a|\,|\vec b|}$
+\item \textbf{수직 $\iff$ $\vec a\cdot\vec b=0$}
+\end{itemize}
+예: $(3,\ 1)\cdot(-1,\ 3)=-3+3=0$이므로 두 벡터는 수직이다.
+오늘은 이 수직 판정을 아주 많이 쓴다.
+\end{minipage}\hfill
+\begin{minipage}{0.38\textwidth}\centering
+\begin{tikzpicture}[scale=0.7]
+\draw[step=1,gray!25] (-1.5,-0.5) grid (3.5,3.5);
+\draw[-{Stealth},gray] (-1.5,0)--(3.7,0); \draw[-{Stealth},gray] (0,-0.5)--(0,3.7);
+\draw[-{Stealth[length=2.5mm]},very thick,sky] (0,0)--(3,1) node[right]{\small $\vec a=(3,1)$};
+\draw[-{Stealth[length=2.5mm]},very thick,rose] (0,0)--(-1,3) node[above right]{\small $\vec b=(-1,3)$};
+\draw (0.285,0.095)--(0.19,0.38)--(-0.095,0.285);
+\end{tikzpicture}
+\end{minipage}
+
+\subsection{왜 정사영을 배울까}
+\begin{minipage}{0.56\textwidth}
+\textbf{\textcircled{\scriptsize 1} 비탈 위의 상자.} 비탈길 위의 상자는 중력 때문에 아래로 당겨진다.
+과학 시간에는 이 중력을 \textbf{비탈 방향}과 \textbf{비탈에 수직인 방향}의 두 힘으로 나눈다.
+비탈 방향 부분이 바로 중력을 비탈 위로 \textbf{정사영}한 벡터, 상자를 미끄러지게 하는 힘이다.
+중력에서 그 그림자를 빼고 남은 부분은 비탈에 수직이다.
+\end{minipage}\hfill
+\begin{minipage}{0.4\textwidth}\centering
+\begin{tikzpicture}[scale=0.8]
+\fill[gray!20] (0,0)--(5,0)--(0,2.5)--cycle;
+\draw[thick] (0,0)--(5,0)--(0,2.5)--cycle;
+\begin{scope}[shift={(2.2,1.4)},rotate=-26.57]
+\draw[thick,fill=gold!30] (-0.45,0) rectangle (0.45,0.7);
+\end{scope}
+\coordinate (C) at (2.36,1.71);
+\draw[-{Stealth[length=2.5mm]},very thick,rose] (C)--++(0,-1.6) node[below]{\small 중력};
+\draw[-{Stealth[length=2.5mm]},very thick,violet] (C)--++(0.64,-0.32) node[right]{\small 비탈 방향};
+\draw[-{Stealth[length=2.5mm]},very thick,leaf] (C)--++(-0.64,-1.28) node[left,fill=white,inner sep=1pt]{\small 비탈에 수직};
+\end{tikzpicture}
+\end{minipage}
+
+\begin{minipage}{0.56\textwidth}
+\textbf{\textcircled{\scriptsize 2} 직선 위에서 가장 가까운 점.} 직선 위의 점 $Q$를 움직이며 선분 $PQ$의 길이를 재 보면,
+거리가 줄었다가 다시 늘어난다. 거리가 가장 짧은 곳은 \textbf{선분 $PQ$가 직선과 수직인 곳}, 바로 \textbf{수선의 발}이다.
+이 수선의 발이 정사영의 끝점이다. 정사영은 가장 가까운 점을 찾는 도구이다.
+\end{minipage}\hfill
+\begin{minipage}{0.4\textwidth}\centering
+\begin{tikzpicture}[scale=0.55]
+\draw[step=1,gray!25] (-0.5,-0.5) grid (5.5,4.5);
+\draw[-{Stealth},gray] (-0.5,0)--(5.7,0); \draw[-{Stealth},gray] (0,-0.5)--(0,4.7);
+\draw[thick,teal] (-0.5,-0.25)--(5.5,2.75);
+\fill[rose] (3,4) circle (3pt) node[above]{\small $P$};
+\draw[dashed,gray] (3,4)--(1,0.5) (3,4)--(5.2,2.6);
+\draw[very thick,violet] (3,4)--(4,2);
+\fill[violet] (4,2) circle (3pt) node[below right]{\small 수선의 발};
+\draw (3.73,1.87)--(3.6,2.13)--(3.87,2.27);
+\end{tikzpicture}
+\end{minipage}
+
+이번 강에서는 \textcircled{\scriptsize 1} 정사영을 그림과 공식으로 배우고,
+\textcircled{\scriptsize 2} 정규직교기저를 배운 뒤, \textcircled{\scriptsize 3} 수직인 기저를 직접 만드는 그람-슈미트 직교화를 배운다.
+
+\section{정사영}
+
+\begin{minipage}{0.56\textwidth}
+파란 벡터 $\vec u=(2,\ 1)$과 빨간 벡터 $\vec v=(3,\ 4)$를 원점에서 그린다.
+$\vec u$를 품은 직선에, $\vec v$의 끝점에서 \textbf{수선}을 내린다.
+위에서 빛을 비춘다고 생각하면 빛은 직선에 수직으로 떨어진다.
+
+원점에서 수선의 발까지의 벡터, 즉 \textbf{그림자}를 $\vec v$의 $\vec u$ 위로의 정사영이라 한다.
+그림자는 $\vec u$와 같은 직선 위에 있으므로 언제나 $\vec u$의 실수배, $k\vec u$ 꼴이다.
+이 그림에서 그림자는 $(4,\ 2)=2\vec u$, 즉 $k=2$이다.
+\end{minipage}\hfill
+\begin{minipage}{0.4\textwidth}\centering
+\begin{tikzpicture}[scale=0.62]
+\draw[step=1,gray!25] (-0.5,-0.5) grid (5.5,4.5);
+\draw[-{Stealth},gray] (-0.5,0)--(5.7,0); \draw[-{Stealth},gray] (0,-0.5)--(0,4.7);
+\draw[thin,teal] (-0.5,-0.25)--(5.5,2.75);
+\draw[dashed,thick,gray] (3,4)--(4,2);
+\draw (3.73,1.87)--(3.6,2.13)--(3.87,2.27);
+\draw[-{Stealth[length=2.5mm]},line width=2.5pt,violet] (0,0)--(4,2) node[below right]{\small $\proj_{\vec u}\vec v$};
+\draw[-{Stealth[length=2.5mm]},very thick,sky] (0,0)--(2,1) node[below]{\small $\vec u$};
+\draw[-{Stealth[length=2.5mm]},very thick,rose] (0,0)--(3,4) node[above]{\small $\vec v$};
+\end{tikzpicture}
+\end{minipage}
+
+\begin{defbox}[정사영]
+영벡터가 아닌 $\vec u$를 품은 직선에 $\vec v$의 끝점에서 수선을 내릴 때, 원점에서 수선의 발까지의 벡터를
+$\vec v$의 $\vec u$ 위로의 \textbf{정사영}이라 하고 $\proj_{\vec u}\vec v$로 나타낸다.
+아래 첨자 $\vec u$가 그림자가 생기는 \textbf{바닥}이다. \ ($\proj_{\vec u}\vec v=k\vec u$ 꼴)
+\end{defbox}
+
+\subsection{벡터를 돌리면 그림자가 변한다}
+\begin{minipage}[t]{0.32\textwidth}\centering
+\begin{tikzpicture}[scale=0.6]
+\draw[teal] (-2.2,-1.1)--(3,1.5);
+\draw[dashed,gray] (1.2,2.2)--(1.84,0.92);
+\draw[-{Stealth[length=2mm]},line width=2pt,violet] (0,0)--(1.84,0.92);
+\draw[-{Stealth[length=2mm]},very thick,sky] (0,0)--(1.6,0.8);
+\draw[-{Stealth[length=2mm]},very thick,rose] (0,0)--(1.2,2.2) node[above]{\small $\vec v$};
+\end{tikzpicture}
+\par\small $k>0$: $\vec u$와 같은 방향
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\textwidth}\centering
+\begin{tikzpicture}[scale=0.6]
+\draw[teal] (-2.2,-1.1)--(3,1.5);
+\draw[-{Stealth[length=2mm]},very thick,sky] (0,0)--(1.6,0.8);
+\draw[-{Stealth[length=2mm]},very thick,rose] (0,0)--(-1.1,2.2) node[above]{\small $\vec v$};
+\draw (0.27,0.13)--(0.13,0.4)--(-0.13,0.27);
+\fill[violet] (0,0) circle (3pt);
+\end{tikzpicture}
+\par\small $k=0$: 수직, 그림자는 $\vec 0$
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\textwidth}\centering
+\begin{tikzpicture}[scale=0.6]
+\draw[teal] (-2.6,-1.3)--(2.6,1.3);
+\draw[dashed,gray] (-2.2,0.6)--(-1.52,-0.76);
+\draw[-{Stealth[length=2mm]},line width=2pt,violet] (0,0)--(-1.52,-0.76);
+\draw[-{Stealth[length=2mm]},very thick,sky] (0,0)--(1.6,0.8);
+\draw[-{Stealth[length=2mm]},very thick,rose] (0,0)--(-2.2,0.6) node[above]{\small $\vec v$};
+\end{tikzpicture}
+\par\small $k<0$: $\vec u$와 반대 방향
+\end{minipage}
+
+\medskip
+$\vec v$를 천천히 돌리면 그림자가 점점 짧아지고, $\vec v$가 $\vec u$와 수직이 되면 그림자는 영벡터($k=0$)가 된다.
+더 돌려 둔각이 되면 그림자는 원점의 반대쪽, $\vec u$와 반대 방향으로 생긴다($k<0$).
+$\vec v$를 $\vec u$와 같은 방향으로 돌리면 그림자는 $\vec v$ 자신이 된다.
+\textbf{$k$의 부호는 $\vec v\cdot\vec u$의 부호와 같다.} (예각이면 양수, 직각이면 0, 둔각이면 음수)
+
+\subsection{정사영 공식 만들기}
+\begin{minipage}{0.56\textwidth}
+열쇠는 \textbf{수직이면 내적이 0}이라는 사실이다. $\proj_{\vec u}\vec v=k\vec u$라 하면,
+$\vec v$의 끝에서 그림자의 끝으로 가는 수선 $\vec v-k\vec u$는 $\vec u$와 수직이다.
+\[(\vec v-k\vec u)\cdot\vec u=0\ \Rightarrow\ \vec v\cdot\vec u-k\,(\vec u\cdot\vec u)=0\ \Rightarrow\ k=\frac{\vec v\cdot\vec u}{\vec u\cdot\vec u}\]
+$\vec u$는 영벡터가 아니므로 분모 $\vec u\cdot\vec u$는 0이 아니다.
+\end{minipage}\hfill
+\begin{minipage}{0.4\textwidth}\centering
+\begin{tikzpicture}[scale=0.62]
+\draw[thin,teal] (-0.5,-0.25)--(5.5,2.75);
+\draw[-{Stealth[length=2.5mm]},very thick,leaf] (4,2)--(3,4) node[midway,right]{\small $\vec v-k\vec u$};
+\draw (3.73,1.87)--(3.6,2.13)--(3.87,2.27);
+\draw[-{Stealth[length=2.5mm]},line width=2.5pt,violet] (0,0)--(4,2) node[below right]{\small $k\vec u$};
+\draw[-{Stealth[length=2.5mm]},very thick,sky] (0,0)--(2,1) node[below]{\small $\vec u$};
+\draw[-{Stealth[length=2.5mm]},very thick,rose] (0,0)--(3,4) node[above]{\small $\vec v$};
+\end{tikzpicture}
+\end{minipage}
+
+\begin{thmbox}[정사영 공식]
+\[\proj_{\vec u}\vec v=\frac{\vec v\cdot\vec u}{\vec u\cdot\vec u}\,\vec u\]
+계산 순서: \textcircled{\scriptsize 1} 두 내적 구하기 $\to$ \textcircled{\scriptsize 2} 나누어 $k$ 구하기 $\to$ \textcircled{\scriptsize 3} $\vec u$를 $k$배 하기
+\end{thmbox}
+그림으로 확인: $\vec u=(2,\ 1)$, $\vec v=(3,\ 4)$이면 $\vec v\cdot\vec u=6+4=10$, \ $\vec u\cdot\vec u=4+1=5$이므로
+$\proj_{\vec u}\vec v=\tfrac{10}{5}(2,\ 1)=2(2,\ 1)=(4,\ 2)$. 그림과 같다.
+
+\begin{warnbox}
+\begin{itemize}[itemsep=0pt,leftmargin=1.2em]
+\item \textbf{분모에 $|\vec u|$를 쓰지 않는다.} 분모는 $\vec u\cdot\vec u=|\vec u|^2$. \ $\vec u=(2,\ 1)$이면 분모는 $\sqrt5$가 아니라 5.
+\item \textbf{$k$만 구하고 멈추지 않는다.} $k=2$는 수일 뿐이다. 정사영은 벡터 $2\vec u=(4,\ 2)$.
+\item \textbf{순서에 주의.} $\proj_{\vec u}\vec v\neq\proj_{\vec v}\vec u$. \
+$\proj_{\vec v}\vec u=\frac{\vec u\cdot\vec v}{\vec v\cdot\vec v}\vec v=\frac{10}{25}(3,\ 4)=\left(\tfrac65,\ \tfrac85\right)$로 $(4,\ 2)$와 다르다.
+\end{itemize}
+\end{warnbox}
+
+\begin{tipbox}[좋은 성질 — 바닥의 길이는 상관없다]
+$\vec u$ 대신 $2\vec u$를 바닥으로 써도 정사영은 같다.
+\[\frac{\vec v\cdot2\vec u}{2\vec u\cdot2\vec u}\,2\vec u=\frac{2\times2}{4}\cdot\frac{\vec v\cdot\vec u}{\vec u\cdot\vec u}\,\vec u=\proj_{\vec u}\vec v\]
+위에서 2가 두 번, 아래에서 2가 두 번 곱해져 약분된다. 정사영은 $\vec u$의 길이가 아니라 \textbf{$\vec u$가 놓인 직선}에만 달려 있다.
+\end{tipbox}
+
+\needspace{0.3\textheight}
+\begin{exbox}[1]
+$\vec u=(1,\ 1)$, $\vec v=(3,\ 1)$일 때, $\proj_{\vec u}\vec v$를 구하시오.
+\end{exbox}
+\begin{solbox}
+\begin{minipage}{0.62\linewidth}
+\textcircled{\scriptsize 1} $\vec v\cdot\vec u=3\times1+1\times1=4$, \quad $\vec u\cdot\vec u=1^2+1^2=2$\\
+\textcircled{\scriptsize 2} $\proj_{\vec u}\vec v=\dfrac42(1,\ 1)=2(1,\ 1)=(2,\ 2)$\\[3pt]
+확인: $(3,\ 1)-(2,\ 2)=(1,\ -1)$이고 $(1,\ -1)\cdot(1,\ 1)=0$.
+$\vec v$에서 그림자를 뺀 벡터가 $\vec u$와 정말 수직이다.
+\end{minipage}\hfill
+\begin{minipage}{0.34\linewidth}\centering
+\begin{tikzpicture}[scale=0.6]
+\draw[step=1,gray!25] (-0.5,-0.5) grid (3.5,2.5);
+\draw[-{Stealth},gray] (-0.5,0)--(3.7,0); \draw[-{Stealth},gray] (0,-0.5)--(0,2.7);
+\draw[thin,teal] (-0.5,-0.5)--(2.7,2.7);
+\draw[dashed,thick,gray] (3,1)--(2,2);
+\draw[-{Stealth[length=2.5mm]},line width=2.5pt,violet] (0,0)--(2,2) node[above]{\small $(2,2)$};
+\draw[-{Stealth[length=2.5mm]},very thick,sky] (0,0)--(1,1) node[left]{\small $\vec u$};
+\draw[-{Stealth[length=2.5mm]},very thick,rose] (0,0)--(3,1) node[right]{\small $\vec v$};
+\end{tikzpicture}
+\end{minipage}
+\end{solbox}
+
+\needspace{0.3\textheight}
+\begin{exbox}[2]
+$\vec u=(1,\ 1)$, $\vec v=(-3,\ 1)$일 때, $\proj_{\vec u}\vec v$를 구하시오.
+\end{exbox}
+\begin{solbox}
+\begin{minipage}{0.62\linewidth}
+\textcircled{\scriptsize 1} $\vec v\cdot\vec u=-3+1=-2$ (음수이니 둔각), \quad $\vec u\cdot\vec u=1+1=2$\\
+\textcircled{\scriptsize 2} $\proj_{\vec u}\vec v=\dfrac{-2}{2}(1,\ 1)=-(1,\ 1)=(-1,\ -1)$\\[3pt]
+그림자는 $\vec u$와 \textbf{반대 방향}으로 생겼다. $k=-1$이 음수이기 때문이다.\\
+확인: $(-3,\ 1)-(-1,\ -1)=(-2,\ 2)$, \ $(-2,\ 2)\cdot(1,\ 1)=0$.
+그림자가 반대쪽에 생겨도 공식은 그대로 맞는다.
+\end{minipage}\hfill
+\begin{minipage}{0.34\linewidth}\centering
+\begin{tikzpicture}[scale=0.6]
+\draw[step=1,gray!25] (-3.5,-1.5) grid (1.5,1.5);
+\draw[-{Stealth},gray] (-3.5,0)--(1.7,0); \draw[-{Stealth},gray] (0,-1.5)--(0,1.7);
+\draw[thin,teal] (-1.5,-1.5)--(1.5,1.5);
+\draw[dashed,thick,gray] (-3,1)--(-1,-1);
+\draw[-{Stealth[length=2.5mm]},line width=2.5pt,violet] (0,0)--(-1,-1) node[below]{\small $(-1,-1)$};
+\draw[-{Stealth[length=2.5mm]},very thick,sky] (0,0)--(1,1) node[right]{\small $\vec u$};
+\draw[-{Stealth[length=2.5mm]},very thick,rose] (0,0)--(-3,1) node[above]{\small $\vec v$};
+\end{tikzpicture}
+\end{minipage}
+\end{solbox}
+
+\needspace{0.3\textheight}
+\begin{exbox}[3]
+$\vec u=(1,\ 2,\ 2)$, $\vec v=(3,\ 0,\ 3)$일 때, $\proj_{\vec u}\vec v$를 구하시오.
+\end{exbox}
+\begin{solbox}
+공간에서도 공식은 똑같다. 성분이 3개로 늘었을 뿐이다.\\
+\textcircled{\scriptsize 1} $\vec v\cdot\vec u=3\times1+0\times2+3\times2=9$, \quad $\vec u\cdot\vec u=1+4+4=9$\\
+\textcircled{\scriptsize 2} $\proj_{\vec u}\vec v=\dfrac99(1,\ 2,\ 2)=(1,\ 2,\ 2)$\\[3pt]
+확인: $\vec v-\proj_{\vec u}\vec v=(2,\ -2,\ 1)$, \ $(2,\ -2,\ 1)\cdot(1,\ 2,\ 2)=2-4+2=0$.\\
+덤: 남은 벡터의 크기 $|(2,\ -2,\ 1)|=\sqrt{4+4+1}=3$이 점 $(3,\ 0,\ 3)$에서 $\vec u$를 품은 직선까지의 \textbf{가장 가까운 거리}이다.
+\end{solbox}
+
+\begin{tipbox}[중간 정리 — 정사영]
+\textcircled{\scriptsize 1} 정사영 $=$ $\vec v$의 끝에서 수선을 내린 그림자, 기호 $\proj_{\vec u}\vec v$\\
+\textcircled{\scriptsize 2} $\proj_{\vec u}\vec v=\dfrac{\vec v\cdot\vec u}{\vec u\cdot\vec u}\,\vec u$ \ (분모는 $|\vec u|^2$)\\
+\textcircled{\scriptsize 3} $k>0$ 같은 방향, \ $k=0$ 수직(그림자 없음), \ $k<0$ 반대 방향\\
+\textcircled{\scriptsize 4} 검산: $\vec v-\proj_{\vec u}\vec v\perp\vec u$ (내적 0)
+\end{tipbox}
+
+\section{직교기저와 정규직교기저}
+
+\begin{defbox}[직교기저와 정규직교기저]
+기저를 이루는 벡터들이 \textbf{서로 수직}이면 \textbf{직교기저},
+직교기저이면서 각 벡터의 \textbf{크기가 모두 1}이면 \textbf{정규직교기저}라 한다.
+\end{defbox}
+
+\begin{minipage}{0.58\textwidth}
+$(1,\ 1)\cdot(-1,\ 1)=-1+1=0$이므로 $\{(1,\ 1),\ (-1,\ 1)\}$은 직교기저이다.
+그런데 $|(1,\ 1)|=\sqrt2$이므로 크기가 1이 아니다.
+각 벡터를 \textbf{자기 크기 $\sqrt2$로 나누면} 크기가 1이 된다. 이것을 \textbf{정규화}라 한다.
+\[\left\{\tfrac{1}{\sqrt2}(1,\ 1),\ \tfrac{1}{\sqrt2}(-1,\ 1)\right\}:\ \text{정규직교기저}\]
+줄인 두 벡터의 끝은 반지름 1인 원 위에 있다.
+가장 많이 쓰는 표준기저 $\vec e_1=(1,\ 0)$, $\vec e_2=(0,\ 1)$도 서로 수직이고 크기가 1이므로 정규직교기저이다.
+\end{minipage}\hfill
+\begin{minipage}{0.38\textwidth}\centering
+\begin{tikzpicture}[scale=1.1]
+\draw[step=0.5,gray!20] (-1.5,-0.5) grid (1.5,1.5);
+\draw[-{Stealth},gray] (-1.5,0)--(1.7,0); \draw[-{Stealth},gray] (0,-0.5)--(0,1.7);
+\draw[gold,thick] (0,0) circle (1);
+\draw[-{Stealth[length=2.5mm]},thick,sky!50] (0,0)--(1,1) node[right]{\small $(1,1)$};
+\draw[-{Stealth[length=2.5mm]},thick,rose!50] (0,0)--(-1,1) node[left]{\small $(-1,1)$};
+\draw[-{Stealth[length=2.5mm]},very thick,sky] (0,0)--(0.707,0.707);
+\draw[-{Stealth[length=2.5mm]},very thick,rose] (0,0)--(-0.707,0.707);
+\draw (0.14,0.14)--(0,0.28)--(-0.14,0.14);
+\end{tikzpicture}
+\par\small 반지름 1인 원
+\end{minipage}
+
+\subsection{직교기저의 좋은 점: 좌표가 쉽다}
+\begin{minipage}{0.58\textwidth}
+제3강에서는 좌표를 구하려고 연립방정식을 풀었다. 직교기저 $\vec b_1=(1,\ 1)$, $\vec b_2=(-1,\ 1)$로 $\vec v=(3,\ 1)$을 나타내 보자.
+$\vec v$를 각 기저 벡터 위로 정사영하면
+\[c_1=\frac{\vec v\cdot\vec b_1}{\vec b_1\cdot\vec b_1}=\frac42=2,\qquad c_2=\frac{\vec v\cdot\vec b_2}{\vec b_2\cdot\vec b_2}=\frac{-2}{2}=-1\]
+\[\vec v=2(1,\ 1)+(-1)(-1,\ 1)=(3,\ 1)\]
+두 그림자가 직사각형의 두 변이고 $\vec v$가 대각선이다.
+\end{minipage}\hfill
+\begin{minipage}{0.38\textwidth}\centering
+\begin{tikzpicture}[scale=0.75]
+\draw[step=1,gray!25] (-1.5,-1.5) grid (3.5,2.5);
+\draw[-{Stealth},gray] (-1.5,0)--(3.7,0); \draw[-{Stealth},gray] (0,-1.5)--(0,2.7);
+\draw[thin,teal] (-1.5,-1.5)--(2.5,2.5) (-1.5,1.5)--(1.5,-1.5);
+\draw[dashed,gray] (3,1)--(2,2) (3,1)--(1,-1);
+\draw[-{Stealth[length=2.5mm]},line width=2pt,sky!60] (0,0)--(2,2) node[above]{\small $2\vec b_1$};
+\draw[-{Stealth[length=2.5mm]},line width=2pt,rose!60] (0,0)--(1,-1) node[below]{\small $-\vec b_2$};
+\draw[-{Stealth[length=2.5mm]},very thick,sky] (0,0)--(1,1);
+\draw[-{Stealth[length=2.5mm]},very thick,rose] (0,0)--(-1,1) node[left]{\small $\vec b_2$};
+\draw[-{Stealth[length=2.5mm]},very thick,gold] (0,0)--(3,1) node[right]{\small $\vec v$};
+\end{tikzpicture}
+\end{minipage}
+
+\begin{thmbox}[직교기저에 대한 좌표]
+직교기저 $\{\vec b_1,\ \vec b_2,\ \cdots\}$에 대한 $\vec v$의 좌표는 $c_i=\dfrac{\vec v\cdot\vec b_i}{\vec b_i\cdot\vec b_i}$.
+정규직교기저 $\{\vec q_i\}$이면 분모가 1이므로 $c_i=\vec v\cdot\vec q_i$.
+\textbf{연립방정식 없이 내적만으로} 좌표를 구한다.
+\end{thmbox}
+
+\needspace{0.3\textheight}
+\begin{exbox}[4]
+다음 기저가 직교기저인지, 정규직교기저인지 판단하시오.\\
+(1) $\{(3,\ 4),\ (-4,\ 3)\}$ \qquad (2) $\{(1,\ 2),\ (2,\ 1)\}$ \qquad (3) $\{(1,\ 0),\ (0,\ -1)\}$
+\end{exbox}
+\begin{solbox}
+(1) $(3,\ 4)\cdot(-4,\ 3)=-12+12=0$이므로 \textbf{직교기저}이다.
+하지만 $|(3,\ 4)|=|(-4,\ 3)|=\sqrt{9+16}=5\neq1$이므로 정규직교기저는 아니다.
+각각 5로 나누어 정규화하면 $\left\{\left(\tfrac35,\ \tfrac45\right),\ \left(-\tfrac45,\ \tfrac35\right)\right\}$은 정규직교기저이다.\\
+(2) $(1,\ 2)\cdot(2,\ 1)=2+2=4\neq0$이므로 \textbf{직교기저가 아니다.} (이것을 고치는 방법이 그람-슈미트이다.)\\
+(3) $(1,\ 0)\cdot(0,\ -1)=0$이고 크기가 모두 1이므로 \textbf{정규직교기저}이다.\\[2pt]
+판단 순서: \textcircled{\scriptsize 1} 내적이 0인가? $\to$ \textcircled{\scriptsize 2} 크기가 모두 1인가?
+\end{solbox}
+
+\section{그람-슈미트 직교화}
+\begin{minipage}{0.58\textwidth}
+수직이 아닌 기저 $\vec v_1=(1,\ 1)$, $\vec v_2=(1,\ 3)$으로 수직인 기저를 만들어 보자.
+핵심은 \textbf{그림자를 빼면 수직인 부분만 남는다}는 것이다.
+\begin{enumerate}[label=\textcircled{\scriptsize\arabic*},itemsep=0pt]
+\item $\vec w_1=\vec v_1=(1,\ 1)$ (그대로 쓴다)
+\item $\proj_{\vec w_1}\vec v_2=\frac{1+3}{1+1}(1,\ 1)=(2,\ 2)$
+\item $\vec w_2=\vec v_2-\proj_{\vec w_1}\vec v_2=(1,\ 3)-(2,\ 2)=(-1,\ 1)$
+\item 크기 $\sqrt2$로 나누면 $\tfrac{1}{\sqrt2}(1,\ 1)$, $\tfrac{1}{\sqrt2}(-1,\ 1)$
+\end{enumerate}
+원점으로 옮긴 $\vec w_2$는 $\vec w_1$과 수직이다. 이 과정을 \textbf{그람-슈미트 직교화}라 한다.
+\end{minipage}\hfill
+\begin{minipage}{0.38\textwidth}\centering
+\begin{tikzpicture}[scale=0.8]
+\draw[step=1,gray!25] (-1.5,-0.5) grid (2.5,3.5);
+\draw[-{Stealth},gray] (-1.5,0)--(2.7,0); \draw[-{Stealth},gray] (0,-0.5)--(0,3.7);
+\draw[thin,teal] (-0.5,-0.5)--(2.5,2.5);
+\draw[-{Stealth[length=2.5mm]},line width=2.5pt,violet] (0,0)--(2,2) node[right]{\small $(2,2)$};
+\draw[-{Stealth[length=2.5mm]},thick,leaf,dashed] (2,2)--(1,3);
+\draw[-{Stealth[length=2.5mm]},very thick,sky] (0,0)--(1,1) node[below right]{\small $\vec w_1$};
+\draw[-{Stealth[length=2.5mm]},very thick,rose] (0,0)--(1,3) node[above]{\small $\vec v_2$};
+\draw[-{Stealth[length=2.5mm]},very thick,leaf] (0,0)--(-1,1) node[left]{\small $\vec w_2$};
+\draw (0.14,0.14)--(0,0.28)--(-0.14,0.14);
+\end{tikzpicture}
+\end{minipage}
+
+\begin{thmbox}[그람-슈미트 직교화]
+\[\vec w_1=\vec v_1,\qquad \vec w_2=\vec v_2-\frac{\vec v_2\cdot\vec w_1}{\vec w_1\cdot\vec w_1}\vec w_1\]
+\[\vec w_3=\vec v_3-\frac{\vec v_3\cdot\vec w_1}{\vec w_1\cdot\vec w_1}\vec w_1-\frac{\vec v_3\cdot\vec w_2}{\vec w_2\cdot\vec w_2}\vec w_2\]
+그 다음 각 벡터를 \textbf{자기 크기로 나누면} 정규직교기저가 된다.
+\end{thmbox}
+
+\needspace{0.3\textheight}
+\begin{exbox}[5]
+$\vec v_1=(1,\ 2)$, $\vec v_2=(3,\ 1)$을 그람-슈미트 직교화하여 정규직교기저를 구하시오.
+\end{exbox}
+\begin{solbox}
+\begin{minipage}{0.62\linewidth}
+\textcircled{\scriptsize 1} $\vec w_1=\vec v_1=(1,\ 2)$\\
+\textcircled{\scriptsize 2} $\vec v_2\cdot\vec w_1=3+2=5$, \quad $\vec w_1\cdot\vec w_1=1+4=5$\\
+\textcircled{\scriptsize 3} $\vec w_2=(3,\ 1)-\dfrac55(1,\ 2)=(3,\ 1)-(1,\ 2)=(2,\ -1)$\\
+\quad (이번에는 그림자가 $\vec w_1$ 자신과 같다.)\\
+확인: $(1,\ 2)\cdot(2,\ -1)=2-2=0$.\\
+\textcircled{\scriptsize 4} 두 벡터의 크기가 모두 $\sqrt5$이므로
+\[\text{정규직교기저: }\ \tfrac{1}{\sqrt5}(1,\ 2),\quad \tfrac{1}{\sqrt5}(2,\ -1)\]
+\end{minipage}\hfill
+\begin{minipage}{0.34\linewidth}\centering
+\begin{tikzpicture}[scale=0.7]
+\draw[step=1,gray!25] (-0.5,-1.5) grid (3.5,2.5);
+\draw[-{Stealth},gray] (-0.5,0)--(3.7,0); \draw[-{Stealth},gray] (0,-1.5)--(0,2.7);
+\draw[thin,teal] (-0.25,-0.5)--(1.25,2.5);
+\draw[-{Stealth[length=2.5mm]},thick,leaf,dashed] (1,2)--(3,1);
+\draw[-{Stealth[length=2.5mm]},very thick,sky] (0,0)--(1,2) node[left]{\small $\vec w_1$};
+\draw[-{Stealth[length=2.5mm]},very thick,rose] (0,0)--(3,1) node[right]{\small $\vec v_2$};
+\draw[-{Stealth[length=2.5mm]},very thick,leaf] (0,0)--(2,-1) node[right]{\small $\vec w_2$};
+\draw (0.11,0.22)--(0.33,0.11)--(0.22,-0.11);
+\end{tikzpicture}
+\end{minipage}
+\end{solbox}
+
+\subsection{공간에서의 그람-슈미트}
+\begin{minipage}{0.56\textwidth}
+$\vec w_1$, $\vec w_2$는 이미 수직이다. 두 벡터가 만드는 평면을 \textbf{바닥}이라고 생각하자.
+비스듬한 $\vec v_3$의 바닥 위 그림자는 $\vec w_1$과 $\vec w_2$ 위로의 \textbf{두 그림자를 더한 것}이다.
+$\vec v_3$에서 두 그림자를 모두 빼면, 남은 $\vec w_3$은 바닥에 수직으로 서서 $\vec w_1$, $\vec w_2$ 모두와 수직이다.
+\end{minipage}\hfill
+\begin{minipage}{0.4\textwidth}\centering
+\begin{tikzpicture}[scale=0.7,x={(-0.55cm,-0.45cm)},y={(1cm,0cm)},z={(0cm,1cm)}]
+\fill[teal!15] (-0.5,-0.5,0)--(3,-0.5,0)--(3,3.5,0)--(-0.5,3.5,0)--cycle;
+\node[teal!70!black] at (3,3.3,0) {\small 바닥};
+\draw[dashed,gray] (2,2.5,3)--(2,2.5,0);
+\draw[-{Stealth[length=2.5mm]},line width=2pt,violet] (0,0,0)--(2,2.5,0);
+\draw[-{Stealth[length=2.5mm]},very thick,sky] (0,0,0)--(2.5,0,0) node[left]{\small $\vec w_1$};
+\draw[-{Stealth[length=2.5mm]},very thick,rose] (0,0,0)--(0,2.5,0) node[below]{\small $\vec w_2$};
+\draw[-{Stealth[length=2.5mm]},very thick,gold] (0,0,0)--(2,2.5,3) node[above]{\small $\vec v_3$};
+\draw[-{Stealth[length=2.5mm]},very thick,leaf] (0,0,0)--(0,0,3) node[above]{\small $\vec w_3$};
+\end{tikzpicture}
+\end{minipage}
+
+\begin{warnbox}
+\begin{itemize}[itemsep=0pt,leftmargin=1.2em]
+\item 그림자는 $\vec v_2$ 위가 아니라 \textbf{이미 만든 $\vec w_1,\ \vec w_2$ 위로} 비춘다.
+\item $\vec w_3$에서는 \textbf{그림자 두 개를 모두} 뺀다.
+\item 다 만든 뒤 서로의 내적이 0인지 꼭 확인한다.
+\item 순서를 바꾸면 다른 기저가 나오지만 둘 다 직교기저이다.
+예: $(1,\ 3)$을 먼저 쓰면 $\vec w_2=(1,\ 1)-\tfrac{4}{10}(1,\ 3)=\left(\tfrac35,\ -\tfrac15\right)$이고, $(1,\ 3)$과 수직이다.
+\end{itemize}
+\end{warnbox}
+
+\needspace{0.3\textheight}
+\begin{exbox}[6]
+$\vec v_1=(1,\ 1,\ 0)$, $\vec v_2=(2,\ 0,\ 1)$, $\vec v_3=(1,\ 1,\ 3)$을 그람-슈미트 직교화하시오.
+\end{exbox}
+\begin{solbox}
+\textcircled{\scriptsize 1} $\vec w_1=\vec v_1=(1,\ 1,\ 0)$\\
+\textcircled{\scriptsize 2} $\vec v_2\cdot\vec w_1=2+0+0=2$, \ $\vec w_1\cdot\vec w_1=2$이므로
+$\vec w_2=(2,\ 0,\ 1)-\dfrac22(1,\ 1,\ 0)=(1,\ -1,\ 1)$\\
+\textcircled{\scriptsize 3} $\vec v_3\cdot\vec w_1=1+1+0=2$, \ $\vec v_3\cdot\vec w_2=1-1+3=3$, \ $\vec w_2\cdot\vec w_2=3$이므로
+\[\vec w_3=(1,\ 1,\ 3)-\frac22(1,\ 1,\ 0)-\frac33(1,\ -1,\ 1)=(-1,\ 1,\ 2)\]
+확인: $\vec w_1\cdot\vec w_2=1-1+0=0$, \ $\vec w_1\cdot\vec w_3=-1+1+0=0$, \ $\vec w_2\cdot\vec w_3=-1-1+2=0$. 서로 수직이다.\\
+크기가 각각 $\sqrt2,\ \sqrt3,\ \sqrt6$이므로 정규직교기저는
+\[\tfrac{1}{\sqrt2}(1,\ 1,\ 0),\qquad \tfrac{1}{\sqrt3}(1,\ -1,\ 1),\qquad \tfrac{1}{\sqrt6}(-1,\ 1,\ 2)\]
+\end{solbox}
+
+\section{영상 속 확인 문제 풀이}
+
+\begin{chkbox}{1}
+다음 정사영을 구하시오.\\
+(1) $\vec u=(2,\ 0)$, $\vec v=(3,\ 5)$일 때 $\proj_{\vec u}\vec v$ \qquad
+(2) $\vec u=(1,\ -1)$, $\vec v=(2,\ 4)$일 때 $\proj_{\vec u}\vec v$
+\end{chkbox}
+\begin{solbox}
+(1) $\vec v\cdot\vec u=3\times2+5\times0=6$, \ $\vec u\cdot\vec u=4$이므로
+$\proj_{\vec u}\vec v=\dfrac64(2,\ 0)=(3,\ 0)$.\\
+(2) $\vec v\cdot\vec u=2\times1+4\times(-1)=-2$, \ $\vec u\cdot\vec u=1+1=2$이므로
+$\proj_{\vec u}\vec v=\dfrac{-2}{2}(1,\ -1)=-(1,\ -1)=(-1,\ 1)$. (그림자가 $\vec u$와 반대 방향)\\
+확인: $(2,\ 4)-(-1,\ 1)=(3,\ 3)$, \ $(3,\ 3)\cdot(1,\ -1)=0$.
+\end{solbox}
+
+\begin{chkbox}{2}
+(1) $\vec u=(1,\ 2)$, $\vec v=(4,\ 3)$일 때 $\proj_{\vec u}\vec v$를 구하시오.\\
+(2) $\vec v_1=(2,\ 0)$, $\vec v_2=(1,\ 3)$을 그람-슈미트 직교화한 $\vec w_1$, $\vec w_2$를 구하시오.
+\end{chkbox}
+\begin{solbox}
+(1) $\vec v\cdot\vec u=4+6=10$, \ $\vec u\cdot\vec u=1+4=5$이므로 $\proj_{\vec u}\vec v=\dfrac{10}{5}(1,\ 2)=(2,\ 4)$.\\
+확인: $(4,\ 3)-(2,\ 4)=(2,\ -1)$, \ $(2,\ -1)\cdot(1,\ 2)=0$.\\
+(2) $\vec w_1=(2,\ 0)$, \ $\vec v_2\cdot\vec w_1=2$, \ $\vec w_1\cdot\vec w_1=4$이므로
+$\vec w_2=(1,\ 3)-\dfrac24(2,\ 0)=(1,\ 3)-(1,\ 0)=(0,\ 3)$.
+확인: $(2,\ 0)\cdot(0,\ 3)=0$.
+\end{solbox}
+
+\begin{chkbox}{3}
+세 벡터 $\vec v_1=(1,\ 1,\ 0)$, $\vec v_2=(2,\ 0,\ 0)$, $\vec v_3=(2,\ 0,\ 1)$을 그람-슈미트 직교화하여 정규직교기저를 구하시오.
+\end{chkbox}
+\begin{solbox}
+\textcircled{\scriptsize 1} $\vec w_1=\vec v_1=(1,\ 1,\ 0)$\\
+\textcircled{\scriptsize 2} $\vec v_2\cdot\vec w_1=2$, \ $\vec w_1\cdot\vec w_1=2$이므로 $\vec w_2=(2,\ 0,\ 0)-\dfrac22(1,\ 1,\ 0)=(1,\ -1,\ 0)$\\
+\textcircled{\scriptsize 3} $\vec v_3\cdot\vec w_1=2$, \ $\vec v_3\cdot\vec w_2=2$, \ $\vec w_2\cdot\vec w_2=2$. 계수가 모두 1이므로
+$\vec w_3=(2,\ 0,\ 1)-(1,\ 1,\ 0)-(1,\ -1,\ 0)=(0,\ 0,\ 1)$\\
+확인: $\vec w_1\cdot\vec w_2=1-1=0$, \ $\vec w_1\cdot\vec w_3=0$, \ $\vec w_2\cdot\vec w_3=0$.\\
+크기가 $\sqrt2,\ \sqrt2,\ 1$이므로 앞의 둘만 $\sqrt2$로 나누면
+\[\text{정규직교기저: }\ \tfrac{1}{\sqrt2}(1,\ 1,\ 0),\quad \tfrac{1}{\sqrt2}(1,\ -1,\ 0),\quad (0,\ 0,\ 1)\]
+\end{solbox}
+
+\section{스스로 풀어 보기}
+\begin{enumerate}[itemsep=3pt]
+\item $\vec u=(2,\ 1)$, $\vec v=(1,\ 3)$일 때, $\proj_{\vec u}\vec v$를 구하시오.
+\item $\vec u=(1,\ -1)$, $\vec v=(1,\ 3)$일 때, $\proj_{\vec u}\vec v$를 구하고, 그림자가 $\vec u$와 같은 방향인지 반대 방향인지 말하시오.
+\item $\vec u=(2,\ 1,\ 2)$, $\vec v=(3,\ 3,\ 0)$일 때, $\proj_{\vec u}\vec v$를 구하시오.
+\item 다음 기저가 직교기저인지, 정규직교기저인지, 둘 다 아닌지 판단하시오.\\
+(1) $\{(1,\ 2),\ (-2,\ 1)\}$ \qquad (2) $\{(0,\ 1),\ (1,\ 0)\}$ \qquad (3) $\{(1,\ 1),\ (1,\ 0)\}$
+\item $\vec v_1=(2,\ 1)$, $\vec v_2=(1,\ 3)$을 그람-슈미트 직교화하여 정규직교기저를 구하시오.
+\item $\vec v_1=(1,\ 0,\ 1)$, $\vec v_2=(1,\ 1,\ 1)$, $\vec v_3=(0,\ 1,\ 2)$를 그람-슈미트 직교화한 $\vec w_1,\ \vec w_2,\ \vec w_3$을 구하시오.
+\end{enumerate}
+
+\begin{tcolorbox}[colback=white,colframe=gray!50,title={\sffamily 답},coltitle=black,colbacktitle=gray!15,arc=2mm,fontupper=\small]
+1. $\frac55(2,\ 1)=(2,\ 1)$ \quad
+2. $\frac{-2}{2}(1,\ -1)=(-1,\ 1)$, 반대 방향 \quad
+3. $\frac99(2,\ 1,\ 2)=(2,\ 1,\ 2)$ \quad
+4. (1) 직교기저(크기 $\sqrt5$, 정규직교는 아님) \ (2) 정규직교기저 \ (3) 둘 다 아님 (내적 $1\neq0$) \quad
+5. $\vec w_2=(1,\ 3)-\frac55(2,\ 1)=(-1,\ 2)$, \ 정규직교기저 $\tfrac{1}{\sqrt5}(2,\ 1)$, $\tfrac{1}{\sqrt5}(-1,\ 2)$ \quad
+6. $\vec w_1=(1,\ 0,\ 1)$, \ $\vec w_2=(1,\ 1,\ 1)-\frac22(1,\ 0,\ 1)=(0,\ 1,\ 0)$, \
+$\vec w_3=(0,\ 1,\ 2)-\frac22(1,\ 0,\ 1)-\frac11(0,\ 1,\ 0)=(-1,\ 0,\ 1)$
+\end{tcolorbox}
+
+\needspace{0.3\textheight}
+\section{정리}
+\begin{sumbox}
+\begin{enumerate}[itemsep=2pt,leftmargin=1.4em]
+\item \textbf{정사영(그림자)}: $\proj_{\vec u}\vec v=\dfrac{\vec v\cdot\vec u}{\vec u\cdot\vec u}\,\vec u$
+\item \textbf{정규직교기저}: 서로 수직이고 크기가 1인 기저. 이 기저에서는 좌표를 내적만으로 구한다.
+\item \textbf{그람-슈미트}: 그림자를 빼서 수직으로, 크기로 나눠 1로.
+\end{enumerate}
+\end{sumbox}
+\textbf{핵심 질문의 답:} $\vec v$에 빛을 비추어 $\vec u$ 위에 생기는 그림자는 $\vec u$를 $k=\frac{\vec v\cdot\vec u}{\vec u\cdot\vec u}$배 한 벡터이고, 그 길이는
+\[|k|\,|\vec u|=\frac{|\vec v\cdot\vec u|}{|\vec u|}\]
+이다.
+예를 들어 $\vec u=(2,\ 1)$, $\vec v=(3,\ 4)$이면 그림자는 $(4,\ 2)$, 길이는 $\frac{10}{\sqrt5}=2\sqrt5$이다.
+
+\textbf{다음 강 예고:} 행렬을 이용해 연립일차방정식을 푸는 \textbf{가우스 소거법}을 배운다.
+
+\end{document}

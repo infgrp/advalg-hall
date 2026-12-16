@@ -1,0 +1,406 @@
+\documentclass[11pt]{article}
+\usepackage{advnotes}
+\newcommand{\aug}[2]{\left(\begin{array}{#1}#2\end{array}\right)}
+\newcommand{\op}[1]{\ \xrightarrow{\ #1\ }\ }
+% 단위정사각형의 상: \imgsq{a}{c}{b}{d} (첫째 열 (a,c), 둘째 열 (b,d))
+\newcommand{\imgsq}[4]{%
+  \fill[gold!30,draw=gold] (0,0)--(#1,#2)--({#1+#3},{#2+#4})--(#3,#4)--cycle;
+  \draw[-{Stealth[length=2.5mm]},very thick,leaf] (0,0)--(#1,#2);
+  \draw[-{Stealth[length=2.5mm]},very thick,rose] (0,0)--(#3,#4);}
+\newcommand{\gridax}[4]{% xmin xmax ymin ymax
+  \draw[step=1,gray!25] (#1,#3) grid (#2,#4);
+  \draw[-{Stealth},gray] (#1,0)--({#2+0.3},0); \draw[-{Stealth},gray] (0,#3)--(0,{#4+0.3});}
+\begin{document}
+
+\lecturehead{6}{역행렬과 행렬식}{[12고대02-02, 03]}
+{행렬이 평면을 바꾸면 넓이는 몇 배가 될까? 그리고 언제 되돌릴 수 있을까?}
+{\item $2\times2$ 행렬의 행렬식 $ad-bc$를 구하고, 두 열벡터가 만드는 평행사변형의 넓이(부호는 방향)와 연결할 수 있다.
+ \item 역행렬 공식과 $(A\,|\,I)\to(I\,|\,A^{-1})$ 가우스 소거법으로 $2\times2$ 행렬의 역행렬을 구할 수 있다.
+ \item 행렬식이 0이면 역행렬이 존재하지 않음을 설명할 수 있다.}
+
+\section{되돌리기: 왜 역행렬이 필요할까}
+
+\subsection{지난 강 되짚기: 가우스 소거법}
+기본행연산 세 가지(① 두 행 바꾸기, ② 한 행에 0이 아닌 수 곱하기, ③ 한 행에 다른 행의 실수배 더하기)를 해도 연립방정식의 해는 그대로였다.
+예를 들어 $\begin{cases}x+y=3\\ x+2y=5\end{cases}$는
+\[\aug{rr|r}{1&1&3\\1&2&5}\op{R_2-R_1}\aug{rr|r}{1&1&3\\0&1&2}\qquad\Rightarrow\qquad y=2,\ \ x=3-2=1\]
+오늘은 이 방법으로 \textbf{역행렬}까지 구한다.
+
+\subsection{수의 세계에서 행렬의 세계로}
+$3x=6$이면 양변에 $\tfrac13$을 곱해 $x=\tfrac13\times6=2$이다. 3을 곱한 것을 \textbf{되돌린} 것이다.
+$3\times\tfrac13=1$이므로 $\tfrac13$을 3의 \textbf{역수}라고 한다. 그런데 0에는 무엇을 곱해도 1이 되지 않으므로 \textbf{0에는 역수가 없다.}
+
+행렬에서도 똑같은 일을 한다.
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & 수 & 행렬\\
+\midrule
+방정식 풀기 & $3x=6\ \Rightarrow\ x=3^{-1}\cdot6$ & $AX=B\ \Rightarrow\ X=A^{-1}B$\\
+곱해도 그대로인 것 & 1 & 단위행렬 $I=\begin{pmatrix}1&0\\0&1\end{pmatrix}$\\
+되돌리는 것 & 역수 & 역행렬 $A^{-1}$\\
+되돌릴 수 없는 것 & 0 & 행렬식이 0인 행렬\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{tipbox}[생활 속 예: 비밀 메시지]
+비밀 숫자 $\begin{pmatrix}1\\2\end{pmatrix}$를 $A=\begin{pmatrix}2&1\\1&1\end{pmatrix}$로 잠그면
+$A\begin{pmatrix}1\\2\end{pmatrix}=\begin{pmatrix}2+2\\1+2\end{pmatrix}=\begin{pmatrix}4\\3\end{pmatrix}$. 이 숫자만 보낸다.
+받는 친구는 역행렬 $A^{-1}=\begin{pmatrix}1&-1\\-1&2\end{pmatrix}$를 곱해
+$A^{-1}\begin{pmatrix}4\\3\end{pmatrix}=\begin{pmatrix}4-3\\-4+6\end{pmatrix}=\begin{pmatrix}1\\2\end{pmatrix}$를 되찾는다.
+역행렬은 잠긴 것을 여는 \textbf{열쇠}이다.
+\end{tipbox}
+
+\section{행렬식}
+
+\begin{minipage}{0.6\textwidth}
+\begin{defbox}[행렬식]
+$A=\begin{pmatrix}a&b\\c&d\end{pmatrix}$일 때 \textbf{대각선 곱의 차}
+\[\det A=ad-bc\]
+를 $A$의 \textbf{행렬식}이라 하고, $\det A$ 또는 $|A|$로 쓴다.
+\end{defbox}
+\end{minipage}\hfill
+\begin{minipage}{0.36\textwidth}\centering
+\begin{tikzpicture}[scale=0.9]
+\node[leaf] (a) at (0,1) {$a$}; \node[rose] (b) at (1.2,1) {$b$};
+\node[rose] (c) at (0,0) {$c$}; \node[leaf] (d) at (1.2,0) {$d$};
+\draw[leaf,very thick] (a)--(d); \draw[rose,very thick] (b)--(c);
+\draw[thick] (-0.35,1.35) to[bend right=25] (-0.35,-0.35);
+\draw[thick] (1.55,1.35) to[bend left=25] (1.55,-0.35);
+\node[font=\small] at (0.6,-0.8) {\textcolor{leaf}{$ad$} $-$ \textcolor{rose}{$bc$}};
+\end{tikzpicture}
+\end{minipage}
+
+오른쪽 아래로 내려가는 대각선의 곱 $ad$에서, 왼쪽 아래로 내려가는 대각선의 곱 $bc$를 뺀다.
+\[\det\begin{pmatrix}3&1\\1&2\end{pmatrix}=3\times2-1\times1=5,\qquad
+\det\begin{pmatrix}1&2\\2&1\end{pmatrix}=1\times1-2\times2=-3\ \ (\text{음수도 된다})\]
+\[\det\begin{pmatrix}2&5\\1&3\end{pmatrix}=6-5=1,\qquad
+\det\begin{pmatrix}4&0\\0&3\end{pmatrix}=12-0=12,\qquad
+\det\begin{pmatrix}2&6\\1&3\end{pmatrix}=6-6=0\]
+대각선 밖이 모두 0이면 대각선 두 수의 곱이 바로 행렬식이다. 행렬식이 0인 행렬은 뒤에서 아주 중요해진다.
+
+\begin{warnbox}
+\begin{itemize}[itemsep=1pt,leftmargin=1.2em]
+\item \textbf{순서를 거꾸로:} $\det\begin{pmatrix}2&5\\1&3\end{pmatrix}$를 $bc-ad=5-6=-1$로 하면 부호가 반대가 된다. (바른 답 1)
+\item \textbf{같은 행끼리 곱하기:} $2\times5-1\times3=7$은 틀린다. 곱하는 것은 언제나 \textbf{대각선}이다.
+\item \textbf{음수의 괄호 빼먹기:} $\det\begin{pmatrix}3&-2\\4&1\end{pmatrix}=3-8=-5$ (×).
+ 바르게는 $3\times1-(-2)\times4=3+8=11$.
+\end{itemize}
+\end{warnbox}
+
+\subsection{행렬식 = 넓이의 배율}
+초록 화살표 $\mathbf e_1=\begin{pmatrix}1\\0\end{pmatrix}$과 빨간 화살표 $\mathbf e_2=\begin{pmatrix}0\\1\end{pmatrix}$이 만드는 넓이 1인 정사각형에 행렬을 곱하면,
+$\mathbf e_1$은 \textbf{첫째 열}로, $\mathbf e_2$는 \textbf{둘째 열}로 간다. 정사각형은 두 열벡터가 만드는 \textbf{평행사변형}이 된다.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.6]
+\begin{scope}
+\gridax{-1}{3}{-1}{3}
+\imgsq{1}{0}{0}{1}
+\node[font=\small] at (1,-1.8) {처음: 넓이 1};
+\end{scope}
+\begin{scope}[xshift=6cm]
+\gridax{-1}{4}{-1}{4}
+\imgsq{2}{1}{1}{2}
+\node[font=\small] at (1.5,-1.8) {$A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$};
+\node[font=\small] at (1.5,-3.1) {$\det A=3$, 넓이 3};
+\end{scope}
+\begin{scope}[xshift=13cm]
+\gridax{-1}{4}{-1}{4}
+\imgsq{1}{2}{2}{1}
+\node[font=\small] at (1.5,-1.8) {$B=\begin{pmatrix}1&2\\2&1\end{pmatrix}$};
+\node[font=\small] at (1.5,-3.1) {$\det B=-3$, 넓이 3};
+\end{scope}
+\begin{scope}[xshift=20cm]
+\gridax{-1}{4}{-1}{4}
+\draw[gold,line width=2pt] (0,0)--(3,3);
+\draw[-{Stealth[length=2.5mm]},very thick,leaf] (0,0)--(1,1);
+\draw[-{Stealth[length=2.5mm]},very thick,rose] (0,0.04)--(2,2.04);
+\node[font=\small] at (1.5,-1.8) {$C=\begin{pmatrix}1&2\\1&2\end{pmatrix}$};
+\node[font=\small] at (1.5,-3.1) {$\det C=0$, 납작};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+\begin{thmbox}[행렬식의 뜻]
+\begin{itemize}[itemsep=1pt,leftmargin=1.2em]
+\item $|\det A|$ $=$ 두 열벡터가 만드는 평행사변형의 넓이 $=$ 행렬이 넓이를 \textbf{몇 배}로 바꾸는지(넓이의 배율)
+\item $\det A$의 \textbf{부호}는 방향: 음수이면 초록에서 빨강으로 도는 방향이 \textbf{뒤집힌다.}
+\item $\det A=0$이면 두 열벡터가 한 직선 위에 있어서 평면이 \textbf{직선으로 납작해진다.}
+\end{itemize}
+\end{thmbox}
+$A$에서는 초록에서 \textbf{시계 반대 방향}으로 돌면 빨강이 나온다. $B$에서는 \textbf{시계 방향}으로 돌아야 빨강이 나온다. 넓이는 둘 다 3이지만 방향이 뒤집혀서 $\det B$는 음수이다.
+
+\begin{tipbox}[성분을 조금씩 바꾸어 보기]
+$A=\begin{pmatrix}2&1\\1&t\end{pmatrix}$의 열벡터는 $\begin{pmatrix}2\\1\end{pmatrix}$, $\begin{pmatrix}1\\t\end{pmatrix}$이고 $\det A=2t-1$이다.
+\begin{center}
+\begin{tabular}{@{}c|cccc@{}}
+$t$ & 2 & 1 & 0.5 & $-1$\\ \hline
+$\det A=2t-1$ & 3 & 1 & 0 & $-3$
+\end{tabular}
+\end{center}
+$t$를 줄이면 빨간 화살표가 내려오면서 평행사변형이 얇아진다. $t=0.5$에서 두 화살표가 한 직선 위에 놓여 넓이 0,
+더 줄이면 빨간 화살표가 반대편으로 넘어가 넓이는 다시 커지지만 행렬식은 음수(방향이 뒤집힘)가 된다.
+\end{tipbox}
+
+\begin{exbox}[1]
+두 벡터 $(3,\ 1)$, $(1,\ 2)$가 만드는 평행사변형의 넓이를 구하시오.
+\end{exbox}
+\begin{solbox}
+\begin{minipage}[t]{0.62\linewidth}\vspace{0pt}
+두 벡터를 첫째 열과 둘째 열로 놓아 행렬 $\begin{pmatrix}3&1\\1&2\end{pmatrix}$을 만든다.
+\[\det\begin{pmatrix}3&1\\1&2\end{pmatrix}=3\times2-1\times1=5\]
+넓이는 행렬식의 절댓값이므로 $|5|=5$.\quad 답: 5\\[3pt]
+순서를 바꾸어 놓으면 $\det\begin{pmatrix}1&3\\2&1\end{pmatrix}=1-6=-5$이다.
+방향만 반대일 뿐 넓이는 똑같이 5이다. 그래서 넓이를 구할 때는 꼭 \textbf{절댓값}을 씌운다.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.33\linewidth}\vspace{0pt}\centering
+\begin{tikzpicture}[scale=0.55]
+\gridax{-1}{4}{-1}{3}
+\imgsq{3}{1}{1}{2}
+\node[font=\small] at (3.3,0.6) {$(3,1)$};
+\node[font=\small] at (0.6,2.5) {$(1,2)$};
+\end{tikzpicture}
+\end{minipage}
+\end{solbox}
+
+\section{역행렬}
+
+\begin{defbox}[역행렬]
+$AX=XA=I$인 행렬 $X$를 $A$의 \textbf{역행렬}이라 하고 $A^{-1}$로 쓴다.
+여기서 $I=\begin{pmatrix}1&0\\0&1\end{pmatrix}$는 \textbf{단위행렬}로, 수의 1처럼 곱해도 그대로인 행렬이다.
+\end{defbox}
+
+\begin{thmbox}[$2\times2$ 역행렬 공식]
+$A=\begin{pmatrix}a&b\\c&d\end{pmatrix}$이고 $ad-bc\neq0$이면
+\[A^{-1}=\frac{1}{ad-bc}\begin{pmatrix}\textcolor{leaf}{d}&\textcolor{rose}{-b}\\\textcolor{rose}{-c}&\textcolor{leaf}{a}\end{pmatrix}\]
+\textcolor{leaf}{$a$와 $d$는 자리를 바꾸고}, \textcolor{rose}{$b$와 $c$는 부호를 바꾼} 다음, 행렬식으로 나눈다.
+\end{thmbox}
+
+예를 들어 $A=\begin{pmatrix}3&1\\5&2\end{pmatrix}$이면 $\det A=6-5=1$이므로
+$A^{-1}=\frac11\begin{pmatrix}2&-1\\-5&3\end{pmatrix}=\begin{pmatrix}2&-1\\-5&3\end{pmatrix}$.
+곱해 보면 $AA^{-1}=\begin{pmatrix}6-5&-3+3\\10-10&-5+6\end{pmatrix}=\begin{pmatrix}1&0\\0&1\end{pmatrix}$, 정말 단위행렬이 나온다.
+
+\subsection{역행렬은 되돌리는 행렬}
+\begin{minipage}{0.5\textwidth}
+$A=\begin{pmatrix}2&1\\1&1\end{pmatrix}$을 곱하면 정사각형이 기울어진 평행사변형이 된다. $\det A=1$이라 넓이는 그대로 1이다.
+여기에 $A^{-1}=\begin{pmatrix}1&-1\\-1&2\end{pmatrix}$를 곱하면 \textbf{원래의 정사각형으로 정확히 돌아온다.}
+$A$를 한 다음 $A^{-1}$을 하면 아무것도 안 한 것과 같다. 이것이 $A^{-1}A=I$의 뜻이다.
+
+또 $B=\begin{pmatrix}2&0\\0&3\end{pmatrix}$은 가로 2배, 세로 3배로 넓이를 6배로 만든다.
+되돌리려면 $B^{-1}=\begin{pmatrix}\frac12&0\\0&\frac13\end{pmatrix}$로 넓이를 $\tfrac16$배로 줄여야 한다. \textbf{늘린 만큼 줄여야 되돌아온다.}
+\end{minipage}\hfill
+\begin{minipage}{0.46\textwidth}\centering
+\begin{tikzpicture}[scale=0.55]
+\begin{scope}
+\gridax{-1}{2}{-1}{2}
+\imgsq{1}{0}{0}{1}
+\end{scope}
+\begin{scope}[xshift=5.6cm]
+\gridax{-1}{3}{-1}{2}
+\imgsq{2}{1}{1}{1}
+\end{scope}
+\draw[-{Stealth},thick,sky] (1.8,2.4) to[bend left=30] node[above,font=\small]{$A$} (5.4,2.4);
+\draw[-{Stealth},thick,rose] (5.4,-1.4) to[bend left=30] node[below,font=\small]{$A^{-1}$} (1.8,-1.4);
+\end{tikzpicture}
+\end{minipage}
+
+\begin{exbox}[2]
+$A=\begin{pmatrix}2&1\\4&3\end{pmatrix}$의 역행렬을 구하시오.
+\end{exbox}
+\begin{solbox}
+먼저 $\det A=2\times3-1\times4=2\neq0$이므로 역행렬이 있다.
+2와 3은 자리를 바꾸고, 1과 4는 부호를 바꾸어 $\tfrac12$을 곱하면
+\[A^{-1}=\frac12\begin{pmatrix}3&-1\\-4&2\end{pmatrix}=\begin{pmatrix}\frac32&-\frac12\\-2&1\end{pmatrix}\]
+확인: $\begin{pmatrix}2&1\\4&3\end{pmatrix}\begin{pmatrix}\frac32&-\frac12\\-2&1\end{pmatrix}=\begin{pmatrix}3-2&-1+1\\6-6&-2+3\end{pmatrix}=I$. 맞다.
+\end{solbox}
+
+\begin{warnbox}
+$A=\begin{pmatrix}3&1\\4&2\end{pmatrix}$, $\det A=6-4=2$일 때 바른 답은
+$A^{-1}=\frac12\begin{pmatrix}2&-1\\-4&3\end{pmatrix}=\begin{pmatrix}1&-\frac12\\-2&\frac32\end{pmatrix}$이다.
+\begin{itemize}[itemsep=1pt,leftmargin=1.2em]
+\item \textbf{자리를 바꿀 곳을 헷갈림:} $\begin{pmatrix}3&-4\\-1&2\end{pmatrix}$ (×). 자리를 바꾸는 것은 대각선의 $a,\ d$이다.
+\item \textbf{부호를 바꿀 곳을 헷갈림:} $\begin{pmatrix}-2&1\\4&-3\end{pmatrix}$ (×). 부호를 바꾸는 것은 $b,\ c$이다.
+\item \textbf{$\frac1{ad-bc}$를 빼먹음:} $\begin{pmatrix}2&-1\\-4&3\end{pmatrix}$ (×). 곱해 보면 $\begin{pmatrix}2&0\\0&2\end{pmatrix}\neq I$.
+\end{itemize}
+틀렸는지 알아보는 가장 확실한 방법: \textbf{원래 행렬과 곱해서 $I$가 나오는지} 본다.
+\end{warnbox}
+
+\begin{exbox}[3]
+$A=\begin{pmatrix}-1&2\\-3&5\end{pmatrix}$의 역행렬을 구하시오.
+\end{exbox}
+\begin{solbox}
+음수는 괄호로 감싸서 계산한다.
+\[\det A=(-1)\times5-2\times(-3)=-5-(-6)=-5+6=1\]
+$-1$과 5는 자리를 바꾸고, 2와 $-3$은 부호를 바꾼다. $-3$의 부호를 바꾸면 3이다.
+\[A^{-1}=\frac11\begin{pmatrix}5&-2\\-(-3)&-1\end{pmatrix}=\begin{pmatrix}5&-2\\3&-1\end{pmatrix}\]
+확인: $\begin{pmatrix}-1&2\\-3&5\end{pmatrix}\begin{pmatrix}5&-2\\3&-1\end{pmatrix}=\begin{pmatrix}-5+6&2-2\\-15+15&6-5\end{pmatrix}=I$.
+\end{solbox}
+
+\begin{exbox}[4]
+역행렬을 이용하여 연립방정식 $\begin{cases}2x+y=5\\ 5x+3y=13\end{cases}$을 푸시오.
+\end{exbox}
+\begin{solbox}
+연립방정식을 행렬로 쓰면 $\begin{pmatrix}2&1\\5&3\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}5\\13\end{pmatrix}$, 즉 $AX=B$ 꼴이다.
+$\det A=6-5=1$이고 $A^{-1}=\begin{pmatrix}3&-1\\-5&2\end{pmatrix}$이다.
+양변의 왼쪽에 $A^{-1}$을 곱하면 $X=A^{-1}B$이므로
+\[\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}3&-1\\-5&2\end{pmatrix}\begin{pmatrix}5\\13\end{pmatrix}
+=\begin{pmatrix}3\times5-1\times13\\-5\times5+2\times13\end{pmatrix}=\begin{pmatrix}15-13\\-25+26\end{pmatrix}=\begin{pmatrix}2\\1\end{pmatrix}\]
+답: $x=2,\ y=1$. \quad 검산: $2\times2+1=5$, \ $5\times2+3\times1=13$.
+수에서 역수를 곱해 풀듯, 행렬에서는 역행렬을 곱해 푼다.
+\end{solbox}
+
+\section{가우스 소거법으로 역행렬 구하기}
+
+\begin{thmbox}[$(A\,|\,I)\to(I\,|\,A^{-1})$]
+$A$ 옆에 단위행렬 $I$를 붙인 $(A\,|\,I)$에 기본행연산을 하여 \textbf{왼쪽을 $I$로 만들면, 오른쪽에 $A^{-1}$이 나타난다.}
+\end{thmbox}
+
+예를 들어 $A=\begin{pmatrix}1&2\\3&7\end{pmatrix}$이면
+\[\aug{rr|rr}{1&2&1&0\\3&7&0&1}\op{R_2-3R_1}\aug{rr|rr}{1&2&1&0\\0&1&-3&1}\op{R_1-2R_2}\aug{rr|rr}{1&0&7&-2\\0&1&-3&1}\]
+이므로 $A^{-1}=\begin{pmatrix}7&-2\\-3&1\end{pmatrix}$이다. 공식으로 구해도 $\det A=7-6=1$이므로 같은 답이 나온다.
+
+\begin{exbox}[5]
+$(A\,|\,I)$를 이용하여 $A=\begin{pmatrix}1&3\\2&5\end{pmatrix}$의 역행렬을 구하시오.
+\end{exbox}
+\begin{solbox}
+\[\aug{rr|rr}{1&3&1&0\\2&5&0&1}\op{R_2-2R_1}\aug{rr|rr}{1&3&1&0\\0&-1&-2&1}\]
+\[\op{-R_2}\aug{rr|rr}{1&3&1&0\\0&1&2&-1}\op{R_1-3R_2}\aug{rr|rr}{1&0&-5&3\\0&1&2&-1}\]
+먼저 왼쪽 아래를 0으로 만들고, 2행에 $-1$을 곱해 대각선 성분을 1로 만든 뒤, 1행에서 2행의 3배를 뺐다.
+($R_1-3R_2$: $1-3\times2=-5$, \ $0-3\times(-1)=3$)
+\[A^{-1}=\begin{pmatrix}-5&3\\2&-1\end{pmatrix}\]
+공식으로 확인: $\det A=5-6=-1$, \ $\frac1{-1}\begin{pmatrix}5&-3\\-2&1\end{pmatrix}=\begin{pmatrix}-5&3\\2&-1\end{pmatrix}$. 같다.
+\end{solbox}
+
+\begin{exbox}[6]
+$(A\,|\,I)$를 이용하여 $A=\begin{pmatrix}0&2\\1&3\end{pmatrix}$의 역행렬을 구하시오.
+\end{exbox}
+\begin{solbox}
+왼쪽 위가 0이라서 이대로는 1행으로 아래를 지울 수 없다. 먼저 \textbf{두 행의 자리를 바꾼다.}
+\[\aug{rr|rr}{0&2&1&0\\1&3&0&1}\op{R_1\leftrightarrow R_2}\aug{rr|rr}{1&3&0&1\\0&2&1&0}\]
+\[\op{\frac12R_2}\aug{rr|rr}{1&3&0&1\\0&1&\frac12&0}\op{R_1-3R_2}\aug{rr|rr}{1&0&-\frac32&1\\0&1&\frac12&0}\]
+\[A^{-1}=\begin{pmatrix}-\frac32&1\\\frac12&0\end{pmatrix}\]
+확인: $\begin{pmatrix}0&2\\1&3\end{pmatrix}\begin{pmatrix}-\frac32&1\\\frac12&0\end{pmatrix}=\begin{pmatrix}0+1&0+0\\-\frac32+\frac32&1+0\end{pmatrix}=I$.
+기본행연산 세 가지를 모두 써 본 예이다.
+\end{solbox}
+
+\clearpage
+\section{행렬식이 0이면 역행렬이 없다}
+
+$A=\begin{pmatrix}1&2\\2&4\end{pmatrix}$은 $\det A=4-4=0$이다. 공식에 넣으면 $\frac10$이 되어 계산할 수 없다.
+가우스 소거법으로 해 봐도
+\[\aug{rr|rr}{1&2&1&0\\2&4&0&1}\op{R_2-2R_1}\aug{rr|rr}{1&2&1&0\\0&0&-2&1}\]
+왼쪽에 0으로만 된 행이 생겨 $I$를 만들 수 없다. 그래서 역행렬이 없다.
+
+\begin{thmbox}[역행렬이 있을 조건]
+\[\det A\neq0\quad\Longleftrightarrow\quad A^{-1}\text{이 존재한다}\]
+\end{thmbox}
+
+\begin{minipage}{0.56\textwidth}
+\textbf{왜 되돌릴 수 없을까?} $B=\begin{pmatrix}1&2\\2&4\end{pmatrix}$에
+\[B\begin{pmatrix}2\\0\end{pmatrix}=\begin{pmatrix}2\\4\end{pmatrix},\qquad B\begin{pmatrix}0\\1\end{pmatrix}=\begin{pmatrix}2\\4\end{pmatrix}\]
+서로 다른 두 벡터가 \textbf{같은 곳으로} 가 버렸다. 사실 모든 벡터가 점선 직선 $y=2x$ 위로 모인다(평면이 직선으로 납작해진다).
+그러니 결과 $(2,\ 4)$만 보고는 처음이 초록이었는지 빨강이었는지 알 수 없다.
+되돌리는 행렬, 즉 역행렬이 있을 수 없는 까닭이다.
+\end{minipage}\hfill
+\begin{minipage}{0.4\textwidth}\centering
+\begin{tikzpicture}[scale=0.55]
+\gridax{-1}{3}{-1}{5}
+\draw[dashed,gray,thick] (-0.5,-1)--(2.5,5) node[right,font=\small]{$y=2x$};
+\draw[-{Stealth[length=2.5mm]},very thick,leaf] (0,0)--(2,0) node[below,font=\small]{$(2,0)$};
+\draw[-{Stealth[length=2.5mm]},very thick,rose] (0,0)--(0,1) node[left,font=\small]{$(0,1)$};
+\draw[-{Stealth[length=2.5mm]},very thick,gold] (0,0)--(2,4);
+\fill[gold] (2,4) circle (3pt) node[left=2pt,font=\small]{$(2,4)$};
+\draw[-{Stealth},leaf,thin,dashed] (2,0.2) to[bend right=20] (2.1,3.7);
+\draw[-{Stealth},rose,thin,dashed] (0.2,1.1) to[bend left=20] (1.7,3.8);
+\end{tikzpicture}
+\end{minipage}
+
+\begin{exbox}[7]
+$A=\begin{pmatrix}k&4\\1&k\end{pmatrix}$의 역행렬이 존재하지 않도록 하는 $k$의 값을 모두 구하시오.
+\end{exbox}
+\begin{solbox}
+역행렬이 없으려면 행렬식이 0이어야 한다.
+\[\det A=k\times k-4\times1=k^2-4=0\ \Rightarrow\ (k-2)(k+2)=0\ \Rightarrow\ k=2\ \text{또는}\ k=-2\]
+답이 \textbf{두 개}라는 것을 놓치지 말자.
+$k=2$이면 $\begin{pmatrix}2&4\\1&2\end{pmatrix}$로 둘째 열이 첫째 열의 2배이다. 두 열벡터가 한 직선 위에 있으니 넓이가 0이다.
+\end{solbox}
+
+\clearpage
+\section{영상 속 확인 문제 풀이}
+
+\begin{chkbox}{1}
+다음을 구하시오.\quad
+(1) $\det\begin{pmatrix}3&2\\1&4\end{pmatrix}$ \quad
+(2) $\det\begin{pmatrix}2&-1\\3&1\end{pmatrix}$ \quad
+(3) 두 벡터 $(1,\ 3)$, $(2,\ 1)$이 만드는 평행사변형의 넓이
+\end{chkbox}
+\begin{solbox}
+(1) $3\times4-2\times1=12-2=10$\\
+(2) $2\times1-(-1)\times3=2+3=5$. \ ($2-3=-1$이라고 했다면 괄호를 빼먹은 것이다.)\\
+(3) $\det\begin{pmatrix}1&2\\3&1\end{pmatrix}=1-6=-5$이므로 넓이는 $|-5|=5$.
+\end{solbox}
+
+\begin{chkbox}{2}
+다음을 구하시오.\quad
+(1) $\det\begin{pmatrix}4&2\\3&5\end{pmatrix}$ \quad
+(2) $\begin{pmatrix}5&2\\2&1\end{pmatrix}$의 역행렬\\
+(3) $\begin{pmatrix}k&2\\3&6\end{pmatrix}$의 역행렬이 존재하지 않도록 하는 $k$의 값
+\end{chkbox}
+\begin{solbox}
+(1) $4\times5-2\times3=20-6=14$\\
+(2) $\det=5-4=1$. 5와 1은 자리를 바꾸고 2는 부호를 바꾸면 $\begin{pmatrix}1&-2\\-2&5\end{pmatrix}$.\\
+(3) $\det=6k-6=0$이므로 $k=1$.
+\end{solbox}
+
+\begin{chkbox}{3}
+$A=\begin{pmatrix}1&1\\2&3\end{pmatrix}$일 때, 다음을 구하시오.\\
+(1) $(A\,|\,I)$를 가우스 소거하여 $A^{-1}$ \quad
+(2) $A^{-1}$을 이용하여 $x+y=3,\ 2x+3y=8$의 해\\
+(3) 두 벡터 $(2,\ 1)$, $(4,\ 2)$가 만드는 넓이와 $\begin{pmatrix}2&4\\1&2\end{pmatrix}^{-1}$의 존재
+\end{chkbox}
+\begin{solbox}
+(1) \[\aug{rr|rr}{1&1&1&0\\2&3&0&1}\op{R_2-2R_1}\aug{rr|rr}{1&1&1&0\\0&1&-2&1}\op{R_1-R_2}\aug{rr|rr}{1&0&3&-1\\0&1&-2&1}\]
+\[A^{-1}=\begin{pmatrix}3&-1\\-2&1\end{pmatrix}\]
+(2) 계수의 행렬이 바로 $A$이므로
+$\begin{pmatrix}x\\y\end{pmatrix}=A^{-1}\begin{pmatrix}3\\8\end{pmatrix}=\begin{pmatrix}9-8\\-6+8\end{pmatrix}=\begin{pmatrix}1\\2\end{pmatrix}$. \ 답: $x=1,\ y=2$\\
+(3) $\det\begin{pmatrix}2&4\\1&2\end{pmatrix}=4-4=0$. 넓이는 0이고 역행렬은 존재하지 않는다.
+$(4,\ 2)$는 $(2,\ 1)$의 2배라서 두 벡터가 한 직선 위에 있기 때문이다.
+\end{solbox}
+
+\section{스스로 풀어 보기}
+\begin{enumerate}[itemsep=6pt]
+\item 행렬식을 구하시오.\quad (1) $\det\begin{pmatrix}5&2\\3&1\end{pmatrix}$ \qquad (2) $\det\begin{pmatrix}-2&3\\1&-4\end{pmatrix}$
+\item 두 벡터 $(4,\ 1)$, $(2,\ 3)$이 만드는 평행사변형의 넓이를 구하시오.
+\item $A=\begin{pmatrix}3&2\\4&3\end{pmatrix}$의 역행렬을 공식으로 구하시오.
+\item 3번의 역행렬을 이용하여 연립방정식 $\begin{cases}3x+2y=7\\ 4x+3y=10\end{cases}$을 푸시오.
+\item $(A\,|\,I)$를 이용하여 $A=\begin{pmatrix}1&2\\1&3\end{pmatrix}$의 역행렬을 구하시오.
+\item $\begin{pmatrix}k&6\\2&3\end{pmatrix}$의 역행렬이 존재하지 않도록 하는 $k$의 값을 구하시오.
+\end{enumerate}
+
+\begin{tcolorbox}[colback=white,colframe=gray!50,title={\sffamily 답},coltitle=black,colbacktitle=gray!15,arc=2mm,fontupper=\small]
+1. (1) $5-6=-1$ \ (2) $(-2)(-4)-3\times1=8-3=5$ \quad
+2. $\det\begin{pmatrix}4&2\\1&3\end{pmatrix}=12-2=10$이므로 넓이 10 \\
+3. $\det=9-8=1$, \ $\begin{pmatrix}3&-2\\-4&3\end{pmatrix}$ \\
+4. $\begin{pmatrix}3&-2\\-4&3\end{pmatrix}\begin{pmatrix}7\\10\end{pmatrix}=\begin{pmatrix}21-20\\-28+30\end{pmatrix}$이므로 $x=1,\ y=2$ \quad
+5. $R_2-R_1$, $R_1-2R_2$ 하면 $\begin{pmatrix}3&-2\\-1&1\end{pmatrix}$ \\
+6. $3k-12=0$이므로 $k=4$
+\end{tcolorbox}
+
+\clearpage
+\section{정리}
+\begin{sumbox}
+\begin{enumerate}[itemsep=2pt,leftmargin=1.4em]
+\item $\det A=ad-bc$는 넓이의 배율이고, 부호는 방향이다(음수면 뒤집힘).
+\item $A^{-1}=\dfrac{1}{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}$, 또는 $(A\,|\,I)$를 가우스 소거하여 $(I\,|\,A^{-1})$. 구한 뒤에는 곱해서 $I$가 나오는지 확인한다.
+\item $\det A=0$이면 평면이 직선으로 납작해져 역행렬이 없다.
+\end{enumerate}
+\end{sumbox}
+\textbf{핵심 질문의 답:} 행렬 $\begin{pmatrix}a&b\\c&d\end{pmatrix}$이 평면을 바꾸면 넓이는 $|ad-bc|$배가 된다.
+그리고 행렬식이 0이 아닐 때, 그리고 그때만 역행렬로 \textbf{되돌릴 수 있다.}
+
+\textbf{다음 강 예고:} 오늘 그림으로 본 것처럼 행렬이 평면을 어떻게 바꾸는지, \textbf{선형변환}을 본격적으로 배운다.
+
+\end{document}

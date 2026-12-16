@@ -1,0 +1,418 @@
+\documentclass[11pt]{article}
+\usepackage{advnotes}
+\begin{document}
+
+\lecturehead{12}{대각화의 활용}{[12고대03-05, 06]}
+{행렬 $A$의 100 제곱을, 곱셈을 100 번 하지 않고 구할 수 있을까?}
+{\item $A=PDP^{-1}$을 이용하여 $A^n=PD^nP^{-1}$로 행렬의 거듭제곱을 구할 수 있다.
+ \item 대각화를 이차곡선의 표준형, 피보나치 수열의 일반항, 2상태 마르코프 체인의 장기 상태에 활용할 수 있다.}
+
+\section{지난 강 되짚기}
+대각화가 그 열쇠이다. 이번 강에서는 대각화를 네 군데에 써 본다.
+\begin{itemize}[itemsep=0pt]
+\item 행렬의 거듭제곱 $A^n$
+\item 비스듬히 기운 타원·쌍곡선을 똑바로 놓기 (이차곡선의 표준형)
+\item 피보나치 수열의 일반항
+\item 날씨처럼 바뀌는 상태의 먼 미래 (마르코프 체인)
+\end{itemize}
+
+지난 강의 $A=\begin{pmatrix}1&2\\0&3\end{pmatrix}$는 고윳값 1, 3, 고유벡터 $v_1=\binom10$, $v_2=\binom11$이므로
+\[P=\begin{pmatrix}1&1\\0&1\end{pmatrix},\qquad D=\begin{pmatrix}1&0\\0&3\end{pmatrix},\qquad P^{-1}=\begin{pmatrix}1&-1\\0&1\end{pmatrix}\]
+
+\begin{thmbox}[두 식은 같은 말]
+\[P^{-1}AP=D\quad\Longleftrightarrow\quad A=PDP^{-1}\]
+(왼쪽 식의 양변 왼쪽에 $P$, 오른쪽에 $P^{-1}$을 곱하면 오른쪽 식이 된다.)
+\end{thmbox}
+확인해 보자. $PD$를 먼저 곱하면 각 열에 고윳값이 곱해져 $\begin{pmatrix}1&3\\0&3\end{pmatrix}$. 여기에 $P^{-1}$을 곱하면
+\[PDP^{-1}=\begin{pmatrix}1&3\\0&3\end{pmatrix}\begin{pmatrix}1&-1\\0&1\end{pmatrix}=\begin{pmatrix}1&-1+3\\0&3\end{pmatrix}=\begin{pmatrix}1&2\\0&3\end{pmatrix}=A\]
+
+\section{행렬의 거듭제곱}
+
+\subsection{대각행렬의 거듭제곱은 쉽다}
+대각행렬은 대각선의 수만 각각 거듭제곱하면 된다.
+\[D=\begin{pmatrix}2&0\\0&3\end{pmatrix},\quad D^2=\begin{pmatrix}2^2&0\\0&3^2\end{pmatrix},\quad D^3=\begin{pmatrix}2^3&0\\0&3^3\end{pmatrix},\quad\cdots,\quad D^n=\begin{pmatrix}2^n&0\\0&3^n\end{pmatrix}\]
+
+$A=PDP^{-1}$이면 $A^2$의 가운데에 $P^{-1}P=I$가 생겨 \textbf{사라진다}.
+\[A^2=PD\,\underbrace{P^{-1}P}_{I}\,DP^{-1}=PD^2P^{-1}\]
+$A$를 $n$번 곱해도 가운데의 $P^{-1}P$가 모두 사라진다.
+
+\begin{thmbox}[대각화로 거듭제곱 구하기]
+\[A=PDP^{-1}\quad\Longrightarrow\quad A^n=PD^nP^{-1}\]
+$D^n$은 대각선의 수만 거듭제곱한다. 곱하는 순서는 $P,\ D^n,\ P^{-1}$ (순서를 바꾸면 안 된다).
+\end{thmbox}
+
+\subsection{고유벡터 좌표로 보는 거듭제곱}
+지난 강의 벡터 $x=\binom32=1\cdot v_1+2\cdot v_2$에 $A$를 곱할 때마다 $v_1$ 부분은 1배, $v_2$ 부분은 3배가 된다.
+\[Ax=1\cdot v_1+(2\cdot3)\,v_2,\qquad A^2x=1\cdot v_1+(2\cdot3^2)\,v_2\]
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{c|ccccc}
+\toprule
+$n$ & 0 & 1 & 2 & 3 & $n$\\ \midrule
+$v_1$ 좌표 & 1 & 1 & 1 & 1 & $1^n$\\
+$v_2$ 좌표 & 2 & 6 & 18 & 54 & $2\cdot3^n$\\
+\bottomrule
+\end{tabular}
+\end{center}
+각 좌표에 고윳값을 거듭 곱하는 것이다. 그래서
+\[A^nx=v_1+2\cdot3^n\,v_2=\begin{pmatrix}1+2\cdot3^n\\2\cdot3^n\end{pmatrix}\]
+확인: $n=2$이면 $\binom{19}{18}$. 지난 강의 $Ax=\binom76$에 $A$를 한 번 더 곱해도 $\binom{7+12}{18}=\binom{19}{18}$이다.
+
+\begin{tipbox}
+$D^n$이 나오는 이유: 고유벡터 좌표마다 고윳값의 $n$제곱 배가 되기 때문이다.
+고유벡터 좌표로 바꾸고($P^{-1}$) $\to$ 각 방향으로 $\lambda^n$배 늘이고($D^n$) $\to$ 되돌린다($P$).
+\end{tipbox}
+
+\subsection{거듭제곱 예제}
+\begin{exbox}[1]
+$A=\begin{pmatrix}1&2\\0&3\end{pmatrix}$는 $P=\begin{pmatrix}1&1\\0&1\end{pmatrix}$, $D=\begin{pmatrix}1&0\\0&3\end{pmatrix}$로 대각화된다. $A^n$을 구하시오.
+\end{exbox}
+\begin{solbox}
+$P^{-1}=\begin{pmatrix}1&-1\\0&1\end{pmatrix}$, \ $D^n=\begin{pmatrix}1&0\\0&3^n\end{pmatrix}$ ($1^n=1$). 순서대로 곱하면
+\[A^n=PD^nP^{-1}=\begin{pmatrix}1&1\\0&1\end{pmatrix}\begin{pmatrix}1&0\\0&3^n\end{pmatrix}\begin{pmatrix}1&-1\\0&1\end{pmatrix}
+=\begin{pmatrix}1&3^n\\0&3^n\end{pmatrix}\begin{pmatrix}1&-1\\0&1\end{pmatrix}=\begin{pmatrix}1&3^n-1\\0&3^n\end{pmatrix}\]
+확인: $n=1$이면 $\begin{pmatrix}1&2\\0&3\end{pmatrix}=A$, \ $n=2$이면 $\begin{pmatrix}1&8\\0&9\end{pmatrix}=A^2$.
+일반항을 구하면 꼭 작은 $n$으로 확인한다. 이제 곱셈 없이 바로
+\[A^{100}=\begin{pmatrix}1&3^{100}-1\\0&3^{100}\end{pmatrix}\]
+\end{solbox}
+
+\begin{exbox}[2]
+$A=\begin{pmatrix}4&1\\2&3\end{pmatrix}$는 $P=\begin{pmatrix}1&1\\-2&1\end{pmatrix}$, $D=\begin{pmatrix}2&0\\0&5\end{pmatrix}$로 대각화된다. $A^n$을 구하시오.
+\end{exbox}
+\begin{solbox}
+$\det P=1-(-2)=3$이므로 $P^{-1}=\dfrac13\begin{pmatrix}1&-1\\2&1\end{pmatrix}$ (분수가 나온다).\\
+$PD^n$은 첫째 열에 $2^n$, 둘째 열에 $5^n$을 곱한 것이다.
+\[PD^n=\begin{pmatrix}1&1\\-2&1\end{pmatrix}\begin{pmatrix}2^n&0\\0&5^n\end{pmatrix}=\begin{pmatrix}2^n&5^n\\-2\cdot2^n&5^n\end{pmatrix}\]
+$\frac13$은 앞으로 빼 두고 곱하면
+\[A^n=\frac13\begin{pmatrix}2^n&5^n\\-2\cdot2^n&5^n\end{pmatrix}\begin{pmatrix}1&-1\\2&1\end{pmatrix}
+=\frac13\begin{pmatrix}2^n+2\cdot5^n&-2^n+5^n\\-2\cdot2^n+2\cdot5^n&2\cdot2^n+5^n\end{pmatrix}\]
+확인: $n=1$이면 $\frac13\begin{pmatrix}2+10&-2+5\\-4+10&4+5\end{pmatrix}=\frac13\begin{pmatrix}12&3\\6&9\end{pmatrix}=\begin{pmatrix}4&1\\2&3\end{pmatrix}=A$.
+\end{solbox}
+
+\begin{exbox}[3]
+$A=\begin{pmatrix}1&2\\0&3\end{pmatrix}$일 때 $A^3$을 두 가지 방법으로 구하시오.
+\end{exbox}
+\begin{solbox}
+\textbf{방법 1 (대각화)} \ 예제 1의 $A^n=\begin{pmatrix}1&3^n-1\\0&3^n\end{pmatrix}$에 $n=3$을 넣으면 $A^3=\begin{pmatrix}1&26\\0&27\end{pmatrix}$.
+
+\textbf{방법 2 (케일리-해밀턴)} \ 대각선의 합 4, 행렬식 3이므로 $A^2-4A+3I=O$, 즉 $A^2=4A-3I$.
+\[A^3=4A^2-3A=4(4A-3I)-3A=13A-12I=\begin{pmatrix}13-12&26\\0&39-12\end{pmatrix}=\begin{pmatrix}1&26\\0&27\end{pmatrix}\]
+두 방법의 답이 같다. 낮은 거듭제곱은 어느 방법이든 좋지만, \textbf{일반항 $A^n$이나 아주 큰 거듭제곱}이 필요하면 대각화가 편리하다.
+\end{solbox}
+
+\begin{warnbox}
+\begin{itemize}[itemsep=1pt,leftmargin=1.2em]
+\item 곱하는 순서는 $P,\ D^n,\ P^{-1}$이다. $P^{-1}D^nP$로 쓰면 틀린다.
+\item $A^n$의 각 성분을 $n$제곱하는 것이 아니다. $\begin{pmatrix}1&2\\0&3\end{pmatrix}^2\neq\begin{pmatrix}1&4\\0&9\end{pmatrix}$ (실제로는 $\begin{pmatrix}1&8\\0&9\end{pmatrix}$). 성분만 거듭제곱해도 되는 것은 \textbf{대각행렬}뿐이다.
+\end{itemize}
+\end{warnbox}
+
+\section{이차곡선을 똑바로 놓기}
+
+\subsection{이차식을 대칭행렬로 쓰기}
+대칭행렬 $\begin{pmatrix}a&b\\b&c\end{pmatrix}$에 $\binom xy$를 곱하고, 왼쪽에서 가로벡터 $(x\ \ y)$를 곱하면
+\[\big(x\ \ y\big)\begin{pmatrix}a&b\\b&c\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\big(x\ \ y\big)\begin{pmatrix}ax+by\\bx+cy\end{pmatrix}=x(ax+by)+y(bx+cy)=ax^2+2bxy+cy^2\]
+$bxy$가 두 번 나와서 $xy$의 계수는 $2b$, 즉 $b$의 2배이다.
+
+\begin{thmbox}[이차식 $\to$ 대칭행렬]
+$ax^2+2bxy+cy^2$ \ $\Rightarrow$ \ $\begin{pmatrix}a&b\\b&c\end{pmatrix}$\\
+$x^2$ 계수는 왼쪽 위, $y^2$ 계수는 오른쪽 아래, \textbf{$xy$ 계수의 반}은 나머지 두 칸에 넣는다.
+\end{thmbox}
+예: $3x^2+4xy+y^2\Rightarrow\begin{pmatrix}3&2\\2&1\end{pmatrix}$, \qquad $x^2-6xy+5y^2\Rightarrow\begin{pmatrix}1&-3\\-3&5\end{pmatrix}$
+
+\begin{warnbox}
+$3x^2+4xy+y^2$를 $\begin{pmatrix}3&4\\4&1\end{pmatrix}$로 쓰면 틀린다. 이 행렬이 나타내는 식은 $3x^2+8xy+y^2$이다. \textbf{반으로 나누기}를 잊지 말자.
+\end{warnbox}
+
+\subsection{기울어진 타원을 돌려 놓기}
+\begin{minipage}{0.56\textwidth}
+$2x^2+2xy+2y^2=1$의 그래프를 그리면 \textbf{비스듬히 기울어진 타원}이다. $xy$ 항 때문에 기울어졌다.
+\[2x^2+2xy+2y^2=\big(x\ \ y\big)\begin{pmatrix}2&1\\1&2\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}\]
+이 대칭행렬은 지난 강에서 직교대각화했다:
+$P^TAP=\begin{pmatrix}3&0\\0&1\end{pmatrix}$, \ $P=\frac1{\sqrt2}\begin{pmatrix}1&-1\\1&1\end{pmatrix}$.
+고유벡터 방향으로 $45^\circ$ 돌린 새 좌표축 $X,\ Y$를 잡고 $\binom xy=P\binom XY$로 바꾸면
+\[3X^2+Y^2=1\]
+$xy$ 항이 사라진 \textbf{표준형}이다. 그림을 $45^\circ$ 돌리면 똑바로 놓인 타원이 된다.
+\end{minipage}\hfill
+\begin{minipage}{0.4\textwidth}\centering
+\begin{tikzpicture}[scale=1.6]
+\draw[step=0.5,gray!20] (-1.2,-1.2) grid (1.2,1.2);
+\draw[-{Stealth},gray] (-1.25,0)--(1.3,0) node[right]{$x$};
+\draw[-{Stealth},gray] (0,-1.25)--(0,1.3) node[above]{$y$};
+\draw[dashed,teal,thick] (-0.95,-0.95)--(0.95,0.95) node[above right]{$X$};
+\draw[dashed,orange,thick] (0.95,-0.95)--(-0.95,0.95) node[above left]{$Y$};
+\draw[sky,very thick,rotate=45] (0,0) ellipse (0.577 and 1);
+\node[sky,font=\small,fill=white,inner sep=1pt] at (0.62,-1.05) {$3X^2+Y^2=1$};
+\end{tikzpicture}
+\par\small $X$ 방향 반지름 $\frac1{\sqrt3}$, \ $Y$ 방향 반지름 1
+\end{minipage}
+
+\begin{tipbox}[고윳값과 고유벡터의 역할]
+\textbf{고윳값} $3,\ 1$ $\to$ 새 식의 \textbf{계수}, \qquad \textbf{고유벡터} $\to$ 새 축의 \textbf{방향}
+\end{tipbox}
+
+\subsection{왜 $xy$ 항이 사라질까}
+$\mathbf x=\binom xy$, $\mathbf X=\binom XY$라 하고 $\mathbf x=P\mathbf X$로 바꾸면($P$는 직교행렬, 회전), 가로로 눕힌 것은 $\mathbf x^T=\mathbf X^TP^T$이다.
+\[\mathbf x^TA\mathbf x=\mathbf X^T(P^TAP)\mathbf X=\mathbf X^TD\mathbf X=\big(X\ \ Y\big)\begin{pmatrix}\lambda_1&0\\0&\lambda_2\end{pmatrix}\begin{pmatrix}X\\Y\end{pmatrix}=\lambda_1X^2+\lambda_2Y^2\]
+$D$의 비대각 성분이 0이라서 $XY$ 항이 생기지 않는다.
+
+\begin{thmbox}[이차곡선의 표준형]
+$ax^2+2bxy+cy^2=1$은 $A=\begin{pmatrix}a&b\\b&c\end{pmatrix}$를 직교대각화해 회전하면 $\lambda_1X^2+\lambda_2Y^2=1$.
+\begin{itemize}[itemsep=0pt]
+\item $\lambda_1,\ \lambda_2$가 모두 양수 $\Rightarrow$ \textbf{타원} \quad (예: $3X^2+Y^2=1$)
+\item $\lambda_1,\ \lambda_2$의 부호가 다르면 $\Rightarrow$ \textbf{쌍곡선} \quad (예: $3X^2-Y^2=3$)
+\end{itemize}
+$P$는 회전이므로 곡선의 모양과 크기는 그대로, 기울어진 것만 바로잡는다.
+\end{thmbox}
+
+\subsection{이차곡선 예제}
+\begin{exbox}[4]
+이차곡선 $x^2+4xy+y^2=3$을 회전하여 표준형으로 나타내시오.
+\end{exbox}
+\begin{solbox}
+\begin{minipage}[t]{0.6\linewidth}
+$xy$ 계수 4의 반인 2를 넣어 $A=\begin{pmatrix}1&2\\2&1\end{pmatrix}$.
+대각선의 합 2, 행렬식 $1-4=-3$이므로 $\lambda^2-2\lambda-3=(\lambda-3)(\lambda+1)=0$, \ $\lambda=3,\ -1$.
+
+고유벡터는 서로 수직인 $\binom11$ 방향($\lambda=3$)과 $\binom{-1}{1}$ 방향($\lambda=-1$). 크기를 1로 맞추면
+$u_1=\tfrac1{\sqrt2}\binom11$, \ $u_2=\tfrac1{\sqrt2}\binom{-1}{1}$.
+
+고윳값을 계수로 쓰면
+\[3X^2-Y^2=3\quad\Rightarrow\quad X^2-\frac{Y^2}{3}=1\]
+부호가 다르므로 $45^\circ$ 돌아간 \textbf{쌍곡선}이다.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.36\linewidth}\vspace{0pt}\centering
+\begin{tikzpicture}[scale=0.62]
+\draw[step=1,gray!20] (-3,-3) grid (3,3);
+\draw[-{Stealth},gray] (-3,0)--(3.2,0) node[right]{\small $x$};
+\draw[-{Stealth},gray] (0,-3)--(0,3.2) node[above]{\small $y$};
+\draw[dashed,teal] (-2.8,-2.8)--(2.8,2.8) node[right]{\small $X$};
+\draw[dashed,orange] (2.8,-2.8)--(-2.8,2.8) node[left]{\small $Y$};
+\begin{scope}[rotate=45]
+\draw[rose,very thick,domain=-1.15:1.15,samples=40] plot ({cosh(\x)},{sqrt(3)*sinh(\x)});
+\draw[rose,very thick,domain=-1.15:1.15,samples=40] plot ({-cosh(\x)},{sqrt(3)*sinh(\x)});
+\end{scope}
+\end{tikzpicture}
+\end{minipage}
+\end{solbox}
+
+\begin{exbox}[5]
+이차곡선 $5x^2+4xy+2y^2=6$을 회전하여 표준형으로 나타내고, 그림을 그리시오.
+\end{exbox}
+\begin{solbox}
+\begin{minipage}[t]{0.6\linewidth}
+$xy$ 계수 4의 반인 2를 넣어 $A=\begin{pmatrix}5&2\\2&2\end{pmatrix}$ (지난 강 예제 4의 행렬).
+$\lambda^2-7\lambda+6=0$에서 $\lambda=6,\ 1$.
+
+단위 고유벡터는 $u_1=\tfrac1{\sqrt5}\binom21$ ($\lambda=6$), \ $u_2=\tfrac1{\sqrt5}\binom{-1}{2}$ ($\lambda=1$).
+
+새 좌표로 쓰면
+\[6X^2+Y^2=6\quad\Rightarrow\quad X^2+\frac{Y^2}{6}=1\]
+두 고윳값이 모두 양수이므로 \textbf{타원}이다.
+새 $X$축은 $\binom21$ 방향, 새 $Y$축은 $\binom{-1}{2}$ 방향이고,
+$X$ 방향 반지름은 1, $Y$ 방향 반지름은 $\sqrt6$인 기울어진 타원이다.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.36\linewidth}\vspace{0pt}\centering
+\begin{tikzpicture}[scale=0.62]
+\draw[step=1,gray!20] (-3,-3) grid (3,3);
+\draw[-{Stealth},gray] (-3,0)--(3.2,0) node[right]{\small $x$};
+\draw[-{Stealth},gray] (0,-3)--(0,3.2) node[above]{\small $y$};
+\draw[dashed,teal] (-2.4,-1.2)--(2.4,1.2) node[right]{\small $X$};
+\draw[dashed,orange] (1.3,-2.6)--(-1.3,2.6) node[left]{\small $Y$};
+\draw[sky,very thick,rotate=26.565] (0,0) ellipse (1 and 2.449);
+\end{tikzpicture}
+\end{minipage}
+\end{solbox}
+
+\section{피보나치 수열의 일반항}
+
+\subsection{행렬로 피보나치 수 만들기}
+앞의 두 항을 더해 다음 항을 만드는 수열 $1,\ 1,\ 2,\ 3,\ 5,\ 8,\ 13,\ \cdots$이 \textbf{피보나치 수열}이다: $F_{n+1}=F_n+F_{n-1}$.
+해바라기 씨앗이나 솔방울에서도 볼 수 있다. 이웃한 두 항을 벡터로 묶으면
+\[\begin{pmatrix}F_{n+1}\\F_n\end{pmatrix}=\begin{pmatrix}1&1\\1&0\end{pmatrix}\begin{pmatrix}F_n\\F_{n-1}\end{pmatrix}
+\quad\Longrightarrow\quad\begin{pmatrix}F_{n+1}\\F_n\end{pmatrix}=A^n\begin{pmatrix}1\\0\end{pmatrix},\qquad A=\begin{pmatrix}1&1\\1&0\end{pmatrix}\]
+한 걸음씩 확인하면 $A\binom10=\binom11$, \ $A\binom11=\binom21$, \ $A\binom21=\binom32$, $\cdots$
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{c|cccccc}
+\toprule
+$n$ & 1 & 2 & 3 & 4 & 5 & 6\\ \midrule
+$A^n\binom10$ & $\binom11$ & $\binom21$ & $\binom32$ & $\binom53$ & $\binom85$ & $\binom{13}{8}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+위 칸에는 다음 항, 아래 칸에는 지금 항이 들어 있다. $A^n$이 나왔으니 대각화가 나설 차례이다.
+
+\subsection{고윳값과 일반항}
+대각선의 합 1, 행렬식 $-1$이므로 특성방정식은 $\lambda^2-\lambda-1=0$. 근의 공식으로
+\[\alpha=\frac{1+\sqrt5}{2}\approx1.618,\qquad \beta=\frac{1-\sqrt5}{2}\approx-0.618\]
+근과 계수의 관계로 $\alpha+\beta=1$, \ $\alpha\beta=-1$, \ $\alpha-\beta=\sqrt5$.
+
+\begin{thmbox}[피보나치 수열의 일반항]
+\[F_n=\frac{1}{\sqrt5}\left(\alpha^n-\beta^n\right),\qquad \alpha=\frac{1+\sqrt5}{2},\ \ \beta=\frac{1-\sqrt5}{2}\]
+\end{thmbox}
+
+\begin{tipbox}[일반항이 나오는 까닭 (고유벡터 좌표)]
+$\lambda^2=\lambda+1$이므로 $A\binom{\lambda}{1}=\binom{\lambda+1}{\lambda}=\binom{\lambda^2}{\lambda}=\lambda\binom{\lambda}{1}$. 즉 $\binom\alpha1$, $\binom\beta1$이 고유벡터이다.
+$\binom10=\frac1{\sqrt5}\left[\binom\alpha1-\binom\beta1\right]$이므로
+$A^n\binom10=\frac1{\sqrt5}\left[\alpha^n\binom\alpha1-\beta^n\binom\beta1\right]$. 아래 성분을 읽으면 $F_n=\frac1{\sqrt5}(\alpha^n-\beta^n)$.
+\end{tipbox}
+
+\textbf{확인.} $n=1$: $\dfrac{\alpha-\beta}{\sqrt5}=\dfrac{\sqrt5}{\sqrt5}=1=F_1$. \quad
+$n=2$: $\dfrac{\alpha^2-\beta^2}{\sqrt5}=\dfrac{(\alpha+\beta)(\alpha-\beta)}{\sqrt5}=\dfrac{1\cdot\sqrt5}{\sqrt5}=1=F_2$.
+
+\subsection{황금비}
+\begin{minipage}{0.5\textwidth}
+$|\beta|\approx0.618<1$이므로 $\beta^n$은 점점 0에 가까워진다. 그래서
+\[F_n\approx\frac{\alpha^n}{\sqrt5}\]
+예를 들어 $\dfrac{\alpha^{10}}{\sqrt5}\approx55.004$이고, 실제로 $F_{10}=55$이다.
+
+이웃한 두 항의 비 $\dfrac{F_{n+1}}{F_n}$를 점으로 찍으면 $2,\ 1.5,\ 1.67,\ 1.6,\ \cdots$처럼 오르내리며
+큰 고윳값 $\alpha\approx1.618$에 다가간다. 이것이 \textbf{황금비}이다.
+\end{minipage}\hfill
+\begin{minipage}{0.46\textwidth}\centering
+\begin{tikzpicture}[x=0.6cm,y=2.6cm]
+\draw[-{Stealth},gray] (0,0.9)--(10.6,0.9) node[right]{$n$};
+\draw[-{Stealth},gray] (0,0.9)--(0,2.15) node[above]{$\frac{F_{n+1}}{F_n}$};
+\foreach \y in {1,1.5,2} {\draw[gray] (-0.1,\y)--(0.1,\y) node[left=2pt,font=\scriptsize]{\y};}
+\foreach \x in {2,4,6,8,10} {\draw[gray] (\x,0.88)--(\x,0.92) node[below=2pt,font=\scriptsize]{\x};}
+\draw[dashed,gold,thick] (0,1.618)--(10.4,1.618) node[above left,font=\small]{$\alpha\approx1.618$};
+\foreach \x/\y in {2/2,3/1.5,4/1.6667,5/1.6,6/1.625,7/1.6154,8/1.6190,9/1.6176,10/1.6182}
+  {\fill[sky] (\x,\y) circle (2.2pt);}
+\end{tikzpicture}
+\par\small 이웃한 두 항의 비 $\to\alpha$ (황금비)
+\end{minipage}
+
+\section{마르코프 체인}
+
+\subsection{내일 날씨는?}
+\begin{minipage}{0.52\textwidth}
+어느 마을의 날씨가 \textbf{맑음}과 \textbf{비} 두 가지뿐이라고 하자.
+\begin{itemize}[itemsep=0pt]
+\item 오늘 맑으면 내일 맑을 확률 0.8, 비 올 확률 0.2
+\item 오늘 비가 오면 내일 맑을 확률 0.4, 비 올 확률 0.6
+\end{itemize}
+$n$일째 맑을 확률을 $p_n$, 비 올 확률을 $q_n$이라 하면
+\[\begin{pmatrix}p_{n+1}\\q_{n+1}\end{pmatrix}=\begin{pmatrix}0.8&0.4\\0.2&0.6\end{pmatrix}\begin{pmatrix}p_n\\q_n\end{pmatrix}\]
+이 행렬 $T$를 \textbf{전이행렬}이라 한다. 각 \textbf{열의 합은 1}이다.
+\end{minipage}\hfill
+\begin{minipage}{0.44\textwidth}\centering
+\begin{tikzpicture}[>={Stealth[length=2.5mm]}]
+\node[circle,draw=gold,very thick,minimum size=1.3cm,text=gold] (S) at (0,0) {맑음};
+\node[circle,draw=sky,very thick,minimum size=1.3cm,text=sky] (R) at (2.8,0) {비};
+\draw[->,thick,gray] (S) to[bend left=35] node[above,black]{0.2} (R);
+\draw[->,thick,gray] (R) to[bend left=35] node[below,black]{0.4} (S);
+\draw[->,thick,gold] (S.150) to[out=150,in=210,looseness=6] node[left]{0.8} (S.210);
+\draw[->,thick,sky] (R.30) to[out=30,in=-30,looseness=6] node[right]{0.6} (R.-30);
+\end{tikzpicture}
+\par\small 두 상태 사이를 확률에 따라 옮겨 간다
+\end{minipage}
+
+오늘 맑다고 하고($\mathbf x_0=\binom10$) 날마다 확률을 계산해 보면 변화가 점점 작아진다.
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{c|cccccc}
+\toprule
+$n$ & 0 & 1 & 2 & 3 & $\cdots$ & 10\\ \midrule
+맑음 $p_n$ & 1 & 0.8 & 0.72 & 0.688 & $\cdots$ & 0.6667\\
+비 $q_n$ & 0 & 0.2 & 0.28 & 0.312 & $\cdots$ & 0.3333\\
+\bottomrule
+\end{tabular}
+\end{center}
+열흘 뒤에는 거의 $\frac23$과 $\frac13$에 머문다. 이것을 \textbf{장기 상태}라 한다.
+
+\begin{exbox}[6]
+전이행렬 $T=\begin{pmatrix}0.8&0.4\\0.2&0.6\end{pmatrix}$인 마르코프 체인의 장기 상태를 구하시오.
+\end{exbox}
+\begin{solbox}
+대각선의 합 1.4, 행렬식 $0.48-0.08=0.4$이므로 $\lambda^2-1.4\lambda+0.4=(\lambda-1)(\lambda-0.4)=0$, \ $\lambda=1,\ 0.4$.
+\[T^n=P\begin{pmatrix}1&0\\0&0.4^n\end{pmatrix}P^{-1}\ \xrightarrow{\ n\to\infty\ }\ P\begin{pmatrix}1&0\\0&0\end{pmatrix}P^{-1}\]
+$0.4^n$은 점점 0이 되므로 고윳값 1 쪽만 남는다. 그래서 장기 상태는 $T\mathbf x=\mathbf x$인 \textbf{고윳값 1의 고유벡터}이다.
+\[0.8p+0.4q=p\ \Rightarrow\ 0.4q=0.2p\ \Rightarrow\ p=2q\]
+확률의 합이 1이므로 $2q+q=1$, \ $q=\frac13$, \ $p=\frac23$. \quad 장기 상태: $\begin{pmatrix}p\\q\end{pmatrix}=\begin{pmatrix}2/3\\1/3\end{pmatrix}$\\
+확인: $0.8\cdot\frac23+0.4\cdot\frac13=\frac{1.6+0.4}{3}=\frac23$. 표에서 다가간 값과 같다.
+\end{solbox}
+
+\begin{thmbox}[마르코프 체인의 장기 상태]
+장기 상태 $=$ \textbf{고윳값 1의 고유벡터} (성분의 합이 1). \ 즉 $T\mathbf x=\mathbf x$, \ $p+q=1$을 푼다.
+\end{thmbox}
+
+\subsection{비 오는 날에서 출발하면?}
+오늘 비가 왔다면 $\mathbf x_0=\binom01$이다. 맑을 확률은 $0,\ 0.4,\ 0.56,\ 0.624,\ \cdots$로 이번에는 아래에서 위로 올라가며,
+열흘 뒤에는 역시 $\frac23$과 $\frac13$에 머문다. \textbf{출발이 달라도 같은 장기 상태}이다. 이유는 고유벡터로 설명된다.
+\begin{itemize}[itemsep=1pt]
+\item $T\binom{1}{-1}=\binom{0.4}{-0.4}=0.4\binom{1}{-1}$: \ $\binom{1}{-1}$은 고윳값 0.4의 고유벡터
+\item 처음 상태를 두 고유벡터로 나누면 \ $\mathbf x_0=\begin{pmatrix}0\\1\end{pmatrix}=\begin{pmatrix}2/3\\1/3\end{pmatrix}-\frac23\begin{pmatrix}1\\-1\end{pmatrix}$
+\item $T$를 $n$번 곱하면 첫째 부분은 그대로(고윳값 1), 둘째 부분은 $0.4^n$배: \
+$\mathbf x_n=\begin{pmatrix}2/3\\1/3\end{pmatrix}-\frac23(0.4)^n\begin{pmatrix}1\\-1\end{pmatrix}$
+\end{itemize}
+$(0.4)^n\to0$이므로 $\mathbf x_n\to\binom{2/3}{1/3}$. 결국 고윳값 1의 고유벡터만 남아, 어디서 출발해도 같은 장기 상태에 도착한다.
+
+\par\vskip 0pt plus 15\baselineskip\penalty-300\vskip 0pt plus -15\baselineskip
+\section{영상 속 확인 문제 풀이}
+
+\begin{chkbox}{1}
+다음을 구하시오.\\
+(1) $A=\begin{pmatrix}2&1\\0&1\end{pmatrix}=PDP^{-1}$, \ $P=P^{-1}=\begin{pmatrix}1&1\\0&-1\end{pmatrix}$, \ $D=\begin{pmatrix}2&0\\0&1\end{pmatrix}$일 때 $A^n$\\
+(2) 전이행렬 $T=\begin{pmatrix}0.9&0.5\\0.1&0.5\end{pmatrix}$의 장기 상태 $\begin{pmatrix}p\\q\end{pmatrix}$
+\end{chkbox}
+\begin{solbox}
+(1) 이 문제에서는 $P$와 $P^{-1}$이 같다.
+\[A^n=\begin{pmatrix}1&1\\0&-1\end{pmatrix}\begin{pmatrix}2^n&0\\0&1\end{pmatrix}\begin{pmatrix}1&1\\0&-1\end{pmatrix}
+=\begin{pmatrix}2^n&1\\0&-1\end{pmatrix}\begin{pmatrix}1&1\\0&-1\end{pmatrix}=\begin{pmatrix}2^n&2^n-1\\0&1\end{pmatrix}\]
+확인: $n=1$이면 $\begin{pmatrix}2&1\\0&1\end{pmatrix}=A$.\\
+(2) $T\mathbf x=\mathbf x$에서 $0.9p+0.5q=p\ \Rightarrow\ 0.5q=0.1p\ \Rightarrow\ p=5q$.
+합이 1이므로 $5q+q=1$, \ $q=\frac16$, \ $p=\frac56$. \quad 장기 상태 $\begin{pmatrix}5/6\\1/6\end{pmatrix}$
+\end{solbox}
+
+\begin{chkbox}{2}
+다음을 구하시오.\\
+(1) 이차곡선 $2x^2+4xy+5y^2=6$을 회전하여 나타낸 표준형\\
+(2) 전이행렬 $T=\begin{pmatrix}0.7&0.2\\0.3&0.8\end{pmatrix}$의 장기 상태 $\begin{pmatrix}p\\q\end{pmatrix}$
+\end{chkbox}
+\begin{solbox}
+(1) $xy$ 계수 4의 반인 2를 넣어 $A=\begin{pmatrix}2&2\\2&5\end{pmatrix}$. 대각선의 합 7, 행렬식 $10-4=6$이므로
+$\lambda^2-7\lambda+6=0$, \ $\lambda=1,\ 6$. 고윳값을 계수로 쓰면
+\[X^2+6Y^2=6\quad\Rightarrow\quad\frac{X^2}{6}+Y^2=1\quad(\text{타원})\]
+(2) $0.7p+0.2q=p\ \Rightarrow\ 0.2q=0.3p\ \Rightarrow\ q=\frac32p$. \ $p+\frac32p=1$이므로 $p=\frac25$, \ $q=\frac35$.\\
+확인: $0.7\cdot\frac25+0.2\cdot\frac35=0.28+0.12=0.4=\frac25$.
+\end{solbox}
+
+\par\vskip 0pt plus 15\baselineskip\penalty-300\vskip 0pt plus -15\baselineskip
+\section{스스로 풀어 보기}
+\begin{enumerate}[itemsep=6pt]
+\item $A=\begin{pmatrix}3&1\\0&2\end{pmatrix}$는 $P=\begin{pmatrix}1&-1\\0&1\end{pmatrix}$, $D=\begin{pmatrix}3&0\\0&2\end{pmatrix}$로 대각화된다. $A^n$을 구하시오.
+\item $A=\begin{pmatrix}0&1\\1&0\end{pmatrix}=PDP^{-1}$, \ $P=\begin{pmatrix}1&1\\1&-1\end{pmatrix}$, $D=\begin{pmatrix}1&0\\0&-1\end{pmatrix}$일 때 $A^{100}$을 구하시오.
+\item 이차식 $4x^2-6xy+y^2$을 $\big(x\ \ y\big)A\binom xy$ 꼴로 나타낼 때 대칭행렬 $A$를 구하시오.
+\item 이차곡선 $3x^2+2xy+3y^2=4$를 회전하여 표준형으로 나타내고, 곡선의 종류를 말하시오.
+\item 이차곡선 $x^2+6xy+y^2=2$를 회전하여 표준형으로 나타내고, 곡선의 종류를 말하시오.
+\item 전이행렬 $T=\begin{pmatrix}0.6&0.2\\0.4&0.8\end{pmatrix}$인 마르코프 체인의 장기 상태를 구하시오.
+\end{enumerate}
+
+\begin{tcolorbox}[colback=white,colframe=gray!50,title={\sffamily 답},coltitle=black,colbacktitle=gray!15,arc=2mm,fontupper=\small]
+1. $P^{-1}=\begin{pmatrix}1&1\\0&1\end{pmatrix}$, \ $A^n=\begin{pmatrix}3^n&3^n-2^n\\0&2^n\end{pmatrix}$ ($n=1$이면 $A$)\\[2pt]
+2. $D^{100}=I$이므로 $A^{100}=PIP^{-1}=I=\begin{pmatrix}1&0\\0&1\end{pmatrix}$\\[2pt]
+3. $\begin{pmatrix}4&-3\\-3&1\end{pmatrix}$ \quad
+4. $\begin{pmatrix}3&1\\1&3\end{pmatrix}$, $\lambda=4,\ 2$ \ $\Rightarrow$ \ $4X^2+2Y^2=4$, 즉 $X^2+\dfrac{Y^2}{2}=1$ (타원)\\[2pt]
+5. $\begin{pmatrix}1&3\\3&1\end{pmatrix}$, $\lambda=4,\ -2$ \ $\Rightarrow$ \ $4X^2-2Y^2=2$, 즉 $2X^2-Y^2=1$ (쌍곡선)\\[2pt]
+6. $0.2q=0.4p$에서 $q=2p$, \ $\begin{pmatrix}p\\q\end{pmatrix}=\begin{pmatrix}1/3\\2/3\end{pmatrix}$
+\end{tcolorbox}
+
+\par\vskip 0pt plus 15\baselineskip\penalty-300\vskip 0pt plus -15\baselineskip
+\section{정리}
+\begin{sumbox}
+\begin{enumerate}[itemsep=2pt,leftmargin=1.4em]
+\item $A=PDP^{-1}$이면 $A^n=PD^nP^{-1}$ \ ($D^n$은 대각선 성분만 거듭제곱).
+\item $ax^2+2bxy+cy^2=1$은 대칭행렬 $\begin{pmatrix}a&b\\b&c\end{pmatrix}$를 직교대각화해 회전하면 $\lambda_1X^2+\lambda_2Y^2=1$.
+\item 피보나치 일반항 $F_n=\dfrac{\alpha^n-\beta^n}{\sqrt5}$, 마르코프 체인의 장기 상태는 고윳값 1의 고유벡터(성분의 합 1).
+\end{enumerate}
+\end{sumbox}
+\textbf{핵심 질문의 답:} 구할 수 있다. $A=PDP^{-1}$로 대각화하면 $A^{100}=PD^{100}P^{-1}$이고, $D^{100}$은 대각선의 수만 100제곱하면 된다.
+예를 들어 $A=\begin{pmatrix}1&2\\0&3\end{pmatrix}$이면 곱셈 없이 바로 $A^{100}=\begin{pmatrix}1&3^{100}-1\\0&3^{100}\end{pmatrix}$이다.
+
+\textbf{12강 전체 돌아보기:} 숫자 묶음인 \textbf{벡터}(1--4강)에서 출발해, 연립방정식과 \textbf{행렬}(5--6강),
+행렬이 평면을 움직이는 \textbf{선형변환}(7--8강), 늘이기만 하는 방향인 \textbf{고유벡터}와 케일리-해밀턴 정리(9--10강)를 거쳐,
+그 방향으로 행렬을 단순하게 보는 \textbf{대각화}(11--12강)까지 왔다.
+대각화 하나로 거듭제곱, 이차곡선, 수열, 확률까지 풀 수 있다는 것이 고급 대수의 힘이다. 열두 강 동안 정말 수고했다!
+
+\end{document}

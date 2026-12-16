@@ -1,0 +1,307 @@
+\documentclass[11pt]{article}
+\usepackage{advnotes}
+\begin{document}
+
+\lecturehead{10}{케일리-해밀턴 정리}{[12고대03-02]}
+{행렬 $A$를 자기 자신의 특성다항식에 넣으면 무엇이 나올까?}
+{\item $2\times2$ 행렬 $A$에 대하여 $A^2-(a+d)A+(ad-bc)I=O$가 성립함을 확인할 수 있다.
+ \item 케일리-해밀턴 정리를 이용하여 $A^2$, $A^3$ 등 거듭제곱의 차수를 낮추어 계산할 수 있다.}
+
+\section{왜 이 정리를 배울까}
+행렬을 여러 번 곱하는 일은 계산이 많고 실수하기 쉽다.
+\[A^{10}=A\cdot A\cdot A\cdots A\qquad(\text{행렬 곱셈을 9번!})\]
+오늘 배울 \textbf{케일리-해밀턴 정리}를 쓰면, 아무리 큰 거듭제곱도 $pA+qI$라는 \textbf{간단한 꼴}로 바꿀 수 있다.
+천천히, 한 걸음씩 가 보자.
+
+\subsection{지난 강 되짚기: 고윳값과 고유벡터}
+\begin{minipage}{0.56\textwidth}
+$A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$라 하자. $A\vv v=\lambda\vv v$이면 $\vv v$는 방향이 그대로이고 길이만 $\lambda$배가 된다.
+\begin{itemize}[itemsep=0pt]
+\item $\vv v=\begin{pmatrix}1\\1\end{pmatrix}$: \ $A\vv v=\begin{pmatrix}3\\3\end{pmatrix}=3\vv v$ \ (고윳값 3)
+\item $\vv w=\begin{pmatrix}-1\\1\end{pmatrix}$: \ $A\vv w=\vv w$ \ (고윳값 1)
+\end{itemize}
+고윳값은 $\det(A-\lambda I)=(2-\lambda)^2-1=0$에서 구했다:
+\[\lambda^2-4\lambda+3=0\ \Rightarrow\ \lambda=1,\ 3\]
+이 $\lambda^2-4\lambda+3$을 $A$의 \textbf{특성다항식}이라 부른다.
+오늘은 이 다항식의 $\lambda$ 자리에 숫자 대신 \textbf{행렬 $A$ 자신}을 넣어 본다.
+\end{minipage}\hfill
+\begin{minipage}{0.4\textwidth}\centering
+\begin{tikzpicture}[scale=0.75]
+\draw[step=1,gray!25] (-1.5,-0.5) grid (3.5,3.5);
+\draw[-{Stealth},gray] (-1.5,0)--(3.8,0) node[right]{\scriptsize $x$};
+\draw[-{Stealth},gray] (0,-0.5)--(0,3.8) node[above]{\scriptsize $y$};
+\draw[-{Stealth[length=2.5mm]},line width=2.5pt,rose!60] (0,0)--(3,3) node[right]{\scriptsize $A\vv v=3\vv v$};
+\draw[-{Stealth[length=2.5mm]},very thick,gold] (0,0)--(1,1) node[below right]{\scriptsize $\vv v$};
+\draw[-{Stealth[length=2.5mm]},very thick,teal] (0,0)--(-1,1) node[above]{\scriptsize $A\vv w=\vv w$};
+\end{tikzpicture}
+\end{minipage}
+
+\clearpage
+\section{계산 준비물: $I$, $O$, 그리고 행렬의 제곱}
+\begin{thmbox}[오늘 쓰는 세 가지]
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}lll@{}}
+① 단위행렬 & $I=\begin{pmatrix}1&0\\0&1\end{pmatrix}$ & $AI=IA=A$ \ (수의 1과 같은 역할)\\
+② 영행렬 & $O=\begin{pmatrix}0&0\\0&0\end{pmatrix}$ & $A+O=A$ \ (수의 0과 같은 역할)\\
+③ 수 $\times I$ & $kI=\begin{pmatrix}k&0\\0&k\end{pmatrix}$ & 예: $3I=\begin{pmatrix}3&0\\0&3\end{pmatrix}$
+\end{tabular}
+\end{thmbox}
+
+\begin{warnbox}
+행렬에서 수를 바로 뺄 수는 없다. \ $A-3$ (×) \qquad $A-3I$ (○)\\
+숫자는 꼭 $3I$처럼 \textbf{행렬로 바꾸어} 계산한다.
+\end{warnbox}
+
+\subsection{행렬의 제곱}
+$A=\begin{pmatrix}1&2\\3&4\end{pmatrix}$일 때 $A^2=AA$는 \textbf{앞 행렬의 행}과 \textbf{뒤 행렬의 열}을 짝지어 같은 자리끼리 곱해서 더한다.
+\[A^2=\begin{pmatrix}1&2\\3&4\end{pmatrix}\begin{pmatrix}1&2\\3&4\end{pmatrix}
+=\begin{pmatrix}1\cdot1+2\cdot3&1\cdot2+2\cdot4\\3\cdot1+4\cdot3&3\cdot2+4\cdot4\end{pmatrix}
+=\begin{pmatrix}7&10\\15&22\end{pmatrix}\]
+
+\begin{warnbox}
+$A^2\neq\begin{pmatrix}1^2&2^2\\3^2&4^2\end{pmatrix}=\begin{pmatrix}1&4\\9&16\end{pmatrix}$. \
+성분을 하나씩 제곱하면 틀린다. 행렬의 제곱은 언제나 \textbf{(행)$\times$(열)의 곱셈}으로!
+\end{warnbox}
+
+\section{특성다항식 다시 보기}
+$A=\begin{pmatrix}a&b\\c&d\end{pmatrix}$의 특성다항식을 구해 보자. 대각선 성분에서만 $\lambda$를 빼고 행렬식을 계산하면
+\[\det(A-\lambda I)=\begin{vmatrix}a-\lambda&b\\c&d-\lambda\end{vmatrix}=(a-\lambda)(d-\lambda)-bc=\lambda^2-(a+d)\lambda+(ad-bc)\]
+
+\begin{thmbox}[$2\times2$ 행렬의 특성다항식]
+\[\lambda^2-(a+d)\lambda+(ad-bc)\qquad
+\begin{cases}a+d: & \text{대각선 성분의 합}\\ ad-bc: & \text{행렬식 }\det A\end{cases}\]
+이 두 수만 알면 특성다항식을 바로 쓸 수 있다.
+\end{thmbox}
+
+예) $A=\begin{pmatrix}1&2\\3&4\end{pmatrix}$: \ $a+d=1+4=5$, \ $ad-bc=1\cdot4-2\cdot3=-2$이므로 특성다항식은 $\lambda^2-5\lambda-2$.
+행렬식이 음수라서 상수항이 $-2$가 되었다. 엇갈린 곱의 \textbf{부호}를 특히 조심하자.
+
+\section{$\lambda$ 자리에 행렬 $A$를 넣어 보자}
+
+\subsection{숫자로 확인}
+$A=\begin{pmatrix}1&2\\3&4\end{pmatrix}$의 특성다항식 $\lambda^2-5\lambda-2$에서
+$\lambda^2\to A^2$, \ $5\lambda\to5A$, 그리고 상수항 2에는 단위행렬을 곱해 $2I$로 쓴다.
+\[\lambda^2-5\lambda-2\quad\Longrightarrow\quad A^2-5A-2I\]
+\[A^2-5A-2I=\begin{pmatrix}7&10\\15&22\end{pmatrix}-\begin{pmatrix}5&10\\15&20\end{pmatrix}-\begin{pmatrix}2&0\\0&2\end{pmatrix}
+=\begin{pmatrix}7-5-2&10-10-0\\15-15-0&22-20-2\end{pmatrix}=\begin{pmatrix}0&0\\0&0\end{pmatrix}=O\]
+정말로 \textbf{영행렬}이 나왔다. 우연일까?
+
+\subsection{일반적인 $2\times2$ 행렬에서 확인}
+\begin{align*}
+A^2&=\begin{pmatrix}a&b\\c&d\end{pmatrix}\begin{pmatrix}a&b\\c&d\end{pmatrix}=\begin{pmatrix}a^2+bc&ab+bd\\ca+dc&cb+d^2\end{pmatrix}\\
+(a+d)A&=\begin{pmatrix}a^2+da&ab+db\\ac+dc&ad+d^2\end{pmatrix}\\
+A^2-(a+d)A&=\begin{pmatrix}bc-ad&0\\0&bc-ad\end{pmatrix}=-(ad-bc)I
+\end{align*}
+두 행렬을 빼면 대부분 지워지고 대각선에 $bc-ad$만 남는다. 따라서 $(ad-bc)I$를 더하면 영행렬이 된다.
+
+\begin{thmbox}[케일리-해밀턴 정리]
+$A=\begin{pmatrix}a&b\\c&d\end{pmatrix}$이면 \textbf{언제나}
+\[A^2-(a+d)A+(ad-bc)I=O\]
+즉 특성다항식 $f(\lambda)=\lambda^2-(a+d)\lambda+(ad-bc)$의 $\lambda$ 대신 $A$를 넣으면 $f(A)=O$이다.
+\begin{itemize}[itemsep=0pt,leftmargin=1.2em]
+\item $\lambda\to A$, \ 상수항 $\to$ 상수$\times I$
+\item $a+d$는 대각선 성분의 합, $ad-bc$는 행렬식
+\end{itemize}
+\end{thmbox}
+
+\subsection{그림으로 보는 케일리-해밀턴 정리}
+\begin{minipage}{0.56\textwidth}
+$A=\begin{pmatrix}1&1\\2&0\end{pmatrix}$이면 $a+d=1$, $ad-bc=0-2=-2$이므로
+\[A^2-A-2I=O\quad\Rightarrow\quad A^2=A+2I\]
+$\vv v=\begin{pmatrix}1\\0\end{pmatrix}$으로 확인해 보자.
+\begin{itemize}[itemsep=0pt]
+\item $A\vv v=\begin{pmatrix}1\\2\end{pmatrix}$, \ $A^2\vv v=A\begin{pmatrix}1\\2\end{pmatrix}=\begin{pmatrix}3\\2\end{pmatrix}$
+\item $A\vv v$의 끝에서 $2\vv v=(2,\ 0)$만큼 이어 가면 정확히 $(3,\ 2)$에 도착!
+\end{itemize}
+즉 $A^2\vv v=A\vv v+2\vv v$. 두 번 변환한 결과를 \textbf{한 번 변환한 결과와 원래 벡터}만으로 만들 수 있다.
+
+다른 벡터 $\vv w=\begin{pmatrix}0\\1\end{pmatrix}$도 $A\vv w=\begin{pmatrix}1\\0\end{pmatrix}$, $A^2\vv w=\begin{pmatrix}1\\2\end{pmatrix}=A\vv w+2\vv w$.
+어떤 벡터에서도 성립하므로 행렬로 쓰면 $A^2=A+2I$이다.
+\end{minipage}\hfill
+\begin{minipage}{0.4\textwidth}\centering
+\begin{tikzpicture}[scale=0.9]
+\draw[step=1,gray!25] (-0.5,-0.5) grid (3.5,2.5);
+\draw[-{Stealth},gray] (-0.5,0)--(3.8,0) node[right]{\scriptsize $x$};
+\draw[-{Stealth},gray] (0,-0.5)--(0,2.8) node[above]{\scriptsize $y$};
+\draw[-{Stealth[length=2.5mm]},very thick,gold] (0,0)--(1,0) node[below]{\scriptsize $\vv v$};
+\draw[-{Stealth[length=2.5mm]},very thick,rose] (0,0)--(1,2) node[above left]{\scriptsize $A\vv v$};
+\draw[-{Stealth[length=2.5mm]},very thick,gold,dashed] (1,2)--(3,2) node[midway,above]{\scriptsize $2\vv v$};
+\draw[-{Stealth[length=2.5mm]},very thick,violet] (0,0)--(3,2) node[right]{\scriptsize $A^2\vv v$};
+\end{tikzpicture}
+\par\small $A^2\vv v=A\vv v+2\vv v$
+\end{minipage}
+
+\subsection{흔한 오해 바로잡기}
+\begin{warnbox}
+\begin{itemize}[itemsep=1pt,leftmargin=1.2em]
+\item \textbf{상수항의 $I$를 빠뜨리지 말자.} $A^2-4A+3$ (×) \quad $A^2-4A+3I$ (○)
+\item $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$이면 $A^2-4A+3I=(A-I)(A-3I)=O$이고 실제로
+\[\begin{pmatrix}1&1\\1&1\end{pmatrix}\begin{pmatrix}-1&1\\1&-1\end{pmatrix}=\begin{pmatrix}0&0\\0&0\end{pmatrix}\]
+그러나 $A-I\neq O$, $A-3I\neq O$이다. 수와 달리 행렬은 \textbf{곱이 $O$여도 둘 중 하나가 $O$라고 할 수 없다}.
+그러니 ``$A=I$ 또는 $A=3I$''라고 결론 내리면 틀린다.
+\end{itemize}
+\end{warnbox}
+
+\section{차수 낮추기 — 거듭제곱을 쉽게}
+$A=\begin{pmatrix}2&1\\0&3\end{pmatrix}$이면 $a+d=5$, $ad-bc=6-0=6$이므로
+\[A^2-5A+6I=O\quad\Longrightarrow\quad A^2=5A-6I\qquad(\text{제곱을 일차식으로 바꾸는 규칙})\]
+$A^3=A\cdot A^2$이니 $A^2$ 자리에 이 일차식을 넣는다. ($AI=A$)
+\[A^3=A(5A-6I)=5A^2-6A=5(5A-6I)-6A=19A-30I\]
+\[=19\begin{pmatrix}2&1\\0&3\end{pmatrix}-30\begin{pmatrix}1&0\\0&1\end{pmatrix}=\begin{pmatrix}38-30&19\\0&57-30\end{pmatrix}=\begin{pmatrix}8&19\\0&27\end{pmatrix}\]
+행렬을 세 번 곱하지 않고 구했다.
+
+\begin{tipbox}[차수 낮추기]
+$A^2$이 나올 때마다 $A^2=(a+d)A-(ad-bc)I$로 바꾸는 것을 되풀이하면,
+$A^2,\ A^3,\ A^4,\ \cdots$ 모두 \textbf{$pA+qI$ 꼴}로 낮출 수 있다.
+\end{tipbox}
+
+\begin{exbox}[1]
+행렬 $A=\begin{pmatrix}1&1\\2&0\end{pmatrix}$에 대하여 $A^4$을 구하시오.
+\end{exbox}
+\begin{solbox}
+$a+d=1$, $ad-bc=0-2=-2$이므로 $A^2-A-2I=O$, 즉 $A^2=A+2I$.
+\begin{align*}
+A^3&=A\cdot A^2=A^2+2A=(A+2I)+2A=3A+2I\\
+A^4&=A\cdot A^3=3A^2+2A=3(A+2I)+2A=5A+6I
+\end{align*}
+\[A^4=5\begin{pmatrix}1&1\\2&0\end{pmatrix}+6\begin{pmatrix}1&0\\0&1\end{pmatrix}=\begin{pmatrix}5+6&5\\10&0+6\end{pmatrix}=\begin{pmatrix}11&5\\10&6\end{pmatrix}\]
+\end{solbox}
+
+\subsection{차수 낮추기를 표로 정리하기}
+예제 1의 행렬에서 $A^2=A+2I$이다. $A^n=p_nA+q_nI$라 쓰면
+\[A^{n+1}=A(pA+qI)=pA^2+qA=p(A+2I)+qA=(p+q)A+2pI\]
+그래서 규칙은 \textbf{새 $p$ = $p+q$, \ 새 $q$ = $2p$}이다.
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{c|cccccc}
+$n$ & 1 & 2 & 3 & 4 & 5 & 6\\ \hline
+$p_n$ & 1 & 1 & 3 & 5 & 11 & 21\\
+$q_n$ & 0 & 2 & 2 & 6 & 10 & 22
+\end{tabular}
+\end{center}
+$A^6=21A+22I=21\begin{pmatrix}1&1\\2&0\end{pmatrix}+22\begin{pmatrix}1&0\\0&1\end{pmatrix}=\begin{pmatrix}43&21\\42&22\end{pmatrix}$.
+곱셈 다섯 번을 덧셈 몇 번으로 바꾸었다.
+
+\section{예제로 연습하기}
+
+\begin{exbox}[2]
+행렬 $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$에 대하여 다음을 구하시오. \quad
+(1) $A^2-4A$ \qquad (2) $A^3-4A^2+3A$
+\end{exbox}
+\begin{solbox}
+$a+d=4$, $ad-bc=4-1=3$이므로 $A^2-4A+3I=O$.\\[3pt]
+(1) $3I$를 오른쪽으로 넘기면 $A^2-4A=-3I=\begin{pmatrix}-3&0\\0&-3\end{pmatrix}$.\\[3pt]
+(2) 세 항 모두 $A$가 있으니 $A$로 묶으면 $A^3-4A^2+3A=A(A^2-4A+3I)=AO=O$. 계산 없이 끝!
+
+\textbf{요령:} 주어진 식에서 $A^2-(a+d)A+(ad-bc)I$ \textbf{묶음}을 찾아라.
+\end{solbox}
+
+\begin{exbox}[3]
+행렬 $A=\begin{pmatrix}1&2\\1&-1\end{pmatrix}$에 대하여 $A^{10}$, $A^{11}$을 구하시오.
+\end{exbox}
+\begin{solbox}
+$a+d=1+(-1)=0$, \ $ad-bc=-1-2=-3$이므로 $A^2-0\cdot A-3I=O$, 즉 $A^2=3I$.\\
+확인: $A^2=\begin{pmatrix}1&2\\1&-1\end{pmatrix}\begin{pmatrix}1&2\\1&-1\end{pmatrix}=\begin{pmatrix}1+2&2-2\\1-1&2+1\end{pmatrix}=\begin{pmatrix}3&0\\0&3\end{pmatrix}=3I$.
+\[A^{10}=(A^2)^5=(3I)^5=3^5I=243I,\qquad A^{11}=A^{10}A=243A=\begin{pmatrix}243&486\\243&-243\end{pmatrix}\]
+$I$는 몇 번 곱해도 $I$이다. \textbf{대각선의 합이 0이면 $A^2$이 $I$의 실수배}가 되어 거듭제곱이 특히 쉽다.
+\end{solbox}
+
+\begin{exbox}[4]
+$90^\circ$ 회전행렬 $R=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$에 대하여 $R^2$, $R^4$, $R^{10}$을 구하시오.
+\end{exbox}
+\begin{solbox}
+\begin{minipage}{0.62\textwidth}
+$a+d=0$, $ad-bc=0-(-1)=1$이므로 $R^2-0\cdot R+I=O$, 즉 $R^2=-I$.
+
+그림: $\vv v=(2,\ 1)$을 $90^\circ$씩 돌리면
+$(2,1)\to(-1,2)\to(-2,-1)\to(1,-2)\to(2,1)$.
+두 번 돌리면 정반대 $-\vv v$ ($R^2=-I$), 네 번 돌리면 제자리(360°)이다.
+\[R^4=(R^2)^2=(-I)^2=I\]\[R^{10}=(R^4)^2R^2=I\cdot I\cdot(-I)=-I\]
+$90^\circ$를 열 번 돌리면 $900^\circ=720^\circ+180^\circ$, 두 바퀴 돌고 반 바퀴 더 돈 것이니 $-I$가 맞다.
+\end{minipage}\hfill
+\begin{minipage}{0.34\textwidth}\centering
+\begin{tikzpicture}[scale=0.6]
+\draw[step=1,gray!25] (-2.5,-2.5) grid (2.5,2.5);
+\draw[-{Stealth},gray] (-2.5,0)--(2.8,0); \draw[-{Stealth},gray] (0,-2.5)--(0,2.8);
+\draw[-{Stealth[length=2mm]},very thick,gold] (0,0)--(2,1) node[right]{\scriptsize $\vv v$};
+\draw[-{Stealth[length=2mm]},thick,rose] (0,0)--(-1,2) node[above]{\scriptsize $R\vv v$};
+\draw[-{Stealth[length=2mm]},thick,violet] (0,0)--(-2,-1) node[left]{\scriptsize $R^2\vv v$};
+\draw[-{Stealth[length=2mm]},thick,teal] (0,0)--(1,-2) node[below]{\scriptsize $R^3\vv v$};
+\end{tikzpicture}
+\end{minipage}
+\end{solbox}
+
+\begin{exbox}[5]
+행렬 $A=\begin{pmatrix}1&1\\0&1\end{pmatrix}$에 대하여 $A^{20}$을 구하시오.
+\end{exbox}
+\begin{solbox}
+$a+d=2$, $ad-bc=1$이므로 $A^2-2A+I=O$, 즉 $A^2=2A-I$.
+\begin{align*}
+A^3&=2A^2-A=2(2A-I)-A=3A-2I\\
+A^4&=3A^2-2A=3(2A-I)-2A=4A-3I
+\end{align*}
+규칙이 보인다: $A^n=nA-(n-1)I$. \ ($A$ 앞의 수는 지수와 같고, $I$ 앞의 수는 지수보다 1 작은 수에 마이너스)
+\[A^{20}=20A-19I=\begin{pmatrix}20-19&20\\0&20-19\end{pmatrix}=\begin{pmatrix}1&20\\0&1\end{pmatrix}\]
+\end{solbox}
+
+\section{영상 속 확인 문제 풀이}
+
+\begin{chkbox}{1}
+행렬 $A=\begin{pmatrix}1&2\\0&3\end{pmatrix}$에 대하여 다음을 구하시오.\\
+(1) $A^2-4A$ \qquad (2) $A^3=pA+qI$일 때, 실수 $p,\ q$의 값
+\end{chkbox}
+\begin{solbox}
+$a+d=4$, $ad-bc=3-0=3$이므로 $A^2-4A+3I=O$.\\[3pt]
+(1) $3I$를 넘기면 $A^2-4A=-3I=\begin{pmatrix}-3&0\\0&-3\end{pmatrix}$.\\[3pt]
+(2) $A^2=4A-3I$이므로
+\[A^3=A(4A-3I)=4A^2-3A=4(4A-3I)-3A=13A-12I\qquad\therefore\ p=13,\ q=-12\]
+확인: $13A-12I=\begin{pmatrix}13-12&26\\0&39-12\end{pmatrix}=\begin{pmatrix}1&26\\0&27\end{pmatrix}$. 직접 세 번 곱한 $A^3$과 같다.
+\end{solbox}
+
+\begin{chkbox}{2}
+행렬 $A=\begin{pmatrix}3&1\\-1&1\end{pmatrix}$에 대하여 다음을 구하시오.\\
+(1) $A^2+pA+qI=O$를 만족하는 실수 $p,\ q$ \qquad (2) $A^3$
+\end{chkbox}
+\begin{solbox}
+$a+d=3+1=4$, \ $ad-bc=3-(-1)=4$.\\[3pt]
+(1) 케일리-해밀턴 정리로 $A^2-4A+4I=O$. 주어진 꼴 $A^2+pA+qI$와 비교하면 $p=-4,\ q=4$.\\[3pt]
+(2) $A^2=4A-4I$이므로
+\[A^3=A(4A-4I)=4A^2-4A=4(4A-4I)-4A=12A-16I\]
+\[=\begin{pmatrix}36-16&12\\-12&12-16\end{pmatrix}=\begin{pmatrix}20&12\\-12&-4\end{pmatrix}\]
+\textbf{주의:} 주어진 꼴이 $+pA$이므로 $p$는 4가 아니라 $-4$이다. 부호는 주어진 꼴과 비교해서 정한다.
+\end{solbox}
+
+\section{스스로 풀어 보기}
+\begin{enumerate}[itemsep=6pt]
+\item $A=\begin{pmatrix}3&1\\2&4\end{pmatrix}$에 대하여 $A^2=pA+qI$를 만족하는 실수 $p,\ q$를 구하시오.
+\item $A=\begin{pmatrix}2&-1\\1&3\end{pmatrix}$에 대하여 $A^2-5A$를 구하시오.
+\item $A=\begin{pmatrix}1&2\\2&1\end{pmatrix}$에 대하여 $A^3$을 $pA+qI$ 꼴로 나타내고, 행렬로 계산하시오.
+\item $A=\begin{pmatrix}1&1\\1&0\end{pmatrix}$에 대하여 $A^5$를 구하시오. (표를 만들어 보자.)
+\item $A=\begin{pmatrix}2&1\\-3&-2\end{pmatrix}$에 대하여 $A^{10}$과 $A^{11}$을 구하시오.
+\item $A=\begin{pmatrix}1&1\\0&2\end{pmatrix}$에 대하여 $A^3-3A^2+2A$를 구하시오.
+\end{enumerate}
+
+\begin{tcolorbox}[colback=white,colframe=gray!50,title={\sffamily 답},coltitle=black,colbacktitle=gray!15,arc=2mm,fontupper=\small]
+1. $A^2-7A+10I=O$이므로 $A^2=7A-10I$, \ $p=7,\ q=-10$\\[2pt]
+2. $a+d=5$, $ad-bc=7$이므로 $-7I=\begin{pmatrix}-7&0\\0&-7\end{pmatrix}$\\[2pt]
+3. $A^2=2A+3I$, \ $A^3=7A+6I=\begin{pmatrix}13&14\\14&13\end{pmatrix}$\\[2pt]
+4. $A^2=A+I$, \ $A^3=2A+I$, \ $A^4=3A+2I$, \ $A^5=5A+3I=\begin{pmatrix}8&5\\5&3\end{pmatrix}$\\[2pt]
+5. $a+d=0$, $ad-bc=-1$이므로 $A^2=I$. \ $A^{10}=I$, \ $A^{11}=A=\begin{pmatrix}2&1\\-3&-2\end{pmatrix}$\\[2pt]
+6. $A^2-3A+2I=O$이므로 $A(A^2-3A+2I)=O$
+\end{tcolorbox}
+
+\clearpage
+\section{정리}
+\begin{sumbox}
+\begin{enumerate}[itemsep=2pt,leftmargin=1.4em]
+\item $A=\begin{pmatrix}a&b\\c&d\end{pmatrix}$이면 $A^2-(a+d)A+(ad-bc)I=O$
+\item 특성다항식의 $\lambda$에 $A$를 넣으면 영행렬 $O$ (상수항에는 $I$를 곱한다)
+\item $A^2=(a+d)A-(ad-bc)I$를 되풀이하면 $A^n$을 $pA+qI$ 꼴로 낮출 수 있다
+\end{enumerate}
+\end{sumbox}
+\textbf{핵심 질문의 답:} \textbf{영행렬 $O$가 나온다.} 특성다항식 $\lambda^2-(a+d)\lambda+(ad-bc)$에 $\lambda$ 대신 $A$를 넣고 상수항에 $I$를 붙이면 언제나 $O$이다.
+이 덕분에 큰 거듭제곱도 $pA+qI$ 꼴로 쉽게 구할 수 있다.
+
+\textbf{다음 강 예고:} 고유벡터를 이용해 $P^{-1}AP$를 대각행렬로 바꾸는 \textbf{대각화}를 배운다.
+
+\end{document}

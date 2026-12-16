@@ -886,6 +886,7 @@ async function openRoom(n) {
       $("#rStd").textContent = `${wingOf(n).name} · 성취기준 ${m.standards || ""}`;
       $("#rQ").textContent = m.question || ""; $("#rGoals").innerHTML = (m.goals || []).map((g) => `<li>${g}</li>`).join("");
       math($("#stEntry"));
+      const nid = `r${String(n).padStart(2, "0")}`; $("#btnNote").href = `notes/${nid}.pdf`; $("#btnNote").download = `고급대수_제${n}강_강의노트.pdf`;
       $("#btnStart").textContent = st.videoDone ? "영상 다시 보기" : st.watched > 0 ? `이어 보기 (${Math.round(st.watched * 100)}%)` : "영상 시청 시작";
       $("#hud").classList.add("hidden"); $("#room").classList.remove("hidden");
       R = { n, st }; setStep(1);

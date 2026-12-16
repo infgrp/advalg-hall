@@ -1,0 +1,338 @@
+\documentclass[11pt]{article}
+\usepackage{advnotes}
+\begin{document}
+
+\lecturehead{9}{고윳값과 고유벡터}{[12고대03-01]}
+{변환해도 방향이 바뀌지 않는 벡터가 있을까?}
+{\item 선형변환 후에도 원래 벡터와 평행한 벡터(고유벡터)와 그 배율(고윳값)의 뜻을 그림과 식 $A\vv v=\lambda\vv v$로 이해한다.
+ \item 특성방정식 $\det(A-\lambda I)=0$을 세워 $2\times2$ 행렬의 고윳값과 고유벡터를 구할 수 있다.}
+
+\section{지난 강 되짚기}
+\begin{itemize}[itemsep=0pt]
+\item 대칭, 닮음, 회전의 행렬은 $\vv e_1$, $\vv e_2$의 상을 열로 세워 만든다.
+\item 합성 $g\circ f\leftrightarrow BA$, \ 역변환 $f^{-1}\leftrightarrow A^{-1}$.
+\item \textbf{$\det A=0$이면 역행렬(역변환)이 없다.} \ $\Leftarrow$ 오늘 가장 중요하게 쓰는 사실
+\end{itemize}
+
+\begin{minipage}{0.58\textwidth}
+\textbf{행렬식이 0이면?} \ $A=\begin{pmatrix}1&2\\2&4\end{pmatrix}$의 행렬식은 $1\cdot4-2\cdot2=0$이다.
+$A$로 평면을 옮기면 평면 전체가 \textbf{직선 하나로 납작하게 눌리고}, 노란 벡터 $\vv v=\begin{pmatrix}2\\-1\end{pmatrix}$은 원점 한 점으로 사라진다.
+\[A\begin{pmatrix}2\\-1\end{pmatrix}=\begin{pmatrix}2-2\\4-4\end{pmatrix}=\begin{pmatrix}0\\0\end{pmatrix}\]
+\end{minipage}\hfill
+\begin{minipage}{0.38\textwidth}\centering
+\begin{tikzpicture}[scale=0.55]
+\draw[step=1,gray!25] (-1.5,-2.5) grid (3.5,4.5);
+\draw[-{Stealth},gray] (-1.5,0)--(3.8,0) node[right]{\scriptsize $x$};
+\draw[-{Stealth},gray] (0,-2.5)--(0,4.8) node[above]{\scriptsize $y$};
+\draw[line width=2pt,rose!70] (-1.2,-2.4)--(2.3,4.6);
+\node[rose,right] at (1.9,3.5) {\scriptsize 눌린 평면};
+\draw[-{Stealth[length=2.5mm]},very thick,gold] (0,0)--(2,-1) node[right]{\scriptsize $\vv v$};
+\fill[rose] (0,0) circle (3pt);
+\end{tikzpicture}
+\end{minipage}
+
+\begin{thmbox}[행렬식이 0일 때]
+$\det A=0\iff A\vv v=\vv 0$인 $\vv v\neq\vv 0$이 있다.
+\end{thmbox}
+
+\clearpage
+\section{방향이 바뀌지 않는 벡터 찾기}
+
+\subsection{고무판을 잡아당기면}
+\begin{minipage}{0.56\textwidth}
+고무판에 격자를 그리고 \textbf{가로로 2배} 잡아당긴다고 하자. 행렬은 $\begin{pmatrix}2&0\\0&1\end{pmatrix}$이다.
+\begin{itemize}[itemsep=0pt]
+\item 가로 화살표: 2배로 늘어나지만 \textbf{여전히 같은 직선 위}
+\item 세로 화살표: 그대로
+\item 대각선 화살표 $(1,\ 1)\to(2,\ 1)$: 점선에서 벗어나 눕혀진다. \textbf{방향이 바뀐다.}
+\end{itemize}
+변환을 해도 \textbf{자기 직선 위에 남는 특별한 방향}이 있으면, 그 변환을 ``늘이고 줄이기''만으로 단순하게 이해할 수 있다.
+지구본을 돌려도 자전축은 제자리에 있는 것과 같다. 이런 방향은 건물이나 다리의 흔들림을 분석할 때도 쓰인다.
+\end{minipage}\hfill
+\begin{minipage}{0.4\textwidth}\centering
+\begin{tikzpicture}[scale=0.8]
+\draw[step=1,gray!25] (-0.5,-0.5) grid (3.5,2.5);
+\draw[-{Stealth},gray] (-0.5,0)--(3.8,0); \draw[-{Stealth},gray] (0,-0.5)--(0,2.8);
+\draw[dashed,gray] (0,0)--(2.4,2.4);
+\draw[-{Stealth[length=2.5mm]},thick,gold!50] (0,0.06)--(1,0.06);
+\draw[-{Stealth[length=2.5mm]},very thick,gold] (0,-0.06)--(2,-0.06) node[below]{\scriptsize 2배};
+\draw[-{Stealth[length=2.5mm]},very thick,teal] (0,0)--(0,1) node[left]{\scriptsize 그대로};
+\draw[-{Stealth[length=2.5mm]},thick,gray] (0,0)--(1,1);
+\draw[-{Stealth[length=2.5mm]},very thick,rose] (0,0)--(2,1) node[right]{\scriptsize 눕혀짐};
+\end{tikzpicture}
+\end{minipage}
+
+\subsection{벡터를 돌려 보며 찾기}
+\begin{minipage}{0.56\textwidth}
+$A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$에 대하여 노란 벡터 $\vv v$를 한 바퀴 돌려 가며, 옮긴 빨간 벡터 $A\vv v$가 $\vv v$의 직선(점선) 위에 오는지 본다.
+\begin{itemize}[itemsep=0pt]
+\item 대부분: $A\vv v$가 점선에서 벗어난다. 예) $(1,\ 0)\to(2,\ 1)$
+\item $45^\circ$: $A\begin{pmatrix}1\\1\end{pmatrix}=\begin{pmatrix}3\\3\end{pmatrix}=3\begin{pmatrix}1\\1\end{pmatrix}$ \ (방향 그대로, 길이 3배)
+\item $135^\circ$: $A\begin{pmatrix}-1\\1\end{pmatrix}=\begin{pmatrix}-1\\1\end{pmatrix}=1\begin{pmatrix}-1\\1\end{pmatrix}$ \ (그대로, 1배)
+\end{itemize}
+평면 전체를 옮겨 보아도 금색 직선 위 벡터는 3배, 청록색 직선 위 벡터는 그대로이다.
+\end{minipage}\hfill
+\begin{minipage}{0.4\textwidth}\centering
+\begin{tikzpicture}[scale=0.6]
+\draw[step=1,gray!25] (-2.5,-1.5) grid (3.5,3.5);
+\draw[-{Stealth},gray] (-2.5,0)--(3.8,0) node[right]{\scriptsize $x$};
+\draw[-{Stealth},gray] (0,-1.5)--(0,3.8) node[above]{\scriptsize $y$};
+\draw[gold,thick] (-1.5,-1.5)--(3.5,3.5);
+\draw[teal,thick] (1.5,-1.5)--(-2.5,2.5);
+\draw[-{Stealth[length=2.5mm]},line width=2.5pt,rose!60] (0,0)--(3,3) node[right]{\scriptsize $3\vv v$};
+\draw[-{Stealth[length=2.5mm]},very thick,gold] (0,0)--(1,1);
+\draw[-{Stealth[length=2.5mm]},very thick,teal] (0,0)--(-1,1) node[above left]{\scriptsize $A\vv w=\vv w$};
+\draw[-{Stealth[length=2.5mm]},thick,gray] (0,0)--(1,0);
+\draw[-{Stealth[length=2.5mm]},thick,rose] (0,0)--(2,1) node[right]{\scriptsize 방향 바뀜};
+\end{tikzpicture}
+\end{minipage}
+
+\begin{tipbox}[다른 행렬에서도 찾아보기]
+\begin{itemize}[itemsep=1pt,leftmargin=1.2em]
+\item $\begin{pmatrix}3&0\\0&1\end{pmatrix}$ (가로 3배): $x$축 방향은 3배, $y$축 방향은 1배. 대각선에만 수가 있으면 \textbf{두 좌표축 방향}이 특별한 방향이고 배율은 대각선의 수이다.
+\item $\begin{pmatrix}1&1\\0&1\end{pmatrix}$ (옆으로 밀기): $x$축 방향 \textbf{하나뿐}이고 배율은 1. 다른 벡터는 늘 오른쪽으로 밀려 방향이 바뀐다.
+\item 특별한 방향은 두 개일 때도, 하나일 때도, 회전처럼 \textbf{없을} 때도 있다.
+\end{itemize}
+\end{tipbox}
+
+\section{고윳값과 고유벡터의 뜻}
+
+\begin{defbox}[고윳값과 고유벡터]
+정사각행렬 $A$에 대하여 영벡터가 아닌 벡터 $\vv v$와 실수 $\lambda$가
+\[A\vv v=\lambda\vv v\qquad(\vv v\neq\vv 0)\]
+를 만족시킬 때, $\lambda$를 $A$의 \textbf{고윳값}, $\vv v$를 $\lambda$에 대한 \textbf{고유벡터}라고 한다.
+\end{defbox}
+고유벡터는 변환 후에도 \textbf{같은 직선 위}에 있고 길이만 $\lambda$배가 된다.
+앞의 $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$는 고윳값이 3과 1이고, 고유벡터는 각각 $\begin{pmatrix}1\\1\end{pmatrix}$, $\begin{pmatrix}-1\\1\end{pmatrix}$의 실수배($\neq\vv0$)이다.
+
+\textbf{왜 $\vv v\neq\vv 0$일까?} \ $A\vv 0=\lambda\vv 0$은 \textbf{모든} $\lambda$에 대하여 성립하므로 아무 뜻이 없다. 그래서 영벡터는 빼 둔다.
+
+\subsection{고유벡터인지 확인하기}
+$A\vv v$를 계산해서 그것이 $\vv v$의 몇 배인지 보면 된다. $A=\begin{pmatrix}3&1\\0&2\end{pmatrix}$로 연습해 보자.
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}lll@{}}
+\toprule
+$\vv v$ & $A\vv v$ & 판단\\ \midrule
+$\begin{pmatrix}1\\0\end{pmatrix}$ & $\begin{pmatrix}3\\0\end{pmatrix}=3\vv v$ & 고유벡터, $\lambda=3$\\
+$\begin{pmatrix}1\\1\end{pmatrix}$ & $\begin{pmatrix}4\\2\end{pmatrix}$ & 위는 4배, 아래는 2배 $\Rightarrow$ 고유벡터 \textbf{아님}\\
+$\begin{pmatrix}1\\-1\end{pmatrix}$ & $\begin{pmatrix}2\\-2\end{pmatrix}=2\vv v$ & 고유벡터, $\lambda=2$\\
+$\begin{pmatrix}2\\-2\end{pmatrix}$ & $\begin{pmatrix}4\\-4\end{pmatrix}=2\vv v$ & 실수배도 고유벡터 (같은 $\lambda$)\\ \bottomrule
+\end{tabular}
+\end{center}
+
+\begin{warnbox}
+\begin{itemize}[itemsep=1pt,leftmargin=1.2em]
+\item \textbf{오해 1:} 고유벡터는 하나뿐이다 (×) $\to$ 한 직선 위의 $\vv 0$ 아닌 벡터는 \textbf{모두} 고유벡터 (○)
+\item \textbf{오해 2:} 고윳값은 0이 될 수 없다 (×). \
+$\begin{pmatrix}1&1\\1&1\end{pmatrix}\begin{pmatrix}1\\-1\end{pmatrix}=\begin{pmatrix}0\\0\end{pmatrix}=0\begin{pmatrix}1\\-1\end{pmatrix}$이므로 $\lambda=0$도 고윳값이다.
+\item 단, \textbf{고유벡터} $\vv v$는 영벡터가 될 수 없다. 고윳값과 헷갈리지 말자.
+\end{itemize}
+\end{warnbox}
+
+\section{고윳값 구하기 — 특성방정식}
+$A\vv v=\lambda\vv v$에서 $\lambda\vv v=\lambda I\vv v$를 왼쪽으로 넘기면
+\[A\vv v-\lambda I\vv v=\vv 0\quad\Rightarrow\quad (A-\lambda I)\vv v=\vv 0\]
+만약 $A-\lambda I$의 역행렬이 있다면 양변에 곱해서 $\vv v=(A-\lambda I)^{-1}\vv 0=\vv 0$이 되어 버린다(모순).
+$\vv v$는 영벡터가 아니어야 하므로 $A-\lambda I$는 역행렬이 없어야 한다. 즉 행렬식이 0이다.
+
+\begin{thmbox}[특성방정식]
+$\lambda$가 $A$의 고윳값 $\iff$ $\det(A-\lambda I)=0$ \quad (특성방정식)
+\[A=\begin{pmatrix}a&b\\c&d\end{pmatrix}:\quad \det(A-\lambda I)=\begin{vmatrix}a-\lambda&b\\c&d-\lambda\end{vmatrix}=(a-\lambda)(d-\lambda)-bc=0\]
+\textbf{대각선 성분에서만} $\lambda$를 뺀 다음, 행렬식 $ad-bc$를 계산한다.
+\end{thmbox}
+
+앞의 행렬 $\begin{pmatrix}2&1\\1&2\end{pmatrix}$에 적용하면
+\[\begin{vmatrix}2-\lambda&1\\1&2-\lambda\end{vmatrix}=(2-\lambda)^2-1=\lambda^2-4\lambda+3=(\lambda-1)(\lambda-3)=0\quad\Rightarrow\quad\lambda=1,\ 3\]
+그림에서 찾은 배율과 똑같다.
+
+\begin{thmbox}[고윳값과 고유벡터를 구하는 3단계]
+\textbf{1단계:} 특성방정식 $\det(A-\lambda I)=0$을 세운다.\\
+\textbf{2단계:} 이차방정식을 풀어 고윳값 $\lambda$를 구한다.\\
+\textbf{3단계:} 각 $\lambda$마다 $(A-\lambda I)\vv v=\vv 0$을 풀어 고유벡터를 구한다.
+\end{thmbox}
+
+\textbf{3단계 해 보기.} $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$, $\lambda=3$이면
+\[\begin{pmatrix}-1&1\\1&-1\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}0\\0\end{pmatrix}\ \Rightarrow\ -x+y=0,\ \ x-y=0\ \Rightarrow\ y=x,\quad \vv v=k\begin{pmatrix}1\\1\end{pmatrix}\ (k\neq0)\]
+처음 그림에서 찾은 금색 방향과 같다.
+
+\begin{tipbox}[두 식이 사실상 같은 이유]
+$\det(A-\lambda I)=0$이 되도록 $\lambda$를 골랐기 때문에 두 식이 \textbf{비례}한다.
+그래서 해가 하나가 아니라 \textbf{한 직선 전체}가 된다. 식 하나만 풀면 충분하다.
+\end{tipbox}
+
+\section{예제로 연습하기}
+
+\begin{exbox}[1]
+행렬 $A=\begin{pmatrix}4&1\\2&3\end{pmatrix}$의 고윳값과 고유벡터를 구하시오.
+\end{exbox}
+\begin{solbox}
+\[\det(A-\lambda I)=(4-\lambda)(3-\lambda)-1\cdot2=\lambda^2-7\lambda+10=(\lambda-2)(\lambda-5)=0\quad\Rightarrow\quad\lambda=2,\ 5\]
+$\lambda=5$: \ $\begin{pmatrix}-1&1\\2&-2\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\vv0\ \Rightarrow\ -x+y=0\ \Rightarrow\ \vv v=k\begin{pmatrix}1\\1\end{pmatrix}$\\[3pt]
+$\lambda=2$: \ $\begin{pmatrix}2&1\\2&1\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\vv0\ \Rightarrow\ 2x+y=0\ \Rightarrow\ \vv v=k\begin{pmatrix}1\\-2\end{pmatrix}$ \quad ($k\neq0$)\\[3pt]
+확인: $A\begin{pmatrix}1\\-2\end{pmatrix}=\begin{pmatrix}4-2\\2-6\end{pmatrix}=\begin{pmatrix}2\\-4\end{pmatrix}=2\begin{pmatrix}1\\-2\end{pmatrix}$.
+\end{solbox}
+
+\begin{exbox}[2]
+행렬 $A=\begin{pmatrix}1&0\\2&3\end{pmatrix}$의 고윳값과 고유벡터를 구하시오.
+\end{exbox}
+\begin{solbox}
+1, 2단계: $(1-\lambda)(3-\lambda)-0\cdot2=0$. 뒤의 항이 0이라서 바로 $\lambda=1,\ 3$.\\[3pt]
+3단계, $\lambda=1$: \ $A-I=\begin{pmatrix}0&0\\2&2\end{pmatrix}$. 첫째 식은 $0=0$이라 정보가 없고, 둘째 식 $2x+2y=0$에서 $y=-x$. \ $\vv v=k\begin{pmatrix}1\\-1\end{pmatrix}$\\[3pt]
+$\lambda=3$: \ $A-3I=\begin{pmatrix}-2&0\\2&0\end{pmatrix}$. $x=0$이고 $y$는 아무 수나 된다. \ $\vv v=k\begin{pmatrix}0\\1\end{pmatrix}$\\[3pt]
+확인: $A\begin{pmatrix}1\\-1\end{pmatrix}=\begin{pmatrix}1\\-1\end{pmatrix}$ (1배), \ $A\begin{pmatrix}0\\1\end{pmatrix}=\begin{pmatrix}0\\3\end{pmatrix}=3\begin{pmatrix}0\\1\end{pmatrix}$ (3배).\\
+참고: 이처럼 오른쪽 위(또는 왼쪽 아래)가 0인 \textbf{삼각행렬}은 대각선의 수가 곧 고윳값이다.
+\end{solbox}
+
+\begin{exbox}[3]
+행렬 $A=\begin{pmatrix}5&-2\\1&2\end{pmatrix}$의 고윳값과 고유벡터를 구하고, 격자가 변하는 그림으로 확인하시오.
+\end{exbox}
+\begin{solbox}
+\begin{minipage}{0.6\textwidth}
+$\det(A-\lambda I)=(5-\lambda)(2-\lambda)-(-2)\cdot1$ \ (부호 주의!)
+\[=\lambda^2-7\lambda+10+2=\lambda^2-7\lambda+12=(\lambda-3)(\lambda-4)=0\]
+따라서 $\lambda=3,\ 4$.\\[3pt]
+$\lambda=3$: $\begin{pmatrix}2&-2\\1&-1\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\vv0\Rightarrow x=y\Rightarrow\vv v=k\begin{pmatrix}1\\1\end{pmatrix}$\\[3pt]
+$\lambda=4$: $\begin{pmatrix}1&-2\\1&-2\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\vv0\Rightarrow x=2y\Rightarrow\vv v=k\begin{pmatrix}2\\1\end{pmatrix}$\\[3pt]
+그림: 금색 $(1,\ 1)\to(3,\ 3)$은 자기 직선 위에서 3배, 청록 $(2,\ 1)\to(8,\ 4)$는 4배.
+흰 벡터 $(0,\ 1)\to(-2,\ 2)$만 방향이 바뀐다.
+\end{minipage}\hfill
+\begin{minipage}{0.37\textwidth}\centering
+\begin{tikzpicture}[scale=0.39]
+\draw[step=1,gray!25] (-3,-1) grid (8.5,4.5);
+\draw[-{Stealth},gray] (-3,0)--(8.8,0) node[right]{\scriptsize $x$};
+\draw[-{Stealth},gray] (0,-1)--(0,4.8) node[above]{\scriptsize $y$};
+\draw[gold!60] (-1,-1)--(4.5,4.5);
+\draw[teal!60] (-2,-1)--(8.5,4.25);
+\draw[-{Stealth[length=2mm]},line width=2pt,gold!50] (0,0)--(3,3);
+\draw[-{Stealth[length=2mm]},line width=2pt,teal!50] (0,0)--(8,4);
+\draw[-{Stealth[length=2mm]},very thick,gold] (0,0)--(1,1);
+\draw[-{Stealth[length=2mm]},very thick,teal] (0,0)--(2,1);
+\draw[-{Stealth[length=2mm]},thick,gray] (0,0)--(0,1);
+\draw[-{Stealth[length=2mm]},thick,rose] (0,0)--(-2,2) node[left]{\scriptsize $(-2,2)$};
+\node[gold] at (2.2,3.6) {\scriptsize $\times3$};
+\node[teal] at (7,4.6) {\scriptsize $\times4$};
+\end{tikzpicture}
+\end{minipage}
+\end{solbox}
+
+\begin{exbox}[4]
+$x$축 대칭 $\begin{pmatrix}1&0\\0&-1\end{pmatrix}$과 $90^\circ$ 회전 $\begin{pmatrix}0&-1\\1&0\end{pmatrix}$의 고유벡터를 그림으로 찾으시오.
+\end{exbox}
+\begin{solbox}
+\begin{minipage}[t]{0.48\textwidth}\centering
+\begin{tikzpicture}[scale=0.55]
+\draw[step=1,gray!25] (-2.5,-2.5) grid (2.5,2.5);
+\draw[-{Stealth},gray] (-2.5,0)--(2.8,0); \draw[-{Stealth},gray] (0,-2.5)--(0,2.8);
+\draw[-{Stealth[length=2mm]},very thick,gold] (0,0.05)--(2,0.05) node[above]{\scriptsize 그대로};
+\draw[-{Stealth[length=2mm]},very thick,teal] (0,0)--(0,1.8);
+\draw[-{Stealth[length=2mm]},very thick,teal!50,dashed] (0,0)--(0,-1.8) node[right]{\scriptsize 정반대};
+\draw[-{Stealth[length=2mm]},thick,gray] (0,0)--(1.5,1.5);
+\draw[-{Stealth[length=2mm]},thick,gray,dashed] (0,0)--(1.5,-1.5);
+\end{tikzpicture}
+\par\small $x$축 대칭: $\lambda=1$ ($x$축 방향), $\lambda=-1$ ($y$축 방향)
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}\centering
+\begin{tikzpicture}[scale=0.55]
+\draw[step=1,gray!25] (-2.5,-2.5) grid (2.5,2.5);
+\draw[-{Stealth},gray] (-2.5,0)--(2.8,0); \draw[-{Stealth},gray] (0,-2.5)--(0,2.8);
+\draw[-{Stealth[length=2mm]},very thick,gold] (0,0)--(2,0);
+\draw[-{Stealth[length=2mm]},very thick,gold!50,dashed] (0,0)--(0,2);
+\draw[-{Stealth[length=2mm]},very thick,teal] (0,0)--(1.5,1);
+\draw[-{Stealth[length=2mm]},very thick,teal!50,dashed] (0,0)--(-1,1.5);
+\end{tikzpicture}
+\par\small $90^\circ$ 회전: 모든 벡터가 $90^\circ$씩 방향이 바뀐다
+\end{minipage}
+\par\medskip
+
+$x$축 대칭은 $x$축 위 벡터를 그대로(고윳값 1), $y$축 위 벡터를 정반대로(고윳값 $-1$) 보낸다.
+$90^\circ$ 회전은 같은 직선에 남는 벡터가 없다. 특성방정식도 $\lambda^2+1=0$이 되어 \textbf{실수인 고윳값이 없다.}
+\end{solbox}
+
+\begin{exbox}[5]
+다음 행렬의 고윳값과 고유벡터를 구하시오. \quad
+(1) $A=\begin{pmatrix}2&1\\0&2\end{pmatrix}$ \qquad (2) $B=\begin{pmatrix}2&0\\0&2\end{pmatrix}$
+\end{exbox}
+\begin{solbox}
+(1) $(2-\lambda)^2-1\cdot0=0\Rightarrow\lambda=2$ (중근). \
+$A-2I=\begin{pmatrix}0&1\\0&0\end{pmatrix}$이므로 식은 $y=0$ 하나. \
+$\vv v=k\begin{pmatrix}1\\0\end{pmatrix}$, $x$축 방향뿐이다.
+앞에서 본 옆으로 밀기처럼 남는 방향이 하나뿐인 경우이다.\\[3pt]
+(2) $(2-\lambda)^2=0\Rightarrow\lambda=2$. \ 그런데 $B-2I=\begin{pmatrix}0&0\\0&0\end{pmatrix}$이라 어떤 벡터를 넣어도 식이 성립한다.
+따라서 \textbf{$\vv0$이 아닌 모든 벡터가 고유벡터}이다. $B$는 2배 닮음변환이라 모든 방향이 그대로이니 당연하다.
+\end{solbox}
+
+\section{영상 속 확인 문제 풀이}
+
+\begin{chkbox}{1}
+다음 행렬의 고윳값과 각 고윳값에 대한 고유벡터를 구하시오. \quad $A=\begin{pmatrix}1&2\\3&2\end{pmatrix}$
+\end{chkbox}
+\begin{solbox}
+$\det(A-\lambda I)=(1-\lambda)(2-\lambda)-6=\lambda^2-3\lambda-4=(\lambda-4)(\lambda+1)=0$ \ $\Rightarrow$ \ $\lambda=4,\ -1$\\[3pt]
+$\lambda=4$: $\begin{pmatrix}-3&2\\3&-2\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\vv0\Rightarrow 3x=2y\Rightarrow\vv v=k\begin{pmatrix}2\\3\end{pmatrix}$\\[3pt]
+$\lambda=-1$: $\begin{pmatrix}2&2\\3&3\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\vv0\Rightarrow x+y=0\Rightarrow\vv v=k\begin{pmatrix}1\\-1\end{pmatrix}$ \quad ($k\neq0$)\\[3pt]
+확인: $A\begin{pmatrix}2\\3\end{pmatrix}=\begin{pmatrix}8\\12\end{pmatrix}=4\begin{pmatrix}2\\3\end{pmatrix}$, \ $A\begin{pmatrix}1\\-1\end{pmatrix}=\begin{pmatrix}-1\\1\end{pmatrix}=-\begin{pmatrix}1\\-1\end{pmatrix}$.
+\end{solbox}
+
+\begin{chkbox}{2}
+다음 행렬의 고윳값과 각 고윳값에 대한 고유벡터를 구하시오. \quad $A=\begin{pmatrix}2&2\\1&3\end{pmatrix}$
+\end{chkbox}
+\begin{solbox}
+$\det(A-\lambda I)=(2-\lambda)(3-\lambda)-2=\lambda^2-5\lambda+4=(\lambda-1)(\lambda-4)=0$ \ $\Rightarrow$ \ $\lambda=1,\ 4$\\[3pt]
+$\lambda=1$: $\begin{pmatrix}1&2\\1&2\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\vv0\Rightarrow x+2y=0$. $y=-1$을 넣으면 $x=2$이므로 $\vv v=k\begin{pmatrix}2\\-1\end{pmatrix}$\\[3pt]
+$\lambda=4$: $\begin{pmatrix}-2&2\\1&-1\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\vv0\Rightarrow x=y\Rightarrow\vv v=k\begin{pmatrix}1\\1\end{pmatrix}$\\[3pt]
+확인: $A\begin{pmatrix}2\\-1\end{pmatrix}=\begin{pmatrix}2\\-1\end{pmatrix}$ (1배), \ $A\begin{pmatrix}1\\1\end{pmatrix}=\begin{pmatrix}4\\4\end{pmatrix}=4\begin{pmatrix}1\\1\end{pmatrix}$.
+\end{solbox}
+
+\begin{chkbox}{3}
+행렬 $A=\begin{pmatrix}4&-1\\2&1\end{pmatrix}$에 대하여
+(1) $\vv v=\begin{pmatrix}1\\2\end{pmatrix}$가 $A$의 고유벡터임을 보이고, 그 고윳값을 구하시오.
+(2) $A$의 나머지 고윳값과 그 고유벡터를 구하시오.
+\end{chkbox}
+\begin{solbox}
+(1) $A\begin{pmatrix}1\\2\end{pmatrix}=\begin{pmatrix}4-2\\2+2\end{pmatrix}=\begin{pmatrix}2\\4\end{pmatrix}=2\begin{pmatrix}1\\2\end{pmatrix}$이므로 고유벡터이고, 고윳값은 $\lambda=2$.\\[3pt]
+(2) \[\det(A-\lambda I)=(4-\lambda)(1-\lambda)-(-1)\cdot2=(4-\lambda)(1-\lambda)+2=\lambda^2-5\lambda+6=(\lambda-2)(\lambda-3)=0\]
+$\lambda=2$는 (1)에서 구했으므로 나머지는 $\lambda=3$.\\[3pt]
+$\lambda=3$: $\begin{pmatrix}1&-1\\2&-2\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\vv0\Rightarrow x=y\Rightarrow\vv v=k\begin{pmatrix}1\\1\end{pmatrix}$. \
+확인: $A\begin{pmatrix}1\\1\end{pmatrix}=\begin{pmatrix}3\\3\end{pmatrix}=3\begin{pmatrix}1\\1\end{pmatrix}$.
+\end{solbox}
+
+\section{스스로 풀어 보기}
+\begin{enumerate}[itemsep=6pt]
+\item $A=\begin{pmatrix}3&1\\2&2\end{pmatrix}$에 대하여 세 벡터 $\begin{pmatrix}1\\1\end{pmatrix}$, $\begin{pmatrix}1\\2\end{pmatrix}$, $\begin{pmatrix}1\\-2\end{pmatrix}$가 고유벡터인지 판단하고, 고유벡터이면 고윳값을 구하시오.
+\item $A=\begin{pmatrix}2&3\\0&5\end{pmatrix}$의 고윳값과 고유벡터를 구하시오.
+\item $A=\begin{pmatrix}1&4\\2&3\end{pmatrix}$의 고윳값과 고유벡터를 구하시오.
+\item $A=\begin{pmatrix}6&-2\\2&1\end{pmatrix}$의 고윳값과 고유벡터를 구하시오.
+\item 직선 $y=x$ 대칭 $\begin{pmatrix}0&1\\1&0\end{pmatrix}$의 고윳값과 고유벡터를 구하고, 그림으로 뜻을 말하시오.
+\item 옳은 것에 ○, 옳지 않은 것에 ×를 하시오.\\
+(가) 영벡터도 고유벡터이다. \blank \qquad
+(나) 고윳값이 0인 행렬도 있다. \blank \\
+(다) $\vv v$가 고윳값 $\lambda$에 대한 고유벡터이면 $3\vv v$도 $\lambda$에 대한 고유벡터이다. \blank
+\end{enumerate}
+
+\begin{tcolorbox}[colback=white,colframe=gray!50,title={\sffamily 답},coltitle=black,colbacktitle=gray!15,arc=2mm,fontupper=\small]
+1. $A\begin{pmatrix}1\\1\end{pmatrix}=\begin{pmatrix}4\\4\end{pmatrix}$: 고유벡터, $\lambda=4$ \quad
+$A\begin{pmatrix}1\\2\end{pmatrix}=\begin{pmatrix}5\\6\end{pmatrix}$: 아님 \quad
+$A\begin{pmatrix}1\\-2\end{pmatrix}=\begin{pmatrix}1\\-2\end{pmatrix}$: 고유벡터, $\lambda=1$\\[2pt]
+2. $\lambda=2$: $k\begin{pmatrix}1\\0\end{pmatrix}$, \ $\lambda=5$: $k\begin{pmatrix}1\\1\end{pmatrix}$ \qquad
+3. $(\lambda-5)(\lambda+1)=0$. \ $\lambda=5$: $k\begin{pmatrix}1\\1\end{pmatrix}$, \ $\lambda=-1$: $k\begin{pmatrix}2\\-1\end{pmatrix}$\\[2pt]
+4. $\lambda^2-7\lambda+10=0$. \ $\lambda=2$: $k\begin{pmatrix}1\\2\end{pmatrix}$, \ $\lambda=5$: $k\begin{pmatrix}2\\1\end{pmatrix}$ \\[2pt]
+5. $\lambda^2-1=0$. \ $\lambda=1$: $k\begin{pmatrix}1\\1\end{pmatrix}$ (대칭축 위, 그대로), \ $\lambda=-1$: $k\begin{pmatrix}1\\-1\end{pmatrix}$ (축에 수직, 정반대로)\\[2pt]
+6. (가) × \ (나) ○ (예: $\begin{pmatrix}1&1\\1&1\end{pmatrix}$) \ (다) ○ \qquad (모든 $k$는 0이 아닌 실수)
+\end{tcolorbox}
+
+\clearpage
+\section{정리}
+\begin{sumbox}
+\begin{enumerate}[itemsep=2pt,leftmargin=1.4em]
+\item $A\vv v=\lambda\vv v$ ($\vv v\neq\vv0$): $\lambda$는 고윳값, $\vv v$는 고유벡터 — 변환해도 같은 직선 위에 남는다.
+\item 고윳값은 특성방정식 $\det(A-\lambda I)=(a-\lambda)(d-\lambda)-bc=0$의 근.
+\item 고유벡터는 $(A-\lambda I)\vv v=\vv0$을 풀어 구한다 ($\vv0$이 아닌 실수배는 모두 고유벡터).
+\end{enumerate}
+\end{sumbox}
+\textbf{핵심 질문의 답:} \textbf{있다.} 대부분의 벡터는 방향이 바뀌지만, 고유벡터는 변환 후에도 자기 직선 위에 남고 길이만 고윳값 $\lambda$배가 된다.
+다만 $90^\circ$ 회전처럼 그런 벡터가 하나도 없는 변환도 있다.
+
+\textbf{다음 강 예고:} 특성방정식의 $\lambda$ 자리에 \textbf{행렬 $A$}를 넣으면 어떻게 될까? \textbf{케일리-해밀턴 정리}를 배운다.
+
+\end{document}

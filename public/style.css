@@ -150,3 +150,4 @@ html, body { margin: 0; height: 100%; background: var(--sky-100); color: var(--i
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .login-card, .who, .tip, .map-card, .entry-card, .quiz-card, .check-card, .toast, .hint, .room-top { background: rgba(240, 249, 255, .94); }
 }
+.entry-btns { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }

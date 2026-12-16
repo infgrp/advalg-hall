@@ -1,0 +1,433 @@
+\documentclass[11pt]{article}
+\usepackage{advnotes}
+\begin{document}
+
+\lecturehead{11}{대각화와 직교대각화}{[12고대03-03, 04]}
+{기준 방향을 잘 고르면, 복잡한 변환도 `늘이기'만으로 볼 수 있을까?}
+{\item 서로 다른 두 고윳값을 갖는 $2\times2$ 행렬을 $P^{-1}AP=D$ 꼴로 대각화할 수 있다.
+ \item 대칭행렬의 고유벡터가 서로 수직임을 확인하고, 직교행렬 $P$로 직교대각화할 수 있다.}
+
+\section{지난 강 되짚기}
+
+대각선에만 수가 있는 \textbf{대각행렬}은 곱셈도, 거듭제곱도 아주 쉽다. 0이 많아서 계산할 것이 거의 없기 때문이다.
+이번 강에서는 복잡한 행렬 $A$를 \textbf{보는 방향을 바꾸어} 대각행렬처럼 다루는 기술, \textbf{대각화}를 배운다.
+그 `보는 방향'이 바로 지난 강에서 배운 \textbf{고유벡터}이다.
+
+\begin{thmbox}[고윳값과 고유벡터 구하는 순서]
+\textbf{1단계} \ $\det(A-\lambda I)=0$을 풀어 고윳값 $\lambda$를 구한다.\\
+\textbf{2단계} \ 고윳값마다 $(A-\lambda I)\vec v=\vec 0$을 풀어 고유벡터 $\vec v$를 구한다.
+\end{thmbox}
+
+예를 들어 $A=\begin{pmatrix}1&2\\0&3\end{pmatrix}$이면 $\det(A-\lambda I)=(1-\lambda)(3-\lambda)-0=0$에서 $\lambda=1,\ 3$.
+\begin{itemize}[itemsep=0pt]
+\item $\lambda=1$: $\begin{pmatrix}0&2\\0&2\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\vec 0$이므로 $y=0$, \ $v_1=\begin{pmatrix}1\\0\end{pmatrix}$
+\item $\lambda=3$: $\begin{pmatrix}-2&2\\0&0\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\vec 0$이므로 $x=y$, \ $v_2=\begin{pmatrix}1\\1\end{pmatrix}$
+\end{itemize}
+고유벡터는 \textbf{방향만 맞으면} 되므로 $2v_2$, $-v_2$도 고유벡터이다. 보통 가장 간단한 정수로 고른다.
+
+\begin{thmbox}[$2\times2$ 역행렬 공식]
+$A=\begin{pmatrix}a&b\\c&d\end{pmatrix}$, \ $ad-bc\neq0$이면 \quad
+$A^{-1}=\dfrac{1}{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}$\\
+(대각선 $a,\ d$는 자리를 바꾸고, $b,\ c$는 부호를 바꾼 다음, 행렬식으로 나눈다.)
+\end{thmbox}
+예를 들어 $P=\begin{pmatrix}1&1\\0&1\end{pmatrix}$이면 $\det P=1\cdot1-1\cdot0=1$이므로
+$P^{-1}=\begin{pmatrix}1&-1\\0&1\end{pmatrix}$.
+확인: $PP^{-1}=\begin{pmatrix}1&1\\0&1\end{pmatrix}\begin{pmatrix}1&-1\\0&1\end{pmatrix}=\begin{pmatrix}1&0\\0&1\end{pmatrix}=I$.
+행렬식이 0이면 나눌 수 없으므로 역행렬이 없다.
+
+\section{고유벡터 방향으로 보면 늘이기만 한다}
+
+\subsection{대각행렬은 축 방향으로 늘이기만 한다}
+\begin{minipage}{0.56\textwidth}
+$D=\begin{pmatrix}2&0\\0&3\end{pmatrix}$을 곱하면
+\[D\begin{pmatrix}1\\0\end{pmatrix}=\begin{pmatrix}2\\0\end{pmatrix},\qquad D\begin{pmatrix}0\\1\end{pmatrix}=\begin{pmatrix}0\\3\end{pmatrix}\]
+방향은 그대로이고 길이만 2배, 3배가 된다.
+그래서 단위 정사각형은 \textbf{가로 2배, 세로 3배인 직사각형}이 된다. 기울어지거나 찌그러지지 않는다.
+
+일반적으로 $D\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}2x\\3y\end{pmatrix}$, 그리고
+$D^n=\begin{pmatrix}2^n&0\\0&3^n\end{pmatrix}$이다.
+대각선의 수만 거듭제곱하면 된다.
+\end{minipage}\hfill
+\begin{minipage}{0.4\textwidth}\centering
+\begin{tikzpicture}[scale=0.8]
+\draw[step=1,gray!25] (-0.5,-0.5) grid (3.5,3.6);
+\draw[-{Stealth},gray] (-0.5,0)--(3.7,0) node[right]{$x$};
+\draw[-{Stealth},gray] (0,-0.5)--(0,3.8) node[above]{$y$};
+\fill[sky!12] (0,0) rectangle (2,3);
+\draw[sky,thick,dashed] (0,0) rectangle (2,3);
+\fill[sky!35] (0,0) rectangle (1,1);
+\draw[-{Stealth[length=3mm]},very thick,teal] (0,0)--(2,0) node[below]{$\binom20$};
+\draw[-{Stealth[length=3mm]},very thick,orange] (0,0)--(0,3) node[left]{$\binom03$};
+\node[sky] at (0.5,0.5) {\small 1};
+\end{tikzpicture}
+\par\small 정사각형 $\to$ 직사각형
+\end{minipage}
+
+\subsection{보통 행렬은? \ 고유벡터로 보면 된다}
+$A=\begin{pmatrix}1&2\\0&3\end{pmatrix}$로 변환해 보자. 보통의 정사각형은 옆으로 기울면서 \textbf{비스듬히 찌그러진다}(왼쪽 그림).
+그런데 두 고유벡터 $v_1=\begin{pmatrix}1\\0\end{pmatrix}$ $(\lambda=1)$, $v_2=\begin{pmatrix}1\\1\end{pmatrix}$ $(\lambda=3)$로 만든 평행사변형은
+$v_1$ 방향은 그대로, $v_2$ 방향은 3배로 \textbf{늘어나기만} 한다(오른쪽 그림).
+
+\begin{center}
+\begin{tikzpicture}[scale=0.62]
+\draw[step=1,gray!25] (-0.5,-0.5) grid (4.5,3.5);
+\draw[-{Stealth},gray] (-0.5,0)--(4.7,0); \draw[-{Stealth},gray] (0,-0.5)--(0,3.7);
+\fill[sky!35] (0,0) rectangle (1,1);
+\fill[sky!12] (0,0)--(1,0)--(3,3)--(2,3)--cycle;
+\draw[sky,thick,dashed] (0,0)--(1,0)--(3,3)--(2,3)--cycle;
+\node[below] at (2,-0.5) {\small 정사각형 $\to$ 비스듬히 찌그러짐};
+\end{tikzpicture}\qquad\qquad
+\begin{tikzpicture}[scale=0.62]
+\draw[step=1,gray!25] (-0.5,-0.5) grid (4.5,3.5);
+\draw[-{Stealth},gray] (-0.5,0)--(4.7,0); \draw[-{Stealth},gray] (0,-0.5)--(0,3.7);
+\fill[leaf!12] (0,0)--(1,0)--(4,3)--(3,3)--cycle;
+\draw[leaf,thick,dashed] (0,0)--(1,0)--(4,3)--(3,3)--cycle;
+\fill[leaf!35] (0,0)--(1,0)--(2,1)--(1,1)--cycle;
+\draw[-{Stealth[length=3mm]},very thick,orange!80!black] (0,0)--(3,3) node[above left]{$3v_2$};
+\draw[-{Stealth[length=3mm]},very thick,orange] (0,0)--(1,1) node[above left]{$v_2$};
+\draw[-{Stealth[length=3mm]},very thick,teal] (0,0)--(1,0) node[below]{$v_1$};
+\node[below] at (2,-0.5) {\small 고유벡터 평행사변형 $\to$ 늘이기만};
+\end{tikzpicture}
+\end{center}
+
+고유벡터를 기준 방향으로 삼으면, 변환은 각 방향으로 \textbf{1배, 3배 늘이기만} 하는 단순한 변환이 된다.
+이 늘이기를 행렬로 쓰면 대각행렬 $\begin{pmatrix}1&0\\0&3\end{pmatrix}$이다.
+
+\subsection{고유벡터 좌표로 보기}
+\begin{minipage}{0.55\textwidth}
+벡터 $x=\begin{pmatrix}3\\2\end{pmatrix}$는 $v_1$을 한 번, $v_2$를 두 번 가면 도착한다.
+\[x=\begin{pmatrix}3\\2\end{pmatrix}=1\cdot v_1+2\cdot v_2\]
+그래서 고유벡터를 기준으로 한 $x$의 좌표는 $(1,\ 2)$이다.
+$A$를 곱하면 $v_1$ 부분은 1배, $v_2$ 부분은 3배가 되므로
+\[Ax=1\cdot(1v_1)+2\cdot(3v_2)=v_1+6v_2=\begin{pmatrix}7\\6\end{pmatrix}\]
+직접 곱해도 $A\begin{pmatrix}3\\2\end{pmatrix}=\begin{pmatrix}3+4\\0+6\end{pmatrix}=\begin{pmatrix}7\\6\end{pmatrix}$로 같다.
+
+고유벡터 좌표로만 보면 $(1,\ 2)\to(1,\ 6)$, 즉
+\[\begin{pmatrix}1\\6\end{pmatrix}=\begin{pmatrix}1&0\\0&3\end{pmatrix}\begin{pmatrix}1\\2\end{pmatrix}\]
+\textbf{대각행렬을 곱한 것과 같다!}
+\end{minipage}\hfill
+\begin{minipage}{0.41\textwidth}\centering
+\begin{tikzpicture}[scale=0.52]
+\draw[step=1,gray!25] (-0.5,-0.5) grid (7.6,6.6);
+\draw[-{Stealth},gray] (-0.5,0)--(7.8,0); \draw[-{Stealth},gray] (0,-0.5)--(0,6.8);
+\draw[-{Stealth[length=2.5mm]},thick,teal] (0,0)--(1,0);
+\draw[-{Stealth[length=2.5mm]},thick,orange] (1,0)--(3,2) node[midway,right]{\small $2v_2$};
+\draw[-{Stealth[length=2.5mm]},thick,orange!70!black,dashed] (1,0)--(7,6) node[pos=0.7,right]{\small $6v_2$};
+\draw[-{Stealth[length=3mm]},very thick,gold] (0,0)--(3,2) node[above left]{$x$};
+\draw[-{Stealth[length=3mm]},very thick,rose] (0,0)--(7,6) node[above left]{$Ax$};
+\node[teal,below] at (0.5,0) {\small $v_1$};
+\end{tikzpicture}
+\par\small $x=v_1+2v_2,\quad Ax=v_1+6v_2$
+\end{minipage}
+
+\section{대각화}
+
+\subsection{대각화의 뜻}
+고윳값 $\lambda_1,\ \lambda_2$와 고유벡터 $v_1,\ v_2$가 있다고 하자. 즉 $Av_1=\lambda_1v_1$, \ $Av_2=\lambda_2v_2$.
+
+\begin{defbox}[대각화]
+고유벡터를 \textbf{열로 나란히 놓은} 행렬 $P=\big(v_1\ \ v_2\big)$와 고윳값을 대각선에 놓은 행렬 $D=\begin{pmatrix}\lambda_1&0\\0&\lambda_2\end{pmatrix}$에 대하여
+\[P^{-1}AP=D\]
+가 되게 하는 것을 $A$의 \textbf{대각화}라 한다.
+\end{defbox}
+
+\textbf{왜 그럴까?} $AP$는 $P$의 각 열에 $A$를 곱한 것이다.
+\[AP=\big(Av_1\ \ Av_2\big)=\big(\lambda_1v_1\ \ \lambda_2v_2\big)=PD\]
+각 열을 $\lambda$배 늘인 것이 바로 $P$ 오른쪽에 $D$를 곱한 $PD$이다. $AP=PD$의 양변 왼쪽에 $P^{-1}$을 곱하면 $P^{-1}AP=D$.
+
+\begin{thmbox}[대각화할 수 있는 조건]
+$2\times2$ 행렬 $A$가 \textbf{서로 다른 두 고윳값}을 가지면, 두 고유벡터는 일차독립이므로 $P^{-1}$이 존재한다.
+따라서 $A$는 \textbf{언제나 대각화된다.}
+\end{thmbox}
+
+\subsection{$P^{-1}AP=D$를 세 단계로 읽기}
+$P^{-1}AP=D$의 양변 왼쪽에 $P$, 오른쪽에 $P^{-1}$을 곱하면 $A=PDP^{-1}$. 그래서
+\[Ax=P\big(D\,(P^{-1}x)\big)\]
+즉 $x$에 $P^{-1}$, $D$, $P$를 차례로 곱한 것이다. 앞의 $x=\binom32$로 따라가 보자.
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}ccccccc@{}}
+$\begin{pmatrix}3\\2\end{pmatrix}$ & $\xrightarrow{\ P^{-1}\ }$ & $\begin{pmatrix}1\\2\end{pmatrix}$ & $\xrightarrow{\ \ D\ \ }$ & $\begin{pmatrix}1\\6\end{pmatrix}$ & $\xrightarrow{\ \ P\ \ }$ & $\begin{pmatrix}7\\6\end{pmatrix}=Ax$\\[2pt]
+\small 원래 좌표 & & \small 고유벡터 좌표 & & \small 각 방향 늘이기 & & \small 다시 원래 좌표
+\end{tabular}
+\end{center}
+\begin{itemize}[itemsep=0pt]
+\item $P^{-1}x=\begin{pmatrix}1&-1\\0&1\end{pmatrix}\begin{pmatrix}3\\2\end{pmatrix}=\begin{pmatrix}1\\2\end{pmatrix}$ \ (고유벡터 좌표로 바꾸기)
+\item $D\begin{pmatrix}1\\2\end{pmatrix}=\begin{pmatrix}1&0\\0&3\end{pmatrix}\begin{pmatrix}1\\2\end{pmatrix}=\begin{pmatrix}1\\6\end{pmatrix}$ \ (각 방향으로 늘이기)
+\item $P\begin{pmatrix}1\\6\end{pmatrix}=\begin{pmatrix}1&1\\0&1\end{pmatrix}\begin{pmatrix}1\\6\end{pmatrix}=\begin{pmatrix}7\\6\end{pmatrix}$ \ (원래 좌표로 되돌리기)
+\end{itemize}
+
+\begin{tipbox}[한 줄로 기억하기]
+\textbf{바꾸고 $\to$ 늘이고 $\to$ 되돌린다.} 복잡해 보이는 $A$도 고유벡터 방향에서 들여다보면 단순한 대각행렬 $D$이다.
+\end{tipbox}
+
+\subsection{대각화 예제}
+\begin{exbox}[1]
+행렬 $A=\begin{pmatrix}1&2\\0&3\end{pmatrix}$를 대각화하시오.
+\end{exbox}
+\begin{solbox}
+\textbf{1단계 (고윳값)} \ $\det(A-\lambda I)=(1-\lambda)(3-\lambda)=0$이므로 $\lambda=1,\ 3$.\\
+\textbf{2단계 (고유벡터)} \ $\lambda=1$: $\begin{pmatrix}0&2\\0&2\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\vec 0$에서 $y=0$, \ $v_1=\begin{pmatrix}1\\0\end{pmatrix}$.\\
+\hspace*{7.6em}$\lambda=3$: $\begin{pmatrix}-2&2\\0&0\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\vec 0$에서 $x=y$, \ $v_2=\begin{pmatrix}1\\1\end{pmatrix}$.\\
+\textbf{3단계 ($P$ 만들기)} \ 고유벡터를 열로 놓아 $P=\begin{pmatrix}1&1\\0&1\end{pmatrix}$, \ $\det P=1$이므로 $P^{-1}=\begin{pmatrix}1&-1\\0&1\end{pmatrix}$.\\
+\textbf{4단계 (계산)} \ $AP=\begin{pmatrix}1&2\\0&3\end{pmatrix}\begin{pmatrix}1&1\\0&1\end{pmatrix}=\begin{pmatrix}1&3\\0&3\end{pmatrix}$이므로
+\[P^{-1}AP=\begin{pmatrix}1&-1\\0&1\end{pmatrix}\begin{pmatrix}1&3\\0&3\end{pmatrix}=\begin{pmatrix}1&0\\0&3\end{pmatrix}=D\]
+대각선에 고윳값 1과 3이 순서대로 놓였다.
+\end{solbox}
+
+\begin{exbox}[2]
+행렬 $A=\begin{pmatrix}4&1\\2&3\end{pmatrix}$에 대하여 $P^{-1}AP=D$인 $P$, $D$를 구하시오.
+\end{exbox}
+\begin{solbox}
+$\det(A-\lambda I)=(4-\lambda)(3-\lambda)-2=\lambda^2-7\lambda+10=(\lambda-2)(\lambda-5)=0$이므로 $\lambda=2,\ 5$.
+\begin{itemize}[itemsep=0pt]
+\item $\lambda=2$: $A-2I=\begin{pmatrix}2&1\\2&1\end{pmatrix}$이므로 $2x+y=0$, \ $v_1=\begin{pmatrix}1\\-2\end{pmatrix}$
+\item $\lambda=5$: $A-5I=\begin{pmatrix}-1&1\\2&-2\end{pmatrix}$이므로 $x=y$, \ $v_2=\begin{pmatrix}1\\1\end{pmatrix}$
+\end{itemize}
+따라서 $P=\begin{pmatrix}1&1\\-2&1\end{pmatrix}$, \ $D=\begin{pmatrix}2&0\\0&5\end{pmatrix}$.
+
+\textbf{확인} 역행렬 대신 $AP=PD$인지 보면 편하다.
+\[AP=\begin{pmatrix}4&1\\2&3\end{pmatrix}\begin{pmatrix}1&1\\-2&1\end{pmatrix}=\begin{pmatrix}2&5\\-4&5\end{pmatrix},\qquad
+PD=\begin{pmatrix}1&1\\-2&1\end{pmatrix}\begin{pmatrix}2&0\\0&5\end{pmatrix}=\begin{pmatrix}2&5\\-4&5\end{pmatrix}\]
+$P$의 첫째 열이 $\lambda=2$의 고유벡터이므로 $D$의 첫째 자리도 2이다.
+\end{solbox}
+
+\begin{warnbox}
+\begin{itemize}[itemsep=1pt,leftmargin=1.2em]
+\item \textbf{열 순서:} $P=(v_1\ v_2)$이면 $D=\mathrm{diag}(1,3)$, \ $P=(v_2\ v_1)=\begin{pmatrix}1&1\\1&0\end{pmatrix}$이면 $D=\begin{pmatrix}3&0\\0&1\end{pmatrix}$. 둘 다 맞지만 $P$와 $D$의 순서는 \textbf{서로 맞아야} 한다.
+\item \textbf{실수배:} $v_2$ 대신 $2v_2=\binom22$를 쓰면 $P=\begin{pmatrix}1&2\\0&2\end{pmatrix}$로 달라지지만 $D$는 그대로이다. $P$는 답이 여러 가지일 수 있다.
+\item \textbf{열로 쓰기:} 고유벡터는 $P$의 \textbf{열(세로)}에 쓴다. 행(가로)에 쓰면 틀린다.
+\end{itemize}
+\end{warnbox}
+
+\begin{tipbox}[대각화되지 않는 경우]
+$A=\begin{pmatrix}1&1\\0&1\end{pmatrix}$이면 $(1-\lambda)^2=0$이라 고윳값은 1 \textbf{하나뿐}이다.
+$(A-I)v=\begin{pmatrix}0&1\\0&0\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}=\vec 0$에서 $y=0$, 즉 고유벡터는 $\binom10$ 방향뿐이다.
+일차독립인 고유벡터 두 개가 없으니 $P$를 만들 수 없고, \textbf{대각화되지 않는다.}
+반대로 서로 다른 고윳값이 두 개이면 언제나 대각화된다. 이번 강의 행렬은 모두 이 경우이다.
+\end{tipbox}
+
+\begin{exbox}[3]
+행렬 $A=\begin{pmatrix}5&-2\\1&2\end{pmatrix}$를 대각화하고, $P^{-1}AP$를 직접 계산하여 확인하시오.
+\end{exbox}
+\begin{solbox}
+대각선의 합 $a+d=7$, 행렬식 $ad-bc=10-(-2)=12$이므로 특성방정식은
+$\lambda^2-7\lambda+12=(\lambda-3)(\lambda-4)=0$, \ $\lambda=3,\ 4$.
+\begin{itemize}[itemsep=0pt]
+\item $\lambda=3$: $A-3I=\begin{pmatrix}2&-2\\1&-1\end{pmatrix}$이므로 $x=y$, \ $v_1=\begin{pmatrix}1\\1\end{pmatrix}$
+\item $\lambda=4$: $A-4I=\begin{pmatrix}1&-2\\1&-2\end{pmatrix}$이므로 $x=2y$, \ $v_2=\begin{pmatrix}2\\1\end{pmatrix}$
+\end{itemize}
+$P=\begin{pmatrix}1&2\\1&1\end{pmatrix}$, \ $\det P=1-2=-1$이므로
+$P^{-1}=\dfrac{1}{-1}\begin{pmatrix}1&-2\\-1&1\end{pmatrix}=\begin{pmatrix}-1&2\\1&-1\end{pmatrix}$.
+\[AP=\begin{pmatrix}5&-2\\1&2\end{pmatrix}\begin{pmatrix}1&2\\1&1\end{pmatrix}=\begin{pmatrix}5-2&10-2\\1+2&2+2\end{pmatrix}=\begin{pmatrix}3&8\\3&4\end{pmatrix}\]
+\[P^{-1}AP=\begin{pmatrix}-1&2\\1&-1\end{pmatrix}\begin{pmatrix}3&8\\3&4\end{pmatrix}=\begin{pmatrix}-3+6&-8+8\\3-3&8-4\end{pmatrix}=\begin{pmatrix}3&0\\0&4\end{pmatrix}\]
+대각선에 고윳값 3과 4가 나왔다.
+\end{solbox}
+
+\section{대칭행렬과 직교대각화}
+
+\subsection{대칭행렬의 고유벡터는 서로 수직}
+\begin{minipage}{0.55\textwidth}
+$A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$는 대각선을 기준으로 접으면 겹치는 \textbf{대칭행렬}이다($A^T=A$).
+단위원을 이 행렬로 변환하면 \textbf{비스듬히 누운 타원}이 된다.
+
+고윳값은 $\lambda^2-4\lambda+3=0$에서 3과 1.
+\begin{itemize}[itemsep=0pt]
+\item $\lambda=3$의 고유벡터: $\binom11$ 방향 \ (3배로 늘어남)
+\item $\lambda=1$의 고유벡터: $\binom{-1}{1}$ 방향 \ (그대로)
+\end{itemize}
+타원의 긴 축과 짧은 축이 바로 두 고유벡터 방향이다. 두 고유벡터의 내적은
+\[\begin{pmatrix}1\\1\end{pmatrix}\cdot\begin{pmatrix}-1\\1\end{pmatrix}=-1+1=0\]
+즉 \textbf{서로 수직}이다.
+\end{minipage}\hfill
+\begin{minipage}{0.41\textwidth}\centering
+\begin{tikzpicture}[scale=0.78]
+\draw[step=1,gray!25] (-2.8,-2.8) grid (2.8,2.8);
+\draw[-{Stealth},gray] (-2.9,0)--(3,0) node[right]{$x$};
+\draw[-{Stealth},gray] (0,-2.9)--(0,3) node[above]{$y$};
+\draw[sky!60,thick,dashed] (0,0) circle (1);
+\draw[sky,very thick,rotate=45] (0,0) ellipse (3 and 1);
+\draw[-{Stealth[length=3mm]},very thick,teal] (0,0)--(2.12,2.12) node[right]{$\lambda=3$};
+\draw[-{Stealth[length=3mm]},very thick,orange] (0,0)--(-0.707,0.707) node[above left]{$\lambda=1$};
+\draw[thick] (0.212,0.212)--(0,0.424)--(-0.212,0.212);
+\end{tikzpicture}
+\par\small 원 $\to$ 타원, 두 축은 서로 수직
+\end{minipage}
+
+\begin{thmbox}[대칭행렬의 고유벡터]
+대칭행렬($A^T=A$)에서 \textbf{서로 다른 고윳값의 고유벡터는 항상 서로 수직}이다.
+\end{thmbox}
+
+\subsection{대칭이 아니면? 비교해 보기}
+\begin{minipage}{0.58\textwidth}
+\textbf{대칭 아님:} $A=\begin{pmatrix}1&2\\0&3\end{pmatrix}$의 고유벡터 $v_1=\binom10$, $v_2=\binom11$은
+$v_1\cdot v_2=1\cdot1+0\cdot1=1\neq0$. 사이의 각이 $45^\circ$로 \textbf{수직이 아니다}.
+
+\textbf{대칭:} $B=\begin{pmatrix}2&2\\2&5\end{pmatrix}$은 대각선의 합 7, 행렬식 $10-4=6$이므로 $\lambda^2-7\lambda+6=0$, \ $\lambda=1,\ 6$.
+\begin{itemize}[itemsep=0pt]
+\item $\lambda=1$: $x+2y=0$, \ $w_1=\binom{2}{-1}$
+\item $\lambda=6$: $y=2x$, \ $w_2=\binom12$
+\end{itemize}
+$w_1\cdot w_2=2\cdot1+(-1)\cdot2=0$. \textbf{수직이다.}
+\end{minipage}\hfill
+\begin{minipage}{0.38\textwidth}\centering
+\begin{tikzpicture}[scale=0.8]
+\begin{scope}
+\draw[-{Stealth},gray] (-0.4,0)--(1.8,0); \draw[-{Stealth},gray] (0,-0.4)--(0,1.8);
+\draw[-{Stealth[length=2.5mm]},very thick,teal] (0,0)--(1.2,0) node[below]{\small $v_1$};
+\draw[-{Stealth[length=2.5mm]},very thick,orange] (0,0)--(1.2,1.2) node[above]{\small $v_2$};
+\draw (0.5,0) arc (0:45:0.5); \node at (0.95,0.32) {\tiny $45^\circ$};
+\node at (0.7,-1.1) {\small 대칭 아님};
+\end{scope}
+\begin{scope}[xshift=3.6cm]
+\draw[-{Stealth},gray] (-0.8,0)--(2.4,0); \draw[-{Stealth},gray] (0,-1.4)--(0,2.4);
+\draw[-{Stealth[length=2.5mm]},very thick,teal] (0,0)--(2,-1) node[right]{\small $w_1$};
+\draw[-{Stealth[length=2.5mm]},very thick,orange] (0,0)--(1,2) node[right]{\small $w_2$};
+\draw[thick] (0.358,-0.179)--(0.537,0.179)--(0.179,0.358);
+\node at (0.7,-1.9) {\small 대칭};
+\end{scope}
+\end{tikzpicture}
+\end{minipage}
+
+고유벡터가 서로 수직인 것은 \textbf{대칭행렬만의 특별한 성질}이다. 이 덕분에 더 깔끔한 대각화를 할 수 있다.
+
+\subsection{직교행렬과 직교대각화}
+$A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$로 돌아가자. 수직인 두 고유벡터 $\binom11$, $\binom{-1}{1}$의 길이는 모두 $\sqrt2$이므로,
+$\sqrt2$로 나누어 \textbf{크기를 1로} 만든다.
+\[u_1=\frac1{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix},\qquad u_2=\frac1{\sqrt2}\begin{pmatrix}-1\\1\end{pmatrix},\qquad
+P=\big(u_1\ \ u_2\big)=\frac1{\sqrt2}\begin{pmatrix}1&-1\\1&1\end{pmatrix}\]
+
+\begin{defbox}[직교행렬]
+$P^TP=I$인 행렬 $P$를 \textbf{직교행렬}이라 한다. 직교행렬은 \textbf{역행렬이 전치행렬}과 같다: $P^{-1}=P^T$.\\
+(열벡터들이 모두 크기 1이고 서로 수직이면 직교행렬이다.)
+\end{defbox}
+
+\begin{thmbox}[직교대각화]
+대칭행렬 $A$는 크기가 1이고 서로 수직인 고유벡터를 열로 놓은 직교행렬 $P$로
+\[P^TAP=D\]
+가 된다. 이것을 \textbf{직교대각화}라 한다. 역행렬을 따로 구할 필요 없이 행과 열만 바꾸면 된다.\\
+\textbf{순서:} 고윳값 $\to$ 고유벡터(서로 수직) $\to$ \textbf{크기를 1로} $\to$ 열로 놓아 $P$
+\end{thmbox}
+위의 $A$에서는 $P^TAP=D=\begin{pmatrix}3&0\\0&1\end{pmatrix}$이다.
+
+\subsection{직교행렬은 돌리기만 한다}
+\begin{minipage}{0.58\textwidth}
+$P=\frac1{\sqrt2}\begin{pmatrix}1&-1\\1&1\end{pmatrix}$을 곱하면 단위 정사각형이 \textbf{모양 그대로 $45^\circ$ 돌아간다.}
+$\binom10$은 $u_1$로, $\binom01$은 $u_2$로 간다.
+\begin{itemize}[itemsep=0pt]
+\item 길이: $|u_1|=\sqrt{\tfrac12+\tfrac12}=1$, \ $|u_2|=1$ \ (변하지 않음)
+\item 각: $u_1\cdot u_2=-\tfrac12+\tfrac12=0$ \ (직각 그대로)
+\end{itemize}
+직교행렬은 \textbf{길이와 각을 그대로 두는 회전}이다. 되돌리려면 $-45^\circ$ 돌리면 되고, 그 행렬이 $P^T$이다. 그래서 $P^{-1}=P^T$.
+\end{minipage}\hfill
+\begin{minipage}{0.38\textwidth}\centering
+\begin{tikzpicture}[scale=1.15]
+\draw[step=1,gray!25] (-1.6,-0.5) grid (1.6,1.7);
+\draw[-{Stealth},gray] (-1.6,0)--(1.7,0); \draw[-{Stealth},gray] (0,-0.5)--(0,1.8);
+\draw[sky!60,thick,dashed] (0,0) rectangle (1,1);
+\fill[sky!25,rotate=45] (0,0) rectangle (1,1);
+\draw[sky,thick,rotate=45] (0,0) rectangle (1,1);
+\draw[-{Stealth[length=2.5mm]},very thick,teal] (0,0)--(0.707,0.707) node[right]{$u_1$};
+\draw[-{Stealth[length=2.5mm]},very thick,orange] (0,0)--(-0.707,0.707) node[left]{$u_2$};
+\draw[-{Stealth},gold] (0.9,0.25) arc (15:55:0.95);
+\node[gold] at (1.25,0.55) {\small $45^\circ$};
+\end{tikzpicture}
+\par\small 정사각형이 $45^\circ$ 회전
+\end{minipage}
+
+\subsection{직교대각화 예제}
+\begin{exbox}[4]
+대칭행렬 $A=\begin{pmatrix}5&2\\2&2\end{pmatrix}$를 직교대각화하시오.
+\end{exbox}
+\begin{solbox}
+대각선의 합 7, 행렬식 $10-4=6$이므로 $\lambda^2-7\lambda+6=(\lambda-6)(\lambda-1)=0$, \ $\lambda=6,\ 1$.
+\begin{itemize}[itemsep=0pt]
+\item $\lambda=6$: $A-6I=\begin{pmatrix}-1&2\\2&-4\end{pmatrix}$이므로 $-x+2y=0$, \ $v_1=\begin{pmatrix}2\\1\end{pmatrix}$
+\item $\lambda=1$: $A-I=\begin{pmatrix}4&2\\2&1\end{pmatrix}$이므로 $2x+y=0$, \ $v_2=\begin{pmatrix}-1\\2\end{pmatrix}$
+\end{itemize}
+$v_1\cdot v_2=-2+2=0$ (수직), \ $|v_1|=|v_2|=\sqrt{4+1}=\sqrt5$. \ $\sqrt5$로 나누어 열로 놓으면
+\[P=\frac1{\sqrt5}\begin{pmatrix}2&-1\\1&2\end{pmatrix},\qquad P^TAP=\begin{pmatrix}6&0\\0&1\end{pmatrix}\]
+\end{solbox}
+
+\begin{exbox}[5]
+대칭행렬 $A=\begin{pmatrix}3&-1\\-1&3\end{pmatrix}$에 대하여 $P^TAP=D$인 직교행렬 $P$와 $D$를 구하시오.
+\end{exbox}
+\begin{solbox}
+대각선의 합 6, 행렬식 $9-1=8$이므로 $\lambda^2-6\lambda+8=(\lambda-2)(\lambda-4)=0$, \ $\lambda=2,\ 4$.
+\begin{itemize}[itemsep=0pt]
+\item $\lambda=2$: $A-2I=\begin{pmatrix}1&-1\\-1&1\end{pmatrix}$이므로 $x=y$, \ $v_1=\begin{pmatrix}1\\1\end{pmatrix}$
+\item $\lambda=4$: $A-4I=\begin{pmatrix}-1&-1\\-1&-1\end{pmatrix}$이므로 $x=-y$, \ $v_2=\begin{pmatrix}-1\\1\end{pmatrix}$
+\end{itemize}
+$v_1\cdot v_2=-1+1=0$, \ $|v_1|=|v_2|=\sqrt2$. 따라서
+\[P=\frac1{\sqrt2}\begin{pmatrix}1&-1\\1&1\end{pmatrix},\qquad D=\begin{pmatrix}2&0\\0&4\end{pmatrix}\]
+확인: $A\binom11=\binom22$ (2배), \ $A\binom{-1}{1}=\binom{-4}{4}$ (4배).
+\end{solbox}
+
+\section{영상 속 확인 문제 풀이}
+
+\begin{chkbox}{1}
+행렬 $A=\begin{pmatrix}2&0\\1&1\end{pmatrix}$에 대하여 다음을 구하시오.\\
+(1) $A$의 고윳값과 각 고윳값에 대한 고유벡터\\
+(2) $P^{-1}AP=D$를 만족하는 행렬 $P$와 대각행렬 $D$
+\end{chkbox}
+\begin{solbox}
+(1) $\det(A-\lambda I)=(2-\lambda)(1-\lambda)-0=0$이므로 $\lambda=2,\ 1$.
+\begin{itemize}[itemsep=0pt]
+\item $\lambda=2$: $A-2I=\begin{pmatrix}0&0\\1&-1\end{pmatrix}$이므로 $x-y=0$, \ $v_1=\begin{pmatrix}1\\1\end{pmatrix}$
+\item $\lambda=1$: $A-I=\begin{pmatrix}1&0\\1&0\end{pmatrix}$이므로 $x=0$, \ $v_2=\begin{pmatrix}0\\1\end{pmatrix}$
+\end{itemize}
+(2) $P=\begin{pmatrix}1&0\\1&1\end{pmatrix}$, \ $D=\begin{pmatrix}2&0\\0&1\end{pmatrix}$.
+확인: $AP=\begin{pmatrix}2&0\\2&1\end{pmatrix}=PD$.
+\end{solbox}
+
+\begin{chkbox}{2}
+대칭행렬 $A=\begin{pmatrix}1&3\\3&1\end{pmatrix}$에 대하여 다음을 구하시오.\\
+(1) $A$의 고윳값과 크기가 1인 고유벡터\\
+(2) $P^TAP=D$를 만족하는 직교행렬 $P$와 대각행렬 $D$
+\end{chkbox}
+\begin{solbox}
+(1) 대각선의 합 2, 행렬식 $1-9=-8$이므로 $\lambda^2-2\lambda-8=(\lambda-4)(\lambda+2)=0$, \ $\lambda=4,\ -2$.
+\begin{itemize}[itemsep=0pt]
+\item $\lambda=4$: $A-4I=\begin{pmatrix}-3&3\\3&-3\end{pmatrix}$이므로 $x=y$, \ $u_1=\dfrac1{\sqrt2}\begin{pmatrix}1\\1\end{pmatrix}$
+\item $\lambda=-2$: $A+2I=\begin{pmatrix}3&3\\3&3\end{pmatrix}$이므로 $x=-y$, \ $u_2=\dfrac1{\sqrt2}\begin{pmatrix}-1\\1\end{pmatrix}$
+\end{itemize}
+(2) $P=\dfrac1{\sqrt2}\begin{pmatrix}1&-1\\1&1\end{pmatrix}$, \ $D=\begin{pmatrix}4&0\\0&-2\end{pmatrix}$.\\
+확인: $u_1\cdot u_2=0$, \ $A\binom{-1}{1}=\binom{2}{-2}=-2\binom{-1}{1}$. 고윳값이 음수여도 괜찮다.
+\end{solbox}
+
+\section{스스로 풀어 보기}
+\begin{enumerate}[itemsep=6pt]
+\item $A=\begin{pmatrix}3&1\\0&2\end{pmatrix}$를 대각화하시오. 즉 $P^{-1}AP=D$인 $P$, $D$를 하나 구하시오.
+\item $A=\begin{pmatrix}2&2\\1&3\end{pmatrix}$의 고윳값과 고유벡터를 구하고, $P^{-1}AP=D$인 $P$, $D$를 구하시오.
+\item $A=\begin{pmatrix}4&-2\\1&1\end{pmatrix}$, $P=\begin{pmatrix}1&2\\1&1\end{pmatrix}$일 때 $AP=PD$를 이용하여 대각행렬 $D$를 구하시오.
+\item 대칭행렬 $A=\begin{pmatrix}2&2\\2&-1\end{pmatrix}$를 직교대각화하시오.
+\item $P=\dfrac15\begin{pmatrix}3&-4\\4&3\end{pmatrix}$이 직교행렬임을 보이고, $P^{-1}$을 구하시오.
+\item 다음 중 옳은 것에 ○, 옳지 않은 것에 ×를 하시오.\\
+(가) $\begin{pmatrix}2&1\\0&2\end{pmatrix}$는 대각화된다. \blank\\
+(나) 대칭행렬의 서로 다른 고윳값의 고유벡터는 서로 수직이다. \blank\\
+(다) $P=(v_1\ v_2)$를 $(v_2\ v_1)$로 바꾸면 $D$의 대각선 순서도 바뀐다. \blank
+\end{enumerate}
+
+\begin{tcolorbox}[colback=white,colframe=gray!50,title={\sffamily 답},coltitle=black,colbacktitle=gray!15,arc=2mm,fontupper=\small]
+1. $\lambda=3,\ 2$, \ $P=\begin{pmatrix}1&-1\\0&1\end{pmatrix}$, $D=\begin{pmatrix}3&0\\0&2\end{pmatrix}$ \quad
+2. $\lambda=1$: $\binom{2}{-1}$, \ $\lambda=4$: $\binom11$, \ $P=\begin{pmatrix}2&1\\-1&1\end{pmatrix}$, $D=\begin{pmatrix}1&0\\0&4\end{pmatrix}$\\[2pt]
+3. $A\binom11=\binom22$, $A\binom21=\binom63$이므로 $D=\begin{pmatrix}2&0\\0&3\end{pmatrix}$ \quad
+4. $\lambda=3,\ -2$, \ $P=\dfrac1{\sqrt5}\begin{pmatrix}2&-1\\1&2\end{pmatrix}$, $D=\begin{pmatrix}3&0\\0&-2\end{pmatrix}$\\[2pt]
+5. 두 열의 크기 $\sqrt{9+16}/5=1$, 내적 $(-12+12)/25=0$이므로 직교행렬, \ $P^{-1}=P^T=\dfrac15\begin{pmatrix}3&4\\-4&3\end{pmatrix}$\\[2pt]
+6. (가) × (고윳값이 2 하나뿐이고 고유벡터가 $\binom10$ 방향뿐) \ (나) ○ \ (다) ○
+\end{tcolorbox}
+
+\section{정리}
+\begin{sumbox}
+\begin{enumerate}[itemsep=2pt,leftmargin=1.4em]
+\item 고유벡터를 열로 놓은 $P$, 고윳값을 대각선에 놓은 $D$에 대하여 $P^{-1}AP=D$ \ ($AP=PD$로 확인). 서로 다른 두 고윳값이면 언제나 가능하다.
+\item 고유벡터 방향에서 보면 선형변환은 각 방향으로 \textbf{늘이기만} 한다. (바꾸고 $\to$ 늘이고 $\to$ 되돌린다)
+\item 대칭행렬은 고유벡터가 서로 수직 $\Rightarrow$ 크기를 1로 맞춘 직교행렬 $P$로 $P^TAP=D$ \ ($P^{-1}=P^T$).
+\end{enumerate}
+\end{sumbox}
+\textbf{핵심 질문의 답:} 그렇다. 기준 방향을 \textbf{고유벡터}로 고르면, 복잡해 보이는 변환도 각 방향으로 고윳값만큼 늘이기만 하는 대각행렬 $D$로 볼 수 있다.
+대칭행렬이면 그 기준 방향들이 서로 수직이어서, 좌표축을 돌리기만 하면 된다.
+
+\textbf{다음 강 예고:} $A=PDP^{-1}$을 이용해 $A^n=PD^nP^{-1}$로 거듭제곱을 쉽게 구하고, 이차곡선, 피보나치 수열, 마르코프 체인에 활용한다.
+
+\end{document}

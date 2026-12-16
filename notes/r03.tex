@@ -1,0 +1,548 @@
+\documentclass[11pt]{article}
+\usepackage{advnotes}
+\usepackage{needspace}
+\begin{document}
+
+\lecturehead{3}{기저와 내적}{[12고대01-05, 06]}
+{같은 화살표라도 어떤 눈금으로 재느냐에 따라 좌표가 달라질까? 두 화살표가 수직인지는 어떻게 알까?}
+{\item 기저와 차원의 뜻을 알고, 표준기저와 다른 기저에 대한 벡터의 좌표를 구할 수 있다.
+ \item 내적을 계산하고 이를 이용해 벡터의 크기와 두 벡터의 사잇각을 구할 수 있다.
+ \item 내적이 0인지로 두 벡터의 수직을 판정할 수 있다.}
+
+\section{왜 배울까와 지난 강 되짚기}
+
+\subsection{같은 곳, 다른 숫자}
+\begin{minipage}{0.56\textwidth}
+학교에서 친구 집까지 가는 길을 바둑판 지도로 말하면 \textbf{동쪽으로 3칸, 북쪽으로 1칸}이다.
+
+그런데 길이 비스듬하게 나 있는 동네라면 \textbf{북동쪽으로 2칸, 남동쪽으로 1칸}이라고 말하는 편이 편하다.
+같은 곳인데 숫자가 달라졌다.
+
+이처럼 눈금을 무엇으로 정하느냐가 \textbf{기저}이고,
+두 길이 수직으로 만나는지를 그림 없이 숫자만으로 판정하는 도구가 \textbf{내적}이다.
+내적은 그림을 그릴 수 없는 4차원에서도 쓸 수 있다.
+\end{minipage}\hfill
+\begin{minipage}{0.4\textwidth}\centering
+\begin{tikzpicture}[scale=0.75]
+\draw[step=1,gray!25] (-0.5,-1.5) grid (3.5,2.5);
+\draw[-{Stealth},gray] (-0.5,0)--(3.7,0); \draw[-{Stealth},gray] (0,-1.5)--(0,2.7);
+\begin{scope}
+\clip (-0.5,-1.5) rectangle (3.5,2.5);
+\foreach \a in {-3,...,4} \draw[teal!40] ($(\a,\a)+(-4,4)$)--($(\a,\a)+(4,-4)$);
+\foreach \b in {-3,...,4} \draw[teal!40] ($(\b,-\b)+(-4,-4)$)--($(\b,-\b)+(4,4)$);
+\end{scope}
+\draw[-{Stealth[length=2.5mm]},thick,sky] (0,0)--(3,0);
+\draw[-{Stealth[length=2.5mm]},thick,sky] (3,0)--(3,1);
+\draw[-{Stealth[length=2.5mm]},thick,rose] (0,0)--(1,1);
+\draw[-{Stealth[length=2.5mm]},thick,rose] (1,1)--(2,2);
+\draw[-{Stealth[length=2.5mm]},thick,rose] (2,2)--(3,1);
+\fill[gold] (3,1) circle (3pt) node[right]{\small 친구 집};
+\end{tikzpicture}
+\par\small 파랑: 동 3, 북 1 \quad 빨강: 북동 2, 남동 1
+\end{minipage}
+
+이번 강에서는 세 가지를 배운다.
+\textcircled{\scriptsize 1} 공간을 재는 눈금인 기저와 차원, \
+\textcircled{\scriptsize 2} 기저가 바뀌면 좌표가 바뀐다는 사실, \
+\textcircled{\scriptsize 3} 내적으로 길이·각도·수직을 숫자로 알아내는 방법.
+
+\subsection{지난 강 되짚기}
+\begin{minipage}{0.56\textwidth}
+벡터에 실수를 곱해 더한 것 $c_1\vec v_1+c_2\vec v_2$를 \textbf{일차결합}이라 했다.
+예를 들어 $c_1=c_2=1$이면
+\[\vec v_1+\vec v_2=\begin{pmatrix}2\\1\end{pmatrix}+\begin{pmatrix}1\\2\end{pmatrix}=\begin{pmatrix}3\\3\end{pmatrix}\]
+이고,
+계수를 바꾸면 끝점이 여기저기로 움직인다. 방향이 다른 두 벡터로는 \textbf{평면의 어느 점이든} 갈 수 있다.
+
+$c_1\vec v_1+c_2\vec v_2=\vec 0$이 되는 경우가 $c_1=c_2=0$뿐이면 \textbf{일차독립}이다.
+반대로 $(4,\ 2)$처럼 $\vec v_1$과 같은 직선 위에 있으면 $2\vec v_1-(4,\ 2)=\vec 0$이므로 \textbf{일차종속}이고,
+일차결합은 그 직선 위에만 머문다.
+\end{minipage}\hfill
+\begin{minipage}{0.4\textwidth}\centering
+\begin{tikzpicture}[scale=0.65]
+\draw[step=1,gray!25] (-0.5,-0.5) grid (4.5,3.5);
+\draw[-{Stealth},gray] (-0.5,0)--(4.7,0); \draw[-{Stealth},gray] (0,-0.5)--(0,3.7);
+\draw[dashed,teal] (-0.5,-0.25)--(4.5,2.25);
+\draw[-{Stealth[length=2.5mm]},very thick,sky] (0,0)--(2,1) node[below right]{\small $\vec v_1$};
+\draw[-{Stealth[length=2.5mm]},very thick,rose] (0,0)--(1,2) node[left]{\small $\vec v_2$};
+\draw[-{Stealth[length=2.5mm]},thick,rose!60] (2,1)--(3,3);
+\draw[-{Stealth[length=2.5mm]},thick,gold] (0,0)--(3,3) node[above]{\small $(3,3)$};
+\end{tikzpicture}
+\end{minipage}
+
+오늘은 이 두 개념, 일차결합과 일차독립을 함께 써서 \textbf{기저}를 정의한다.
+
+\section{기저와 차원}
+
+\begin{defbox}[기저와 차원]
+벡터공간 $V$의 벡터 $\vec v_1,\ \cdots,\ \vec v_n$이
+\textcircled{\scriptsize 1} 일차독립이고, \
+\textcircled{\scriptsize 2} $V$의 모든 벡터를 일차결합으로 나타낼 수 있으면\\
+$\{\vec v_1,\ \cdots,\ \vec v_n\}$을 $V$의 \textbf{기저}, 기저 벡터의 개수 $n$을 $V$의 \textbf{차원}이라 한다. \quad ($\dim V=n$)
+\end{defbox}
+쉬운 말로, \textbf{서로 겹치지 않는 벡터들로 공간 전체를 빠짐없이 만들 수 있을 때} 그 벡터들을 기저라 한다.
+기저는 공간을 재는 \textbf{눈금}이다.
+
+\subsection{표준기저}
+\begin{minipage}{0.56\textwidth}
+평면에서 가장 쉬운 기저는 가로 한 칸, 세로 한 칸인
+\[\vec e_1=\begin{pmatrix}1\\0\end{pmatrix},\qquad \vec e_2=\begin{pmatrix}0\\1\end{pmatrix}\]
+이다. 이것을 \textbf{표준기저}라 한다.
+벡터 $\begin{pmatrix}3\\2\end{pmatrix}$는 $\vec e_1$을 세 번, $\vec e_2$를 두 번 더한 것이다.
+\[\begin{pmatrix}3\\2\end{pmatrix}=3\vec e_1+2\vec e_2\]
+그래서 \textbf{성분 3, 2가 곧 표준기저에 대한 좌표}이다.
+\end{minipage}\hfill
+\begin{minipage}{0.4\textwidth}\centering
+\begin{tikzpicture}[scale=0.8]
+\draw[step=1,gray!25] (-0.5,-0.5) grid (3.5,2.5);
+\draw[-{Stealth},gray] (-0.5,0)--(3.7,0); \draw[-{Stealth},gray] (0,-0.5)--(0,2.7);
+\draw[-{Stealth[length=2mm]},thick,sky!60] (1,0)--(2,0);
+\draw[-{Stealth[length=2mm]},thick,sky!60] (2,0)--(3,0);
+\draw[-{Stealth[length=2mm]},thick,rose!60] (3,0)--(3,1);
+\draw[-{Stealth[length=2mm]},thick,rose!60] (3,1)--(3,2);
+\draw[-{Stealth[length=2.5mm]},very thick,gold] (0,0)--(3,2) node[above]{\small $(3,2)$};
+\draw[-{Stealth[length=2.5mm]},very thick,sky] (0,0)--(1,0) node[below]{\small $\vec e_1$};
+\draw[-{Stealth[length=2.5mm]},very thick,rose] (0,0)--(0,1) node[left]{\small $\vec e_2$};
+\end{tikzpicture}
+\end{minipage}
+
+\begin{thmbox}[$\R^n$의 차원]
+$\R^2$: 표준기저 $\vec e_1,\ \vec e_2$ \ $\Rightarrow$ \ $\dim\R^2=2$\\
+$\R^3$: 표준기저 $\vec e_1=\begin{pmatrix}1\\0\\0\end{pmatrix},\ \vec e_2=\begin{pmatrix}0\\1\\0\end{pmatrix},\ \vec e_3=\begin{pmatrix}0\\0\\1\end{pmatrix}$ \ $\Rightarrow$ \ $\dim\R^3=3$\\
+일반적으로 \textbf{$\R^n$의 차원은 $n$}이다.
+\end{thmbox}
+
+\subsection{기저의 두 조건이 왜 필요할까}
+\begin{minipage}[t]{0.32\textwidth}\centering
+\begin{tikzpicture}[scale=0.45]
+\draw[step=1,gray!25] (-1.5,-1.5) grid (3.5,3.5);
+\draw[-{Stealth},gray] (-1.5,0)--(3.7,0); \draw[-{Stealth},gray] (0,-1.5)--(0,3.7);
+\draw[dashed,teal,thick] (-1.5,-1.5)--(3.5,3.5);
+\draw[-{Stealth[length=2mm]},very thick,sky] (0,0)--(1,1);
+\fill[rose] (2,-1) circle (4pt) node[right]{\small $(2,-1)$};
+\end{tikzpicture}
+\par\small (가) 1개: \textbf{모자람}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\textwidth}\centering
+\begin{tikzpicture}[scale=0.45]
+\draw[step=1,gray!25] (-1.5,-1.5) grid (3.5,3.5);
+\draw[-{Stealth},gray] (-1.5,0)--(3.7,0); \draw[-{Stealth},gray] (0,-1.5)--(0,3.7);
+\draw[-{Stealth[length=2mm]},thick,sky!50] (0,0)--(3,0);
+\draw[-{Stealth[length=2mm]},thick,sky!50] (3,0)--(3,2);
+\draw[-{Stealth[length=2mm]},thick,gold!70] (0,0)--(2,2);
+\draw[-{Stealth[length=2mm]},thick,gold!70] (2,2)--(3,2);
+\draw[-{Stealth[length=2mm]},very thick,sky] (0,0)--(1,0);
+\draw[-{Stealth[length=2mm]},very thick,rose] (0,0)--(0,1);
+\draw[-{Stealth[length=2mm]},very thick,gold] (0,0)--(1,1);
+\fill (3,2) circle (3pt) node[above]{\small $(3,2)$};
+\end{tikzpicture}
+\par\small (나) 3개: \textbf{남음}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\textwidth}\centering
+\begin{tikzpicture}[scale=0.45]
+\draw[step=1,gray!25] (-1.5,-1.5) grid (3.5,3.5);
+\draw[-{Stealth},gray] (-1.5,0)--(3.7,0); \draw[-{Stealth},gray] (0,-1.5)--(0,3.7);
+\draw[-{Stealth[length=2mm]},very thick,sky] (0,0)--(1,0);
+\draw[-{Stealth[length=2mm]},very thick,rose] (0,0)--(0,1);
+\end{tikzpicture}
+\par\small (다) 독립인 2개: \textbf{딱 맞음}
+\end{minipage}
+
+\begin{enumerate}[label=(\alph*),itemsep=2pt]
+\item[(가)] 벡터가 $\begin{pmatrix}1\\1\end{pmatrix}$ 하나뿐이면 실수배를 아무리 바꿔도 끝점은 한 직선 위에서만 움직인다.
+점 $(2,\ -1)$ 같은 곳에는 갈 수 없다. 평면 전체를 만들기에는 \textbf{벡터가 모자란다.} (조건 \textcircled{\scriptsize 2}가 깨짐)
+\item[(나)] $\begin{pmatrix}1\\0\end{pmatrix},\ \begin{pmatrix}0\\1\end{pmatrix},\ \begin{pmatrix}1\\1\end{pmatrix}$ 세 개라면 점 $(3,\ 2)$에 가는 길이
+`가로 세 번, 세로 두 번'도 되고 `$(1,1)$을 두 번, 가로 한 번'도 된다.
+$\begin{pmatrix}1\\1\end{pmatrix}$은 나머지 둘을 더한 것이라 \textbf{쓸데없이 남는} 벡터이고, 세 벡터는 일차종속이다.
+그러면 같은 점의 좌표가 하나로 정해지지 않는다. (조건 \textcircled{\scriptsize 1}이 깨짐)
+\item[(다)] $\begin{pmatrix}1\\0\end{pmatrix},\ \begin{pmatrix}0\\1\end{pmatrix}$ 두 개만 남기면 모든 점에 갈 수 있고, 가는 방법도 한 가지뿐이다.
+\textbf{모자라지도 남지도 않는 것이 기저}이다.
+\end{enumerate}
+
+\begin{warnbox}
+\begin{itemize}[itemsep=0pt,leftmargin=1.2em]
+\item (×) 평면의 기저는 $\vec e_1,\ \vec e_2$ 한 가지뿐이다. \ (○) 기저는 여러 가지다. 예: $\begin{pmatrix}1\\1\end{pmatrix},\ \begin{pmatrix}1\\-1\end{pmatrix}$도 기저.
+방향이 다른 두 벡터면 무엇이든 평면의 기저가 된다.
+\item (×) 벡터를 많이 모을수록 좋은 기저다. \ (○) 어떤 기저를 고르든 벡터의 개수는 같다. 그 개수가 차원이다.
+\end{itemize}
+\end{warnbox}
+
+\needspace{0.3\textheight}
+\section{기저가 바뀌면 좌표가 바뀐다}
+\begin{minipage}{0.54\textwidth}
+$\vec b_1=\begin{pmatrix}1\\1\end{pmatrix}$, $\vec b_2=\begin{pmatrix}1\\-1\end{pmatrix}$은 방향이 달라 일차독립이므로 평면의 또 다른 기저이다.
+이 기저로 눈금을 그리면 \textbf{비스듬한 격자}가 생긴다.
+
+벡터 $\vec w=\begin{pmatrix}3\\1\end{pmatrix}$은 표준기저로는 $3\vec e_1+1\vec e_2$이다.
+그런데 비스듬한 격자를 따라가면 $\vec b_1$을 두 번, $\vec b_2$를 한 번 가서 같은 점에 도착한다.
+\[\vec w=2\vec b_1+1\vec b_2\qquad\left(2\begin{pmatrix}1\\1\end{pmatrix}+\begin{pmatrix}1\\-1\end{pmatrix}=\begin{pmatrix}3\\1\end{pmatrix}\right)\]
+\end{minipage}\hfill
+\begin{minipage}{0.42\textwidth}\centering
+\begin{tikzpicture}[scale=0.75]
+\begin{scope}
+\clip (-1.5,-2.5) rectangle (4.5,3.5);
+\foreach \a in {-4,...,5} \draw[teal!40] ($(\a,\a)+(-6,6)$)--($(\a,\a)+(6,-6)$);
+\foreach \b in {-4,...,5} \draw[teal!40] ($(\b,-\b)+(-6,-6)$)--($(\b,-\b)+(6,6)$);
+\end{scope}
+\draw[-{Stealth},gray] (-1.5,0)--(4.7,0); \draw[-{Stealth},gray] (0,-2.5)--(0,3.7);
+\draw[-{Stealth[length=2.5mm]},thick,sky!60] (1,1)--(2,2);
+\draw[-{Stealth[length=2.5mm]},thick,rose!60] (2,2)--(3,1);
+\draw[-{Stealth[length=2.5mm]},very thick,sky] (0,0)--(1,1) node[left]{\small $\vec b_1$};
+\draw[-{Stealth[length=2.5mm]},very thick,rose] (0,0)--(1,-1) node[below]{\small $\vec b_2$};
+\draw[-{Stealth[length=2.5mm]},very thick,gold] (0,0)--(3,1) node[right]{\small $\vec w$};
+\end{tikzpicture}
+\end{minipage}
+
+\begin{thmbox}[좌표는 기저에 따라 다르다]
+같은 벡터 $\vec w=\begin{pmatrix}3\\1\end{pmatrix}$이라도
+표준기저에 대한 좌표는 $(3,\ 1)$, \ 기저 $\{\vec b_1,\ \vec b_2\}$에 대한 좌표는 $(2,\ 1)$.\\
+\textbf{좌표 $=$ 기저 벡터를 몇 번씩 쓰는가.} 기저 벡터가 일차독립이므로 한 기저에 대한 좌표는 단 하나로 정해진다.
+\end{thmbox}
+
+\textbf{점을 움직이며 두 좌표 읽기.} 기저 $\vec b_1=\begin{pmatrix}1\\1\end{pmatrix}$, $\vec b_2=\begin{pmatrix}1\\-1\end{pmatrix}$에 대하여 $\vec w=a\vec b_1+b\vec b_2$일 때
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}cccl@{}}
+\toprule
+표준 좌표 $(x,\ y)$ & 새 좌표 $(a,\ b)$ & 식 & 까닭\\
+\midrule
+$(3,\ 1)$ & $(2,\ 1)$ & $2\vec b_1+\vec b_2$ & 위에서 본 것\\
+$(2,\ 2)$ & $(2,\ 0)$ & $2\vec b_1$ & $\vec b_1$을 두 번만 간다\\
+$(1,\ -1)$ & $(0,\ 1)$ & $\vec b_2$ & 바로 $\vec b_2$ 자신\\
+$(0,\ 2)$ & $(1,\ -1)$ & $\vec b_1-\vec b_2$ & $\vec b_2$를 거꾸로 한 번\\
+$(1,\ 0)$ & $(\tfrac12,\ \tfrac12)$ & $\tfrac12\vec b_1+\tfrac12\vec b_2$ & 좌표는 분수여도 된다\\
+\bottomrule
+\end{tabular}
+\end{center}
+그래서 좌표를 말할 때는 \textbf{어떤 기저에 대한 좌표인지} 꼭 밝혀야 한다.
+
+\needspace{0.3\textheight}
+\begin{exbox}[1]
+다음 벡터를 표준기저의 일차결합으로 나타내시오. \quad
+(1) $\begin{pmatrix}5\\-2\end{pmatrix}$ \qquad (2) $\begin{pmatrix}2\\-1\\3\end{pmatrix}$
+\end{exbox}
+\begin{solbox}
+(1) 가로 성분과 세로 성분을 나누어 쓰면
+\[\begin{pmatrix}5\\-2\end{pmatrix}=\begin{pmatrix}5\\0\end{pmatrix}+\begin{pmatrix}0\\-2\end{pmatrix}=5\begin{pmatrix}1\\0\end{pmatrix}+(-2)\begin{pmatrix}0\\1\end{pmatrix}=5\vec e_1-2\vec e_2\]
+(2) 공간의 표준기저는 $\vec e_1=\begin{pmatrix}1\\0\\0\end{pmatrix}$, $\vec e_2=\begin{pmatrix}0\\1\\0\end{pmatrix}$, $\vec e_3=\begin{pmatrix}0\\0\\1\end{pmatrix}$이므로
+\[\begin{pmatrix}2\\-1\\3\end{pmatrix}=2\vec e_1-\vec e_2+3\vec e_3\]
+표준기저에서는 \textbf{성분이 그대로 계수(좌표)}가 된다.
+\end{solbox}
+
+\needspace{0.3\textheight}
+\begin{exbox}[2]
+두 벡터가 $\R^2$의 기저인지 판정하시오. \quad
+(1) $\begin{pmatrix}1\\2\end{pmatrix}$, $\begin{pmatrix}2\\4\end{pmatrix}$ \qquad (2) $\begin{pmatrix}1\\2\end{pmatrix}$, $\begin{pmatrix}3\\1\end{pmatrix}$
+\end{exbox}
+\begin{solbox}
+평면은 2차원이므로 \textbf{벡터 두 개가 일차독립이기만 하면 기저}가 된다.
+
+(1) $\begin{pmatrix}2\\4\end{pmatrix}=2\begin{pmatrix}1\\2\end{pmatrix}$. 같은 직선 위에 있어 일차종속이므로 \textbf{기저가 아니다.}
+
+(2) $c_1\begin{pmatrix}1\\2\end{pmatrix}+c_2\begin{pmatrix}3\\1\end{pmatrix}=\begin{pmatrix}0\\0\end{pmatrix}$으로 놓으면
+$\begin{cases}c_1+3c_2=0\\ 2c_1+c_2=0\end{cases}$.
+첫 식에서 $c_1=-3c_2$, 둘째 식에 넣으면 $-6c_2+c_2=-5c_2=0$이므로 $c_1=c_2=0$.
+일차독립인 두 벡터이므로 \textbf{평면의 기저이다.} 그림으로 보면 두 벡터의 방향이 서로 다르다.
+\end{solbox}
+
+\needspace{0.3\textheight}
+\begin{exbox}[3]
+기저 $\vec b_1=\begin{pmatrix}1\\2\end{pmatrix}$, $\vec b_2=\begin{pmatrix}1\\-1\end{pmatrix}$에 대한 $\vec w=\begin{pmatrix}4\\2\end{pmatrix}$의 좌표를 구하시오.
+\end{exbox}
+\begin{solbox}
+\begin{minipage}{0.6\linewidth}
+좌표를 $(a,\ b)$라 하면 $a\vec b_1+b\vec b_2=\vec w$이어야 한다.
+\[a\begin{pmatrix}1\\2\end{pmatrix}+b\begin{pmatrix}1\\-1\end{pmatrix}=\begin{pmatrix}4\\2\end{pmatrix}
+\ \Rightarrow\ \begin{cases}a+b=4\\ 2a-b=2\end{cases}\]
+두 식을 더하면 $3a=6$, 즉 $a=2$이고 $b=4-2=2$.
+따라서 $\vec w=2\vec b_1+2\vec b_2$, \ \textbf{좌표는 $(2,\ 2)$}.
+
+확인: $2\begin{pmatrix}1\\2\end{pmatrix}+2\begin{pmatrix}1\\-1\end{pmatrix}=\begin{pmatrix}2\\4\end{pmatrix}+\begin{pmatrix}2\\-2\end{pmatrix}=\begin{pmatrix}4\\2\end{pmatrix}$.
+구한 좌표를 다시 넣어 확인하는 습관을 들이면 실수가 줄어든다.
+\end{minipage}\hfill
+\begin{minipage}{0.36\linewidth}\centering
+\begin{tikzpicture}[scale=0.55]
+\draw[step=1,gray!25] (-0.5,-1.5) grid (4.5,4.5);
+\draw[-{Stealth},gray] (-0.5,0)--(4.7,0); \draw[-{Stealth},gray] (0,-1.5)--(0,4.7);
+\draw[-{Stealth[length=2mm]},thick,sky!60] (1,2)--(2,4);
+\draw[-{Stealth[length=2mm]},thick,rose!60] (2,4)--(3,3);
+\draw[-{Stealth[length=2mm]},thick,rose!60] (3,3)--(4,2);
+\draw[-{Stealth[length=2.5mm]},very thick,sky] (0,0)--(1,2) node[left]{\small $\vec b_1$};
+\draw[-{Stealth[length=2.5mm]},very thick,rose] (0,0)--(1,-1) node[right]{\small $\vec b_2$};
+\draw[-{Stealth[length=2.5mm]},very thick,gold] (0,0)--(4,2) node[right]{\small $\vec w$};
+\end{tikzpicture}
+\end{minipage}
+\end{solbox}
+
+\begin{tipbox}[중간 정리 — 기저와 좌표]
+\textcircled{\scriptsize 1} 기저 $=$ 일차독립 $+$ 모든 벡터를 만든다 (모자라지도 남지도 않는 눈금)\\
+\textcircled{\scriptsize 2} 기저 벡터의 개수 $=$ 차원, \ $\dim\R^n=n$\\
+\textcircled{\scriptsize 3} 좌표 $=$ 기저 벡터를 몇 번씩 쓰는가 \ $\Rightarrow$ \ 기저가 바뀌면 좌표도 바뀐다
+\end{tipbox}
+이제 벡터의 길이와 각도를 숫자로 재는 도구, \textbf{내적}을 배운다.
+
+\section{내적}
+
+\begin{defbox}[내적]
+두 벡터 $\vec u,\ \vec v\in\R^n$의 \textbf{내적}은 같은 자리 성분끼리 곱해서 모두 더한 수이다.
+\[\vec u\cdot\vec v=u_1v_1+u_2v_2+\cdots+u_nv_n\]
+\end{defbox}
+결과는 벡터가 아니라 \textbf{하나의 수}이다. 예를 들어
+\[\begin{pmatrix}1\\2\end{pmatrix}\cdot\begin{pmatrix}3\\-1\end{pmatrix}=1\times3+2\times(-1)=1\]
+
+\subsection{벡터의 크기}
+\begin{minipage}{0.6\textwidth}
+\begin{thmbox}[벡터의 크기]
+\[|\vec u|=\sqrt{\vec u\cdot\vec u}=\sqrt{u_1^2+u_2^2+\cdots+u_n^2}\]
+\end{thmbox}
+자기 자신과의 내적에 루트를 씌우면 벡터의 크기, 즉 화살표의 길이가 된다.
+$\vec u=\begin{pmatrix}3\\4\end{pmatrix}$의 크기는 가로 3, 세로 4인 직각삼각형의 빗변이므로
+$|\vec u|=\sqrt{3^2+4^2}=\sqrt{25}=5$. 피타고라스 정리와 같다.
+\end{minipage}\hfill
+\begin{minipage}{0.36\textwidth}\centering
+\begin{tikzpicture}[scale=0.6]
+\draw[step=1,gray!25] (-0.5,-0.5) grid (3.5,4.5);
+\draw[-{Stealth},gray] (-0.5,0)--(3.7,0); \draw[-{Stealth},gray] (0,-0.5)--(0,4.7);
+\draw[thick,gold] (0,0)--(3,0) node[midway,below]{\small 3};
+\draw[thick,leaf] (3,0)--(3,4) node[midway,right]{\small 4};
+\draw (2.7,0)--(2.7,0.3)--(3,0.3);
+\draw[-{Stealth[length=2.5mm]},very thick,sky] (0,0)--(3,4) node[midway,above left]{\small 5};
+\end{tikzpicture}
+\end{minipage}
+
+\subsection{사잇각과 내적의 부호}
+\begin{thmbox}[사잇각]
+영벡터가 아닌 두 벡터 $\vec u,\ \vec v$의 사잇각을 $\theta$ $(0^\circ\le\theta\le180^\circ)$라 하면
+\[\cos\theta=\frac{\vec u\cdot\vec v}{|\vec u|\,|\vec v|}\]
+\end{thmbox}
+
+\begin{minipage}[t]{0.32\textwidth}\centering
+\begin{tikzpicture}[scale=0.8]
+\draw[-{Stealth[length=2.5mm]},very thick,sky] (0,0)--(2,0) node[below]{\small $\vec u$};
+\draw[-{Stealth[length=2.5mm]},very thick,rose] (0,0)--(60:1.8) node[above]{\small $\vec v$};
+\draw (0.5,0) arc (0:60:0.5);
+\end{tikzpicture}
+\par\small 예각 $\Rightarrow$ 내적 $>0$
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\textwidth}\centering
+\begin{tikzpicture}[scale=0.8]
+\draw[-{Stealth[length=2.5mm]},very thick,sky] (0,0)--(2,0) node[below]{\small $\vec u$};
+\draw[-{Stealth[length=2.5mm]},very thick,rose] (0,0)--(90:1.6) node[left]{\small $\vec v$};
+\draw (0.3,0)--(0.3,0.3)--(0,0.3);
+\end{tikzpicture}
+\par\small 직각 $\Rightarrow$ 내적 $=0$
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\textwidth}\centering
+\begin{tikzpicture}[scale=0.8]
+\draw[-{Stealth[length=2.5mm]},very thick,sky] (0,0)--(2,0) node[below]{\small $\vec u$};
+\draw[-{Stealth[length=2.5mm]},very thick,rose] (0,0)--(140:1.8) node[above]{\small $\vec v$};
+\draw (0.5,0) arc (0:140:0.5);
+\end{tikzpicture}
+\par\small 둔각 $\Rightarrow$ 내적 $<0$
+\end{minipage}
+
+\medskip
+크기 $|\vec u|,\ |\vec v|$는 항상 양수이므로 $\cos\theta$의 부호, 즉 각이 예각인지 둔각인지는 \textbf{내적의 부호}가 정한다.
+
+\subsection{내적의 성질}
+\begin{thmbox}[내적의 성질]
+\begin{tabular}{@{}ll@{}}
+$\vec u\cdot\vec v=\vec v\cdot\vec u$ & 순서를 바꿔도 같다\\
+$\vec u\cdot(\vec v+\vec w)=\vec u\cdot\vec v+\vec u\cdot\vec w$ & 분배법칙\\
+$(k\vec u)\cdot\vec v=k(\vec u\cdot\vec v)$ & 실수배는 밖으로\\
+$\vec u\cdot\vec u=|\vec u|^2\ge0$ & 0이 되는 것은 영벡터뿐
+\end{tabular}
+\end{thmbox}
+성분이 바뀌면 크기도 바뀐다. $\vec u=\begin{pmatrix}3\\t\end{pmatrix}$이면 $|\vec u|=\sqrt{9+t^2}$이다.
+$t=0$이면 3, $t=4$이면 $\sqrt{25}=5$, $t=2$이면 $\sqrt{13}\approx3.61$.
+크기가 늘 정수인 것은 아니어서 답은 \textbf{루트를 남긴 채} 써도 된다.
+
+\begin{warnbox}
+\begin{itemize}[itemsep=0pt,leftmargin=1.2em]
+\item (×) $\begin{pmatrix}1\\2\end{pmatrix}\cdot\begin{pmatrix}3\\-1\end{pmatrix}=\begin{pmatrix}3\\-2\end{pmatrix}$ \quad
+(○) $1\times3+2\times(-1)=1$ \ 곱한 뒤 모두 더해 \textbf{하나의 수}로!
+\item (×) $\left|\begin{pmatrix}3\\-4\end{pmatrix}\right|=\sqrt{3^2-4^2}$ \quad (○) $\sqrt{3^2+(-4)^2}=\sqrt{25}=5$ \ 제곱은 항상 더한다.
+\item (×) $\left|\begin{pmatrix}3\\4\end{pmatrix}\right|=3^2+4^2=25$ \quad (○) 루트를 씌워야 한다: $\sqrt{25}=5$
+\end{itemize}
+\end{warnbox}
+
+\section{두 벡터의 수직}
+\begin{minipage}{0.56\textwidth}
+\begin{thmbox}[수직 판정]
+영벡터가 아닌 두 벡터에 대하여
+\[\vec u\perp\vec v\iff\vec u\cdot\vec v=0\]
+\end{thmbox}
+$\cos90^\circ=0$이기 때문이다. 예를 들어 $\vec u=\begin{pmatrix}2\\1\end{pmatrix}$, $\vec v=\begin{pmatrix}-1\\2\end{pmatrix}$이면
+$\vec u\cdot\vec v=2\times(-1)+1\times2=0$이므로 두 벡터는 \textbf{수직}이다.
+각도기를 대지 않아도 성분만으로 수직을 판정할 수 있고, 3차원, $n$차원에서도 그대로 쓴다.
+\end{minipage}\hfill
+\begin{minipage}{0.4\textwidth}\centering
+\begin{tikzpicture}[scale=0.8]
+\draw[step=1,gray!25] (-1.5,-0.5) grid (2.5,2.5);
+\draw[-{Stealth},gray] (-1.5,0)--(2.7,0); \draw[-{Stealth},gray] (0,-0.5)--(0,2.7);
+\draw[-{Stealth[length=2.5mm]},very thick,sky] (0,0)--(2,1) node[right]{\small $\vec u$};
+\draw[-{Stealth[length=2.5mm]},very thick,rose] (0,0)--(-1,2) node[left]{\small $\vec v$};
+\draw (0.268,0.134)--(0.134,0.402)--(-0.134,0.268);
+\end{tikzpicture}
+\end{minipage}
+
+\subsection{내적이 0이 되는 순간 찾기}
+$\vec u=\begin{pmatrix}2\\1\end{pmatrix}$, $\vec v=\begin{pmatrix}x\\2\end{pmatrix}$라 하면 $\vec u\cdot\vec v=2x+2$이다.
+$x$가 줄어들면 내적도 줄어들고 사잇각은 커진다. $x=-1$이 되는 순간 내적은 0, 사잇각은 정확히 $90^\circ$이고,
+더 왼쪽으로 가면 내적은 음수, 사잇각은 둔각이 된다. 즉 수직이 되는 $x$는 $2x+2=0$을 풀어 $x=-1$이다.
+
+\begin{tipbox}[수직인 벡터를 빨리 찾는 요령]
+평면에서 $(a,\ b)\perp(-b,\ a)$. \ 까닭: $a\times(-b)+b\times a=0$.\\
+예: $(2,\ 1)\perp(-1,\ 2)$, \quad $(3,\ -4)\perp(4,\ 3)$\\
+또 $\vec e_1\cdot\vec e_2=1\times0+0\times1=0$이므로 \textbf{표준기저는 서로 수직}이다. (다음 강에서 자세히)
+\end{tipbox}
+
+\needspace{0.3\textheight}
+\begin{exbox}[4]
+$\vec u=\begin{pmatrix}1\\2\\2\end{pmatrix}$, $\vec v=\begin{pmatrix}3\\0\\4\end{pmatrix}$일 때, $\vec u\cdot\vec v$, $|\vec u|$, $|\vec v|$를 구하시오.
+\end{exbox}
+\begin{solbox}
+\[\vec u\cdot\vec v=1\times3+2\times0+2\times4=3+0+8=11\]
+\[|\vec u|=\sqrt{1^2+2^2+2^2}=\sqrt9=3,\qquad |\vec v|=\sqrt{3^2+0^2+4^2}=\sqrt{25}=5\]
+성분이 0인 자리도 빠뜨리지 말고 곱해서 0을 적어 두면 자리를 헷갈리지 않는다.
+\end{solbox}
+
+\needspace{0.3\textheight}
+\begin{exbox}[5]
+$\vec u=\begin{pmatrix}1\\0\\1\end{pmatrix}$, $\vec v=\begin{pmatrix}1\\1\\0\end{pmatrix}$일 때, 두 벡터의 사잇각 $\theta$를 구하시오.
+\end{exbox}
+\begin{solbox}
+내적: $\vec u\cdot\vec v=1\times1+0\times1+1\times0=1$.\quad
+크기: $|\vec u|=\sqrt{1^2+0^2+1^2}=\sqrt2$, \ $|\vec v|=\sqrt{1^2+1^2+0^2}=\sqrt2$.
+\[\cos\theta=\frac{1}{\sqrt2\times\sqrt2}=\frac12\qquad\therefore\ \theta=60^\circ\]
+사잇각은 늘 \textbf{내적 $\to$ 두 크기 $\to$ $\cos\theta$ $\to$ 각도}의 순서로 구하면 된다.
+\end{solbox}
+
+\needspace{0.3\textheight}
+\begin{exbox}[6]
+$\vec u=\begin{pmatrix}1\\0\end{pmatrix}$, $\vec v=\begin{pmatrix}-1\\1\end{pmatrix}$일 때, 두 벡터의 사잇각 $\theta$를 구하시오.
+\end{exbox}
+\begin{solbox}
+\begin{minipage}{0.64\linewidth}
+내적: $\vec u\cdot\vec v=1\times(-1)+0\times1=-1$. 음수이니 둔각이다.\\
+크기: $|\vec u|=1$, \ $|\vec v|=\sqrt{(-1)^2+1^2}=\sqrt2$.
+\[\cos\theta=\frac{-1}{1\times\sqrt2}=-\frac{1}{\sqrt2}\qquad\therefore\ \theta=135^\circ\]
+그림에서도 $90^\circ$보다 큰 둔각이다.
+\end{minipage}\hfill
+\begin{minipage}{0.32\linewidth}\centering
+\begin{tikzpicture}[scale=0.9]
+\draw[step=1,gray!25] (-1.5,-0.5) grid (1.5,1.5);
+\draw[-{Stealth},gray] (-1.5,0)--(1.7,0); \draw[-{Stealth},gray] (0,-0.5)--(0,1.7);
+\draw[-{Stealth[length=2.5mm]},very thick,sky] (0,0)--(1,0) node[below]{\small $\vec u$};
+\draw[-{Stealth[length=2.5mm]},very thick,rose] (0,0)--(-1,1) node[left]{\small $\vec v$};
+\draw[gold,thick] (0.35,0) arc (0:135:0.35);
+\node[gold] at (0.45,0.55) {\small $135^\circ$};
+\end{tikzpicture}
+\end{minipage}
+\end{solbox}
+
+\needspace{0.3\textheight}
+\begin{exbox}[7]
+두 벡터 $\begin{pmatrix}k\\1\\2\end{pmatrix}$, $\begin{pmatrix}2\\-4\\k\end{pmatrix}$가 서로 수직일 때, 실수 $k$의 값을 구하시오.
+\end{exbox}
+\begin{solbox}
+수직 $\iff$ 내적 $=0$이므로 같은 자리끼리 곱해 더하면
+\[k\times2+1\times(-4)+2\times k=0\ \Rightarrow\ 4k-4=0\qquad\therefore\ k=1\]
+확인: $\begin{pmatrix}1\\1\\2\end{pmatrix}\cdot\begin{pmatrix}2\\-4\\1\end{pmatrix}=2-4+2=0$.
+\end{solbox}
+
+\section{영상 속 확인 문제 풀이}
+
+\begin{chkbox}{1}
+(1) $\vec b_1=\begin{pmatrix}1\\1\end{pmatrix}$, $\vec b_2=\begin{pmatrix}1\\-1\end{pmatrix}$에 대한 $\vec w=\begin{pmatrix}5\\1\end{pmatrix}$의 좌표를 구하시오.\\
+(2) $\begin{pmatrix}1\\3\end{pmatrix}$, $\begin{pmatrix}2\\6\end{pmatrix}$은 $\R^2$의 기저인가?
+\end{chkbox}
+\begin{solbox}
+\begin{minipage}{0.64\linewidth}
+(1) 좌표를 $(a,\ b)$라 하면
+\[a\begin{pmatrix}1\\1\end{pmatrix}+b\begin{pmatrix}1\\-1\end{pmatrix}=\begin{pmatrix}5\\1\end{pmatrix}\ \Rightarrow\ \begin{cases}a+b=5\\ a-b=1\end{cases}\]
+더하면 $2a=6$, $a=3$, $b=2$. 좌표는 $(3,\ 2)$. 그림에서도 $\vec b_1$을 세 번, $\vec b_2$를 두 번 가면 도착한다.
+
+(2) $\begin{pmatrix}2\\6\end{pmatrix}=2\begin{pmatrix}1\\3\end{pmatrix}$이므로 일차종속.
+두 벡터의 일차결합은 한 직선 위에만 있으니 \textbf{기저가 아니다.}
+\end{minipage}\hfill
+\begin{minipage}{0.32\linewidth}\centering
+\begin{tikzpicture}[scale=0.5]
+\begin{scope}
+\clip (-0.5,-1.5) rectangle (5.5,3.5);
+\foreach \a in {-4,...,6} \draw[teal!40] ($(\a,\a)+(-6,6)$)--($(\a,\a)+(6,-6)$);
+\foreach \b in {-4,...,6} \draw[teal!40] ($(\b,-\b)+(-6,-6)$)--($(\b,-\b)+(6,6)$);
+\end{scope}
+\draw[-{Stealth},gray] (-0.5,0)--(5.7,0); \draw[-{Stealth},gray] (0,-1.5)--(0,3.7);
+\draw[-{Stealth[length=2mm]},thick,sky] (0,0)--(1,1);
+\draw[-{Stealth[length=2mm]},thick,sky] (1,1)--(2,2);
+\draw[-{Stealth[length=2mm]},thick,sky] (2,2)--(3,3);
+\draw[-{Stealth[length=2mm]},thick,rose] (3,3)--(4,2);
+\draw[-{Stealth[length=2mm]},thick,rose] (4,2)--(5,1);
+\draw[-{Stealth[length=2.5mm]},very thick,gold] (0,0)--(5,1) node[below]{\small $\vec w$};
+\end{tikzpicture}
+\end{minipage}
+\end{solbox}
+
+\begin{chkbox}{2}
+(1) $\vec u=\begin{pmatrix}2\\-1\\2\end{pmatrix}$의 크기 $|\vec u|$ \quad
+(2) $\vec a=\begin{pmatrix}1\\1\end{pmatrix}$, $\vec b=\begin{pmatrix}0\\2\end{pmatrix}$의 사잇각 $\theta$ \quad
+(3) $\begin{pmatrix}a\\3\end{pmatrix}\perp\begin{pmatrix}2\\-4\end{pmatrix}$일 때 $a$의 값을 구하시오.
+\end{chkbox}
+\begin{solbox}
+(1) $|\vec u|=\sqrt{2^2+(-1)^2+2^2}=\sqrt9=3$. \ ($-1$의 제곱은 1이다.)\\
+(2) $\vec a\cdot\vec b=1\times0+1\times2=2$, \ $|\vec a|=\sqrt2$, \ $|\vec b|=2$이므로
+$\cos\theta=\dfrac{2}{2\sqrt2}=\dfrac{1}{\sqrt2}$, \ $\theta=45^\circ$.\\
+(3) 수직이면 내적이 0이므로 $2a+3\times(-4)=0$, \ $2a=12$, \ $a=6$.
+\end{solbox}
+
+\begin{chkbox}{3}
+(1) $\begin{pmatrix}2\\1\\-2\end{pmatrix}$, $\begin{pmatrix}1\\2\\2\end{pmatrix}$은 서로 수직인가? \quad
+(2) $\left|\begin{pmatrix}k\\4\end{pmatrix}\right|=5$일 때, 양수 $k$의 값\\
+(3) $\vec u=\begin{pmatrix}1\\0\end{pmatrix}$, $\vec v=\begin{pmatrix}-1\\\sqrt3\end{pmatrix}$의 사잇각 $\theta$
+\end{chkbox}
+\begin{solbox}
+(1) $2\times1+1\times2+(-2)\times2=2+2-4=0$이므로 \textbf{수직이다.}\\
+(2) $\sqrt{k^2+16}=5$. 양변을 제곱하면 $k^2+16=25$, $k^2=9$. $k$가 양수이므로 $k=3$.\\
+(3) $\vec u\cdot\vec v=-1$, \ $|\vec u|=1$, \ $|\vec v|=\sqrt{1+3}=2$이므로
+$\cos\theta=\dfrac{-1}{1\times2}=-\dfrac12$, \ $\theta=120^\circ$.
+\end{solbox}
+
+\section{스스로 풀어 보기}
+\begin{enumerate}[itemsep=2pt]
+\item $\begin{pmatrix}4\\-3\end{pmatrix}$을 표준기저의 일차결합으로 나타내고, 그 크기를 구하시오.
+\item 다음 두 벡터가 $\R^2$의 기저인지 판정하시오.\\
+(1) $\begin{pmatrix}2\\-1\end{pmatrix}$, $\begin{pmatrix}-4\\2\end{pmatrix}$ \qquad (2) $\begin{pmatrix}1\\1\end{pmatrix}$, $\begin{pmatrix}1\\2\end{pmatrix}$
+\item 기저 $\vec b_1=\begin{pmatrix}1\\1\end{pmatrix}$, $\vec b_2=\begin{pmatrix}1\\-1\end{pmatrix}$에 대한 $\vec w=\begin{pmatrix}4\\2\end{pmatrix}$의 좌표를 구하시오.
+\item $\vec u=\begin{pmatrix}1\\2\\-2\end{pmatrix}$, $\vec v=\begin{pmatrix}2\\0\\1\end{pmatrix}$일 때, $\vec u\cdot\vec v$와 $|\vec u|$를 구하고, 두 벡터가 수직인지 판정하시오.
+\item $\vec u=\begin{pmatrix}1\\1\\0\end{pmatrix}$, $\vec v=\begin{pmatrix}0\\1\\1\end{pmatrix}$의 사잇각 $\theta$를 구하시오.
+\item (1) $\begin{pmatrix}k\\1\\3\end{pmatrix}$, $\begin{pmatrix}2\\k\\-1\end{pmatrix}$이 서로 수직일 때 $k$의 값 \quad
+(2) $\left|\begin{pmatrix}k\\12\end{pmatrix}\right|=13$일 때 양수 $k$의 값
+\end{enumerate}
+
+\begin{tcolorbox}[colback=white,colframe=gray!50,title={\sffamily 답},coltitle=black,colbacktitle=gray!15,arc=2mm,fontupper=\small]
+1. $4\vec e_1-3\vec e_2$, \ 크기 $\sqrt{16+9}=5$ \quad
+2. (1) 기저가 아니다 ($\begin{pmatrix}-4\\2\end{pmatrix}=-2\begin{pmatrix}2\\-1\end{pmatrix}$, 일차종속) \ (2) 기저이다 (일차독립) \quad
+3. $a+b=4$, $a-b=2$에서 $(3,\ 1)$ \quad
+4. $\vec u\cdot\vec v=2+0-2=0$, \ $|\vec u|=\sqrt{1+4+4}=3$, \ 수직이다 \quad
+5. $\cos\theta=\dfrac{1}{\sqrt2\times\sqrt2}=\dfrac12$이므로 $\theta=60^\circ$ \quad
+6. (1) $2k+k-3=0$에서 $k=1$ \ (2) $k^2+144=169$, $k^2=25$이므로 $k=5$
+\end{tcolorbox}
+
+\needspace{0.3\textheight}
+\section{정리}
+\begin{sumbox}
+\begin{enumerate}[itemsep=2pt,leftmargin=1.4em]
+\item \textbf{기저}는 일차독립이면서 공간의 모든 벡터를 일차결합으로 만드는 벡터들이고, 그 개수가 \textbf{차원}이다($\R^n$의 차원은 $n$).
+\item 같은 벡터라도 \textbf{기저가 바뀌면 좌표(성분)가 바뀐다.}
+\item $\vec u\cdot\vec v=u_1v_1+\cdots+u_nv_n$, \ $|\vec u|=\sqrt{\vec u\cdot\vec u}$, \ $\cos\theta=\dfrac{\vec u\cdot\vec v}{|\vec u||\vec v|}$, \
+내적이 0이면 두 벡터는 \textbf{수직}이다.
+\end{enumerate}
+\end{sumbox}
+\textbf{핵심 질문의 답:} 그렇다. 좌표는 기저 벡터를 몇 번씩 쓰는지를 적은 수이므로, 같은 화살표 $\vec w=(3,\ 1)$도
+표준기저로는 좌표가 $(3,\ 1)$, 기저 $\{(1,\ 1),\ (1,\ -1)\}$로는 좌표가 $(2,\ 1)$이다.
+두 화살표가 수직인지는 \textbf{내적이 0인지} 계산하면 알 수 있다.
+
+\textbf{다음 강 예고:} 내적을 이용해 그림자를 내리는 \textbf{정사영}과, 서로 수직인 기저(\textbf{정규직교기저})를 배운다.
+
+\end{document}
